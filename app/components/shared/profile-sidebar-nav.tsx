@@ -176,7 +176,7 @@ export function BuyerSidebarNav({ collapsed, onToggleCollapsed, }: BuyerSidebarN
             Langganan
           </NavRow>
 
-          <NavRow href="/home#flashSale" title="Flash Sale" active={false} collapsed={collapsed} icon={Flame}>
+          <NavRow href="/flash-sale" title="Flash Sale" active={pathname === "/flash-sale"} collapsed={collapsed} icon={Flame}>
             Flash Sale
           </NavRow>
 

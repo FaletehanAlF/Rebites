@@ -4,7 +4,6 @@ import { useRouter } from "next/navigation";
 import { BuyerShell } from "@/app/components/shared/buyer-shell";
 import { Hero } from "@/app/components/buyer/home/Hero";
 import { UrgentDealsSection } from "@/app/components/buyer/home/UrgentDealsSection";
-import { FlashSaleSection } from "@/app/components/buyer/home/FlashSaleSection";
 import { CategorySection } from "@/app/components/buyer/home/CategorySection";
 import { VendorSection } from "@/app/components/buyer/home/VendorSection";
 import { RequireAuth } from "@/app/components/auth/require-auth";
@@ -33,7 +32,6 @@ function HomePageContent() {
         <Hero />
         <CategorySection />
         <UrgentDealsSection from="home" onViewDetail={handleViewDetail}/>
-        <FlashSaleSection onViewDetail={handleViewDetail}/>
         <VendorSection />
       </main>
     </BuyerShell>);

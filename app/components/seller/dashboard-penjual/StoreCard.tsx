@@ -10,7 +10,6 @@ import {
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Card } from './Card';
-import { QuickActionsRow } from './QuickActionsRow';
 import { useSellerPlan } from '@/lib/seller-plan';
 import { getSellerUmkm } from '@/lib/product-storage';
 import { supabase } from '@/lib/supabase';
@@ -174,9 +173,6 @@ export function StoreCard() {
         </Link>
       </div>
 
-      <div className="px-5 pb-5 pt-3 sm:px-6">
-        <QuickActionsRow />
-      </div>
     </Card>
   );
 }
