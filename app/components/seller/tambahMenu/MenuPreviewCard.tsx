@@ -21,7 +21,7 @@ export function MenuPreviewCard({ form }: { form: MenuFormState }) {
       </p>
 
       <div className="relative mt-3 h-44 overflow-hidden rounded-2xl border border-border">
-        <SmartImage src={form.photo} alt="Foto menu" />
+        <SmartImage src={form.photos[0] ?? ''} alt="Foto menu" />
         <span className="absolute left-3 top-3 rounded-full bg-primary px-2.5 py-1 text-[10px] font-bold text-white shadow-sm">
           Surplus
         </span>

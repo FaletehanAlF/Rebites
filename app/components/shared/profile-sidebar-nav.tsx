@@ -2,7 +2,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Crown, Home, LayoutDashboard, LogOut, LogIn, MapPin, Megaphone, PanelLeftClose, PanelLeftOpen, ReceiptText, Settings, Store, Truck, type LucideIcon, } from "lucide-react";
+import { Crown, Flame, Home, LayoutDashboard, LogOut, LogIn, MapPin, Megaphone, PanelLeftClose, PanelLeftOpen, ReceiptText, Settings, Store, Truck, type LucideIcon, } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { supabase } from "@/lib/supabase";
 import { useCurrentUser } from "@/lib/current-user";
@@ -176,9 +176,13 @@ export function BuyerSidebarNav({ collapsed, onToggleCollapsed, }: BuyerSidebarN
             Langganan
           </NavRow>
 
+          <NavRow href="/home#flashSale" title="Flash Sale" active={false} collapsed={collapsed} icon={Flame}>
+            Flash Sale
+          </NavRow>
 
-          <NavRow href="/riwayatPesanan" title="Pesanan Saya" active={isPesananRoute} collapsed={collapsed} icon={ReceiptText} badge={orderBadge}>
-            Pesanan Saya
+
+          <NavRow href="/riwayatPesanan" title="Riwayat Pesanan" active={isPesananRoute} collapsed={collapsed} icon={ReceiptText} badge={orderBadge}>
+            Riwayat Pesanan
 
           </NavRow>
 

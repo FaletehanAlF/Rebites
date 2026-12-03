@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import { Skeleton } from "@/app/components/ui/skeleton";
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { ArrowRight } from 'lucide-react';
@@ -175,16 +176,16 @@ export function BlogListView() {
 
         {status === 'loading' && (<div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-14" aria-hidden>
             <div className="space-y-5 lg:col-span-8">
-                <div className="aspect-[16/10] w-full animate-pulse rounded-2xl bg-muted" />
-                <div className="h-4 w-32 animate-pulse rounded-full bg-muted" />
-                <div className="h-9 w-4/5 animate-pulse rounded-xl bg-muted" />
-                <div className="h-4 w-full animate-pulse rounded-full bg-muted" />
+                <Skeleton className="aspect-[16/10] w-full rounded-2xl bg-muted" />
+                <Skeleton className="h-4 w-32 rounded-full bg-muted" />
+                <Skeleton className="h-9 w-4/5 rounded-xl bg-muted" />
+                <Skeleton className="h-4 w-full rounded-full bg-muted" />
             </div>
             <div className="space-y-4 lg:col-span-4">
-                <div className="h-3 w-40 animate-pulse rounded-full bg-muted" />
-                <div className="h-20 animate-pulse rounded-xl bg-muted" />
-                <div className="h-20 animate-pulse rounded-xl bg-muted" />
-                <div className="h-20 animate-pulse rounded-xl bg-muted" />
+                <Skeleton className="h-3 w-40 rounded-full bg-muted" />
+                <Skeleton className="h-20 rounded-xl bg-muted" />
+                <Skeleton className="h-20 rounded-xl bg-muted" />
+                <Skeleton className="h-20 rounded-xl bg-muted" />
             </div>
         </div>)}
 

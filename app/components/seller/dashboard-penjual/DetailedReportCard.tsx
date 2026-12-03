@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
+import { Skeleton } from "@/app/components/ui/skeleton";
 import { AlertCircle, Download, FileText, Loader2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Card } from './Card';
@@ -101,7 +102,7 @@ export function DetailedReportCard() {
   if (!hydrated) {
     return (
       <Card>
-        <div className="h-6 w-40 animate-pulse rounded-lg bg-muted" />
+        <Skeleton className="h-6 w-40 rounded-lg bg-muted" />
         <div className="mt-4">
           <CardLinesSkeleton />
         </div>

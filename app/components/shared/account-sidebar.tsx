@@ -48,7 +48,7 @@ const ACCOUNT_MENU: {
   showUnread?: boolean;
 }[] = [
   { href: '/profile', label: 'Profil & Akun Saya', icon: Settings },
-  { href: '/riwayatPesanan', label: 'Pesanan Saya', icon: Receipt },
+  { href: '/riwayatPesanan', label: 'Riwayat Pesanan', icon: Receipt },
   { href: '/notifikasi/pembeli', label: 'Notifikasi', icon: Bell, showUnread: true },
 ];
 

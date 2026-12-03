@@ -1,6 +1,7 @@
 ﻿'use client';
 
 import { useMemo } from 'react';
+import { Skeleton } from "@/app/components/ui/skeleton";
 import { TrendingDown, TrendingUp, UtensilsCrossed } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Card } from './Card';
@@ -44,7 +45,7 @@ export function DemandAnalyticsCard() {
   if (!hydrated) {
     return (
       <Card>
-        <div className="h-6 w-36 animate-pulse rounded-lg bg-muted" />
+        <Skeleton className="h-6 w-36 rounded-lg bg-muted" />
         <div className="mt-4 space-y-3">
           {[0, 1, 2].map((i) => (
             <div key={i} className="h-4 w-full animate-pulse rounded-full bg-muted" />

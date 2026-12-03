@@ -7,6 +7,7 @@ export const SELLER_VENDOR_NAME = 'Dapur Ibu Tini';
 export const PRODUCTS_UPDATED_EVENT = 'rebites-seller-products-updated';
 export interface SellerProduct {
     id: string;
+    dbId?: string;
     name: string;
     category: string;
     description: string;
@@ -52,6 +53,7 @@ function dispatchUpdated(): void {
 function rowToSellerProduct(row: ProductRow): SellerProduct {
     return {
         id: row.slug ?? row.id,
+        dbId: row.id,
         name: row.name ?? '',
         category: row.category ?? 'Lainnya',
         description: row.description ?? '',

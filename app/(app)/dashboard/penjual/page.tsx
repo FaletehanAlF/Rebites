@@ -1,6 +1,7 @@
 ﻿'use client';
 
 import { useEffect, useState } from 'react';
+import { Skeleton } from "@/app/components/ui/skeleton";
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import { motion } from 'framer-motion';
@@ -21,7 +22,7 @@ const SalesStatsCard = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="h-[300px] animate-pulse rounded-2xl border border-border/60 bg-muted/40" />
+      <Skeleton className="h-[300px] rounded-2xl border border-border/60 bg-muted/40" />
     ),
   }
 );

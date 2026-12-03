@@ -9,6 +9,7 @@ import {
   uploadProductImage,
   type SellerProduct,
 } from '@/lib/product-storage';
+import { sanitizeMenuText, validateMenuInput } from '@/lib/menu-validation';
 import { MENU_CATEGORIES, parseShippingNumber } from './types';
 import {
   isScheduleRangeValid,
@@ -143,11 +144,21 @@ export function EditProductForm({
   const handleSave = async () => {
     if (saving) return;
     setError('');
-    const trimmedName = name.trim();
-    if (!trimmedName) {
-      setError('Nama menu tidak boleh kosong.');
+    const galat = validateMenuInput({
+      name,
+      description,
+      normalPrice,
+      surplusPrice,
+      stock,
+      photos: image ? [image] : [],
+      isDelivery,
+      isPickup,
+    });
+    if (galat) {
+      setError(galat);
       return;
     }
+    const trimmedName = sanitizeMenuText(name);
     if (!category) {
       setError('Kategori tidak boleh kosong.');
       return;
@@ -206,7 +217,7 @@ export function EditProductForm({
         category,
         surplusPrice: Math.max(0, surplusPrice),
         stock: nextStock,
-        description,
+        description: sanitizeMenuText(description),
         originalPrice: normalPrice,
         startTime,
         endTime,

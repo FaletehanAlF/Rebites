@@ -1,6 +1,6 @@
 'use client';
 import { BuyerShell } from '@/app/components/shared/buyer-shell';
-export function RiwayatSidebarShell({ children, title = 'Pesanan Saya', description = 'Lihat status dan detail setiap pesanan, termasuk perjalanan pengantaran dan rincian biayanya.', }: {
+export function RiwayatSidebarShell({ children, title = 'Riwayat Pesanan', description = 'Lihat status dan detail setiap pesanan, termasuk perjalanan pengantaran dan rincian biayanya.', }: {
     children: React.ReactNode;
     title?: string;
     description?: string;

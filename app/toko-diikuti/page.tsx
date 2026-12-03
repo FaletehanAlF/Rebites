@@ -9,8 +9,6 @@ import {
   Store,
   UserCheck,
   UserMinus,
-  Search,
-  X,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { RequireAuth } from '@/app/components/auth/require-auth';
@@ -24,6 +22,7 @@ import {
   type FollowedStore,
 } from '@/lib/store-follows';
 import { useCatalog } from '@/lib/catalog';
+import { STORE_SEARCH_EVENT } from '@/app/components/shared/BuyerSearchBar';
 
 const FOCUS_RING =
   'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-white';
@@ -218,6 +217,15 @@ function TokoDiikutiView() {
     };
   }, [load]);
 
+  useEffect(() => {
+    const onSearch = (event: Event) => {
+      const detail = (event as CustomEvent<string>).detail;
+      setQuery(typeof detail === 'string' ? detail : '');
+    };
+    window.addEventListener(STORE_SEARCH_EVENT, onSearch);
+    return () => window.removeEventListener(STORE_SEARCH_EVENT, onSearch);
+  }, []);
+
   const handleUnfollow = async (store: FollowedStore) => {
     const key = store.slug ?? store.umkmId;
     setUnfollowingKey(key);
@@ -325,39 +333,13 @@ function TokoDiikutiView() {
             </p>
           )}
 
-          {status === 'ready' && (
+          {status === 'ready' && normalizedQuery && (
             <div className="mb-5">
-              <div className="relative">
-                <Search
-                  className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
-                  aria-hidden
-                />
-                <input
-                  type="search"
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Cari toko yang diikuti..."
-                  aria-label="Cari toko yang diikuti"
-                  className="min-h-[44px] w-full rounded-full border border-border bg-white pl-11 pr-11 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
-                />
-                {query && (
-                  <button
-                    type="button"
-                    onClick={() => setQuery('')}
-                    aria-label="Hapus pencarian"
-                    className="absolute right-1.5 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-                  >
-                    <X className="h-4 w-4" aria-hidden />
-                  </button>
-                )}
-              </div>
-              {normalizedQuery && (
-                <p className="mt-2 text-xs text-muted-foreground">
-                  {stores.length > 0
-                    ? `${filteredStores.length} hasil dari ${stores.length} toko`
-                    : `${filteredRecommendations.length} hasil dari ${recommendations.length} rekomendasi`}
-                </p>
-              )}
+              <p className="text-xs text-muted-foreground">
+                {stores.length > 0
+                  ? `${filteredStores.length} hasil dari ${stores.length} toko`
+                  : `${filteredRecommendations.length} hasil dari ${recommendations.length} rekomendasi`}
+              </p>
             </div>
           )}
 

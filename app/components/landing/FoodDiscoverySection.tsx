@@ -8,6 +8,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 import { Reveal } from '@/app/components/shared/reveal';
+import { Skeleton } from '@/app/components/ui/skeleton';
 import { SectionHeading } from '@/app/components/landing/SectionHeading';
 import { SmartImage } from '@/app/components/shared/SmartImage';
 import { fetchFeaturedProducts } from '@/app/components/landing/featured-products';
@@ -189,13 +190,10 @@ export function FoodDiscoverySection() {
           {isLoading ? (
             <div className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
               {Array.from({ length: 6 }).map((_, index) => (
-                <div
-                  key={index}
-                  className="animate-pulse rounded-2xl border border-border p-3"
-                >
-                  <div className="aspect-[4/3] rounded-xl bg-muted" />
-                  <div className="mt-4 h-4 w-3/4 rounded bg-muted" />
-                  <div className="mt-3 h-4 w-1/2 rounded bg-muted" />
+                <div key={index} className="space-y-3 rounded-2xl border border-border p-3">
+                  <Skeleton className="aspect-[4/3] w-full rounded-xl" />
+                  <Skeleton className="h-4 w-3/4" />
+                  <Skeleton className="h-4 w-1/2" />
                 </div>
               ))}
             </div>

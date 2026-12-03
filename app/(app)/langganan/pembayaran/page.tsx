@@ -1,4 +1,5 @@
 ﻿import { Suspense } from 'react';
+import { Skeleton } from '@/app/components/ui/skeleton';
 import type { Metadata } from 'next';
 import { SubscriptionCheckoutView } from '@/app/components/seller/subscription/subscription-checkout-view';
 import { RequireAuth } from '@/app/components/auth/require-auth';
@@ -18,15 +19,15 @@ export default function SubscriptionPaymentPage() {
           fallback={
             <div className="overflow-hidden rounded-2xl bg-white shadow-sm">
               <div className="grid grid-cols-1 md:grid-cols-2">
-                <div className="h-[420px] animate-pulse bg-white p-8">
-                  <div className="h-6 w-32 rounded-full bg-muted" />
+                <div className="h-[420px] bg-white p-8">
+                  <Skeleton className="h-6 w-32 rounded-full" />
                   <div className="mt-6 space-y-3">
-                    <div className="h-4 rounded-full bg-muted" />
-                    <div className="h-4 rounded-full bg-muted" />
+                    <Skeleton className="h-4 w-full rounded-full" />
+                    <Skeleton className="h-4 w-3/4 rounded-full" />
                   </div>
                 </div>
-                <div className="h-[420px] animate-pulse bg-muted p-8">
-                  <div className="h-32 rounded-full bg-muted" />
+                <div className="h-[420px] bg-muted p-8">
+                  <Skeleton className="h-32 w-full rounded-full" />
                 </div>
               </div>
             </div>

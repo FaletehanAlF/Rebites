@@ -1,5 +1,6 @@
 'use client';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Skeleton } from "@/app/components/ui/skeleton";
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -23,7 +24,7 @@ import { buildMapPlan } from '@/lib/delivery-map-plan';
 import { useCourierLocation } from '@/hooks/use-courier-location';
 const DeliveryMap = dynamic(() => import('@/app/components/buyer/order-history/delivery-map'), {
     ssr: false,
-    loading: () => (<div className="h-[260px] animate-pulse rounded-[var(--radius)] bg-sage-100/60 sm:h-[320px] lg:h-[380px]"/>),
+    loading: () => (<Skeleton className="h-[260px] rounded-[var(--radius)] bg-sage-100/60 sm:h-[320px] lg:h-[380px]" />),
 });
 export function formatJarak(km: number | null): string {
     if (km == null)

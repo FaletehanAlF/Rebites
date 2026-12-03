@@ -1,12 +1,10 @@
 "use client";
-import { useEffect, useMemo, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useCatalog } from "@/lib/catalog";
 import { FoodCard } from "@/app/components/shared/FoodCard";
 import { FoodCardSkeleton } from "@/app/components/shared/FoodCardSkeleton";
 import { cn } from "@/lib/utils";
-import { useSwipePager } from "@/lib/use-swipe-pager";
 const FOCUS_RING = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background";
 const ITEMS_PER_PAGE = 4;
 
@@ -15,23 +13,36 @@ export function UrgentDealsSection({ onViewDetail, }: {
     from?: "landing" | "home";
 }) {
     const { foodItems, loading, error: catalogError, refresh: refreshCatalog } = useCatalog();
-    const reducedMotion = useReducedMotion();
+    const railRef = useRef<HTMLDivElement>(null);
     const [page, setPage] = useState(1);
-    const [direction, setDirection] = useState<1 | -1>(1);
     const items = useMemo(() => [...foodItems].sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0)), [foodItems]);
     const pageCount = Math.max(1, Math.ceil(items.length / ITEMS_PER_PAGE));
+    const halaman = useMemo(
+        () => Array.from({ length: pageCount }, (_, index) => items.slice(index * ITEMS_PER_PAGE, (index + 1) * ITEMS_PER_PAGE)),
+        [items, pageCount]
+    );
     useEffect(() => {
         setPage((current) => Math.min(Math.max(1, current), pageCount));
     }, [pageCount]);
-    const pageItems = useMemo(() => items.slice((page - 1) * ITEMS_PER_PAGE, page * ITEMS_PER_PAGE), [items, page]);
+    useEffect(() => {
+        const rail = railRef.current;
+        if (!rail)
+            return;
+        const onScroll = () => {
+            const lebar = rail.clientWidth || 1;
+            const berikut = Math.min(pageCount, Math.max(1, Math.round(rail.scrollLeft / lebar) + 1));
+            setPage(berikut);
+        };
+        rail.addEventListener("scroll", onScroll, { passive: true });
+        return () => rail.removeEventListener("scroll", onScroll);
+    }, [pageCount]);
     const goToPage = (next: number) => {
         const clamped = Math.min(Math.max(1, next), pageCount);
-        if (clamped === page)
-            return;
-        setDirection(clamped > page ? 1 : -1);
+        const rail = railRef.current;
+        if (rail)
+            rail.scrollTo({ left: (clamped - 1) * rail.clientWidth, behavior: "smooth" });
         setPage(clamped);
     };
-    const pager = useSwipePager({ page, pageCount, onPageChange: goToPage });
     return (<section id="rekomendasi" data-nav="neutral" className="scroll-mt-20 py-10 sm:py-12 lg:py-14">
       <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
@@ -79,25 +90,12 @@ export function UrgentDealsSection({ onViewDetail, }: {
           </div>)}
 
         {!loading && !catalogError && items.length > 0 && (<>
-            <div
-              className="relative mt-6 cursor-grab touch-pan-y select-none overflow-hidden active:cursor-grabbing"
-              onPointerDown={pager.onPointerDown}
-              onPointerUp={pager.onPointerUp}
-              onPointerCancel={pager.onPointerCancel}
-              onWheel={pager.onWheel}
-              onClickCapture={pager.onClickCapture}
-            >
-              <AnimatePresence initial={false} mode="popLayout" custom={direction}>
-                <motion.div key={page} custom={direction} variants={{
-                enter: (dir: number) => ({ opacity: 0, x: 40 * dir }),
-                center: { opacity: 1, x: 0 },
-                exit: (dir: number) => ({ opacity: 0, x: -40 * dir }),
-            }} initial="enter" animate="center" exit="exit" transition={reducedMotion
-                ? { duration: 0 }
-                : { duration: 0.3, ease: [0.22, 1, 0.36, 1] }} className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4">
-                  {pageItems.map((item) => (<FoodCard key={item.id} item={item} onViewDetail={onViewDetail}/>))}
-                </motion.div>
-              </AnimatePresence>
+            <div ref={railRef} className="mt-6 flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+              {halaman.map((kumpulan, index) => (
+                <div key={index} className="grid w-full shrink-0 snap-start grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4">
+                  {kumpulan.map((item) => (<FoodCard key={item.id} item={item} onViewDetail={onViewDetail}/>))}
+                </div>
+              ))}
             </div>
 
             {pageCount > 1 && (<nav aria-label="Halaman menu" className="mt-6 flex flex-wrap items-center justify-start gap-2">

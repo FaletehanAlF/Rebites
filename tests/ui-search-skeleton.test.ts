@@ -26,8 +26,10 @@ test('kolom pencarian membuka detail makanan tanpa pindah ke halaman katalog', (
 test('kolom pencarian bisa dipakai keyboard dan dibaca pembaca layar', () => {
     assert.match(SEARCH_BAR, /role="search"/);
     assert.match(SEARCH_BAR, /type="search"/);
-    assert.match(SEARCH_BAR, /aria-label="Cari nama makanan"/);
-    assert.match(SEARCH_BAR, /placeholder="Cari nama makanan"/);
+    assert.match(SEARCH_BAR, /aria-label=\{label\}/);
+    assert.match(SEARCH_BAR, /placeholder=\{label\}/);
+    assert.match(SEARCH_BAR, /Cari nama makanan/);
+    assert.match(SEARCH_BAR, /Cari nama toko/);
     assert.match(SEARCH_BAR, /aria-label="Hapus pencarian"/);
     assert.match(SEARCH_BAR, /inputRef\.current\?\.focus\(\)/);
     assert.match(SEARCH_BAR, /focus-visible:ring-2/);

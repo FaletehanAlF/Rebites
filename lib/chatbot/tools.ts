@@ -1,5 +1,6 @@
 import { createServiceClient } from '@/lib/server/supabase';
 import type { AiToolDefinition } from '@/lib/server/ai-provider';
+import { sanitizeSearchTerm } from '@/lib/filter-search';
 export const TOOL_ROW_LIMIT = 20;
 const QUERY_TIMEOUT_MS = 12000;
 export interface ToolContext {
@@ -611,7 +612,8 @@ export async function runReadTool(name: string, args: Record<string, unknown>, c
                     .order('created_at', { ascending: false })
                     .limit(TOOL_ROW_LIMIT + 1);
                 if (keyword) {
-                    query = query.or(`full_name.ilike.%${keyword}%,email.ilike.%${keyword}%`);
+                    const aman = sanitizeSearchTerm(keyword);
+                    if (aman) query = query.or(`full_name.ilike.%${aman}%,email.ilike.%${aman}%`);
                 }
                 if (role)
                     query = query.eq('role', role);
