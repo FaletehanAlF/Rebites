@@ -5,56 +5,9 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowRight, MapPin, Store } from 'lucide-react';
 import { Reveal } from '@/app/components/shared/reveal';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { useEffect, useState } from 'react';
 
 const FOCUS_RING =
   'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background';
-
-const FOOD_WORDS = [
-  'MAKANAN.',
-  'MINUMAN.'
-];
-
-function AnimatedFoodText() {
-  const [index, setIndex] = useState(0);
-  const prefersReducedMotion = useReducedMotion();
-
-  useEffect(() => {
-    if (prefersReducedMotion) return;
-
-    const interval = window.setInterval(() => {
-      setIndex((current) => (current + 1) % FOOD_WORDS.length);
-    }, 2500);
-
-    return () => window.clearInterval(interval);
-  }, [prefersReducedMotion]);
-
-  return (
-    <span className="inline-flex max-w-full overflow-hidden align-bottom text-primary">
-      <AnimatePresence mode="wait" initial={false}>
-        <motion.span
-          key={FOOD_WORDS[index]}
-          initial={
-            prefersReducedMotion
-              ? false
-              : { opacity: 0, y: 14 }
-          }
-          animate={{ opacity: 1, y: 0 }}
-          exit={
-            prefersReducedMotion
-              ? { opacity: 1 }
-              : { opacity: 0, y: -14 }
-          }
-          transition={{ duration: 0.35, ease: 'easeInOut' }}
-          className="inline-block"
-        >
-          {FOOD_WORDS[index]}
-        </motion.span>
-      </AnimatePresence>
-    </span>
-  );
-}
 
 export function HeroSection() {
   return (
@@ -71,8 +24,8 @@ export function HeroSection() {
 
           <Reveal delay={0.12}>
             <h1 className="mt-5 w-full text-balance font-display text-[clamp(2rem,5vw,3.5rem)] font-bold leading-[1.08] tracking-[-0.035em] text-foreground">
-              TEMUKAN NILAI LEBIH DARI{' '}
-              <AnimatedFoodText />
+              Temukan Makanan Surplus,{' '}
+              <span className="text-primary">Hemat dan Nikmat</span>
             </h1>
           </Reveal>
 

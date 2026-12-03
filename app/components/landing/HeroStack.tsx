@@ -36,47 +36,45 @@ export function HeroStack({
 
     if (!wrapper || !panel) return;
 
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      return;
-    }
+    const mm = gsap.matchMedia();
 
-    const ctx = gsap.context(() => {
-      if (mode === 'stack') {
-        ScrollTrigger.create({
-          trigger: wrapper,
-          start: 'top top',
-          end: '+=100%',
-          pin: panel,
-          pinSpacing: false,
-          anticipatePin: 1,
+    mm.add('(min-width: 1024px) and (prefers-reduced-motion: no-preference)', () => {
+      const ctx = gsap.context(() => {
+        if (mode === 'stack') {
+          ScrollTrigger.create({
+            trigger: wrapper,
+            start: 'top top',
+            end: '+=100%',
+            pin: panel,
+            pinSpacing: false,
+            anticipatePin: 1,
+          });
+
+          return;
+        }
+
+        const horizontal = direction === 'left' || direction === 'right';
+        const property = horizontal ? 'x' : 'y';
+        const sign = direction === 'right' || direction === 'bottom' ? 1 : -1;
+
+        gsap.to(panel, {
+          [property]: sign * distance,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: wrapper,
+            start: 'top top',
+            end: () => `+=${window.innerHeight * duration}`,
+            scrub: true,
+            pin: wrapper,
+            pinSpacing: true,
+            anticipatePin: 1,
+            invalidateOnRefresh: true,
+          },
         });
+      }, wrapper);
 
-        return;
-      }
-
-      const horizontal =
-        direction === 'left' || direction === 'right';
-
-      const property = horizontal ? 'x' : 'y';
-
-      const sign =
-        direction === 'right' || direction === 'bottom' ? 1 : -1;
-
-      gsap.to(panel, {
-        [property]: sign * distance,
-        ease: 'none',
-        scrollTrigger: {
-          trigger: wrapper,
-          start: 'top top',
-          end: () => `+=${window.innerHeight * duration}`,
-          scrub: true,
-          pin: wrapper,
-          pinSpacing: true,
-          anticipatePin: 1,
-          invalidateOnRefresh: true,
-        },
-      });
-    }, wrapper);
+      return () => ctx.revert();
+    });
 
     const refreshId = requestAnimationFrame(() => {
       ScrollTrigger.refresh();
@@ -84,7 +82,7 @@ export function HeroStack({
 
     return () => {
       cancelAnimationFrame(refreshId);
-      ctx.revert();
+      mm.revert();
     };
   }, [direction, mode, distance, duration]);
 

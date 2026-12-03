@@ -7,7 +7,6 @@ import type { FoodItem } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { useLikedFoods } from "@/hooks/buyer/use-liked-foods";
 import { useCurrentUser } from "@/lib/current-user";
-import { toast } from "@/hooks/use-toast";
 import { useRouter } from "next/navigation";
 
 const FOCUS_RING =
@@ -38,30 +37,29 @@ export function FoodCard({
   const router = useRouter();
 
   const handleOpen = () => {
-    // Item yang habis/tutup tetap bisa dilihat detailnya (pemesanan dicegah
-    // di halaman detail); jangan blokir navigasi di level kartu.
     if (authLoading) return;
+    const productId = encodeURIComponent(item.rawId ?? item.id);
     if (!user) {
-      toast({
-        title: "Silakan login terlebih dahulu",
-        description: "Anda harus login untuk melihat detail produk dan memesan.",
-        variant: "default",
-      });
-      router.push(
-        `/auth/login?redirect=${encodeURIComponent(`/detail/product?id=${item.id}`)}`
-      );
+      router.push(`/preview/product?id=${productId}`);
       return;
     }
-    // Klik kartu / "Lihat Detail" selalu masuk ke halaman detail. Status toko
-    // tutup atau nonaktif dicegah di halaman detail saat mencoba memesan,
-    // jadi tidak perlu memblokir navigasi di level kartu.
     if (onViewDetail) {
       onViewDetail(item.id);
       return;
     }
-    router.push(
-      `/detail/product?id=${encodeURIComponent(item.rawId ?? item.id)}`
-    );
+    router.push(`/detail/product?id=${productId}`);
+  };
+
+  const handleFavorite = (event: React.MouseEvent) => {
+    event.stopPropagation();
+    if (!user) {
+      const redirect = encodeURIComponent(
+        typeof window === "undefined" ? "/" : window.location.pathname + window.location.search
+      );
+      router.push(`/auth/login?redirect=${redirect}`);
+      return;
+    }
+    toggle(item.id);
   };
 
   return (
@@ -105,10 +103,7 @@ export function FoodCard({
           type="button"
           aria-label={liked ? "Hapus dari favorit" : "Tambah ke favorit"}
           aria-pressed={liked}
-          onClick={(e) => {
-            e.stopPropagation();
-            toggle(item.id);
-          }}
+          onClick={handleFavorite}
           className={cn(
             "absolute right-2 top-2 z-20 flex h-7 w-7 items-center justify-center rounded-full bg-white/95 text-muted-foreground shadow-md backdrop-blur-sm transition-colors hover:bg-white hover:text-sale sm:right-3 sm:top-3 sm:h-8 sm:w-8",
             liked && "bg-white text-sale",
