@@ -22,7 +22,7 @@ const ACCOUNT_LINKS: {
     label: string;
     icon: LucideIcon;
 }[] = [
-    { href: "/home#flashSale", label: "Flash Sale", icon: Flame },
+    { href: "/flash-sale", label: "Flash Sale", icon: Flame },
     { href: "/toko-diikuti", label: "Toko Diikuti", icon: Store },
     { href: "/pengaturan/coin", label: "ReBites Coin", icon: Coins },
     { href: "/langganan", label: "Langganan", icon: Crown },

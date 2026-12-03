@@ -154,7 +154,7 @@ export function Hero() {
                 variant="outlineLight"
                 size="sm"
                 className="mt-3 sm:mt-5"
-                onClick={() => scrollToId("flashSale")}
+                onClick={() => router.push("/flash-sale")}
               >
                 Lihat Promo
                 <ArrowRight className="h-3.5 w-3.5" />
@@ -211,7 +211,7 @@ export function Hero() {
 
           <button
             type="button"
-            onClick={() => scrollToId("flashSale")}
+            onClick={() => router.push("/flash-sale")}
             className={SIDE_LINK}
           >
             Lihat promo
