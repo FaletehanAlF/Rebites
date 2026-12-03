@@ -10,7 +10,7 @@ export interface MenuFormState {
     isSurplusToday: boolean;
     scheduledStart?: string | null;
     scheduledEnd?: string | null;
-    photo: string;
+    photos: string[];
     isDelivery: boolean;
     isPickup: boolean;
     weightGram: number | null;
@@ -74,7 +74,7 @@ export const DEFAULT_MENU_FORM: MenuFormState = {
     isSurplusToday: true,
     scheduledStart: null,
     scheduledEnd: null,
-    photo: '',
+    photos: [],
     isDelivery: true,
     isPickup: true,
     weightGram: null,

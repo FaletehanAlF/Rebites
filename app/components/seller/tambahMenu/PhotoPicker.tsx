@@ -1,76 +1,65 @@
 'use client';
-import { Camera, ImagePlus, Trash2 } from 'lucide-react';
+import { Camera, Trash2 } from 'lucide-react';
+import { MENU_PHOTO_MAX, isValidImageSize, isValidImageType } from '@/lib/menu-validation';
 import { cn } from '@/lib/utils';
 import { SmartImage } from '@/app/components/shared/SmartImage';
 interface PhotoPickerProps {
-    value: string;
-    onChange: (value: string) => void;
+    value: string[];
+    onChange: (value: string[]) => void;
+    onError?: (message: string) => void;
 }
-export function PhotoPicker({ value, onChange }: PhotoPickerProps) {
-    const handleFile = (event: React.ChangeEvent<HTMLInputElement>) => {
-        const file = event.target.files?.[0];
-        if (!file)
-            return;
-        const reader = new FileReader();
-        reader.onload = () => onChange(reader.result as string);
-        reader.readAsDataURL(file);
+export function PhotoPicker({ value, onChange, onError }: PhotoPickerProps) {
+    const handleFiles = (event: React.ChangeEvent<HTMLInputElement>) => {
+        const files = Array.from(event.target.files ?? []);
         event.target.value = '';
+        if (files.length === 0) return;
+        const sisa = MENU_PHOTO_MAX - value.length;
+        if (sisa <= 0) {
+            onError?.(`Maksimal ${MENU_PHOTO_MAX} foto menu.`);
+            return;
+        }
+        const dipilih = files.slice(0, sisa);
+        for (const file of dipilih) {
+            if (!isValidImageType(file.type)) {
+                onError?.('Foto harus berformat PNG, JPG, atau WebP.');
+                return;
+            }
+            if (!isValidImageSize(file.size)) {
+                onError?.('Ukuran setiap foto maksimal 2MB.');
+                return;
+            }
+        }
+        let selesai = 0;
+        for (const file of dipilih) {
+            const reader = new FileReader();
+            reader.onload = () => {
+                onChange([...value, reader.result as string]);
+                selesai += 1;
+                if (selesai === dipilih.length) onError?.('');
+            };
+            reader.readAsDataURL(file);
+        }
     };
+    const hapus = (index: number) => onChange(value.filter((_, i) => i !== index));
     return (<div>
-
-      {value ? (<div className="relative h-44 overflow-hidden rounded-2xl border border-border">
-
-          <SmartImage src={value} alt="Pratinjau foto menu"/>
-
-          <div className="absolute inset-x-0 bottom-0 flex items-center justify-end gap-2 bg-gradient-to-t from-foreground/85 to-transparent p-3">
-
-            <label htmlFor="menu-photo-input" className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-secondary px-3 py-1.5 text-[11px] font-semibold text-foreground transition-colors hover:bg-white">
-
-              <ImagePlus className="h-3.5 w-3.5"/>
-
-              Ganti Foto
-
-            </label>
-
-            <button type="button" onClick={() => onChange('')} className="inline-flex items-center gap-1.5 rounded-full bg-secondary/25 px-3 py-1.5 text-[11px] font-semibold text-primary-foreground transition-colors hover:bg-secondary/40">
-
-              <Trash2 className="h-3.5 w-3.5"/>
-
-              Hapus
-
+      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+        {value.map((foto, index) => (
+          <div key={index} className="relative aspect-square overflow-hidden rounded-xl border border-border">
+            <SmartImage src={foto} alt={`Foto menu ${index + 1}`} />
+            <button type="button" onClick={() => hapus(index)} aria-label={`Hapus foto ${index + 1}`} className={cn('absolute right-1.5 top-1.5 flex h-7 w-7 items-center justify-center rounded-full bg-white/95 text-muted-foreground shadow-sm transition-colors hover:text-destructive', 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary')}>
+              <Trash2 className="h-3.5 w-3.5" aria-hidden />
             </button>
-
+            {index === 0 && (<span className="absolute bottom-1.5 left-1.5 rounded-full bg-primary px-2 py-0.5 text-[9px] font-bold text-white">Utama</span>)}
           </div>
-
-        </div>) : (<label htmlFor="menu-photo-input" className="flex h-44 cursor-pointer flex-col items-center justify-center gap-2.5 rounded-2xl border-2 border-dashed border-border bg-secondary text-center transition-colors hover:border-primary/30 hover:bg-muted/40">
-
-          <span className="flex h-12 w-12 items-center justify-center rounded-full bg-muted text-primary">
-
-            <Camera className="h-6 w-6"/>
-
-          </span>
-
-          <span>
-
-            <span className="block text-sm font-semibold text-foreground">
-
-              Upload Foto Menu
-
-            </span>
-
-            <span className="mt-0.5 block text-[11px] text-muted-foreground">
-
-              PNG atau JPG, maksimal 5 MB
-
-            </span>
-
-          </span>
-
-        </label>)}
-
-
-
-      <input id="menu-photo-input" type="file" accept="image/*" className="sr-only" onChange={handleFile}/>
-
+        ))}
+        {value.length < MENU_PHOTO_MAX && (
+          <label htmlFor="menu-photo-input" className="flex aspect-square cursor-pointer flex-col items-center justify-center gap-1.5 rounded-xl border-2 border-dashed border-border bg-secondary text-center transition-colors hover:border-primary/30 hover:bg-muted/40">
+            <Camera className="h-5 w-5 text-primary" aria-hidden />
+            <span className="text-[11px] font-semibold text-foreground">Tambah Foto</span>
+            <span className="text-[9px] text-muted-foreground">{value.length}/{MENU_PHOTO_MAX}</span>
+          </label>
+        )}
+      </div>
+      <input id="menu-photo-input" type="file" accept="image/png,image/jpeg,image/webp" multiple className="sr-only" onChange={handleFiles} />
     </div>);
 }

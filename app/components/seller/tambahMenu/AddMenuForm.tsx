@@ -13,6 +13,8 @@ import {
   saveSellerProduct,
   uploadProductImage,
 } from '@/lib/product-storage';
+import { replaceProductPhotos } from '@/lib/product-photos';
+import { sanitizeMenuText, validateMenuInput } from '@/lib/menu-validation';
 import { useSellerPlan } from '@/lib/seller-plan';
 import { PhotoPicker } from './PhotoPicker';
 import { MenuPreviewCard } from './MenuPreviewCard';
@@ -98,18 +100,12 @@ export function AddMenuForm() {
 
   const handleSave = () => {
     setTouched(true);
-    if (!form.name.trim() || savingProduct) return;
-    // minimal satu metode pengambilan harus aktif.
-    if (!form.isDelivery && !form.isPickup) {
-      setSaveError('Pilih minimal satu metode pengambilan: Diantar atau Ambil Sendiri.');
-      return;
-    }
-    // dimensi boleh kosong (NULL); jika diisi harus angka positif.
-    const weightParsed = parseShippingNumber(weightRaw);
-    const lengthParsed = parseShippingNumber(lengthRaw);
-    const widthParsed = parseShippingNumber(widthRaw);
-    const heightParsed = parseShippingNumber(heightRaw);
-    if (!weightParsed.ok || !lengthParsed.ok || !widthParsed.ok || !heightParsed.ok) {
+    if (savingProduct) return;
+    const berat = parseShippingNumber(weightRaw);
+    const panjang = parseShippingNumber(lengthRaw);
+    const lebar = parseShippingNumber(widthRaw);
+    const tinggi = parseShippingNumber(heightRaw);
+    if (!berat.ok || !panjang.ok || !lebar.ok || !tinggi.ok) {
       setSaveError('Berat dan dimensi harus berupa angka positif. Kosongkan jika belum tahu.');
       window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
       return;
@@ -119,7 +115,21 @@ export function AddMenuForm() {
       window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
       return;
     }
-
+    const galat = validateMenuInput({
+      name: form.name,
+      description: form.description,
+      normalPrice: form.normalPrice,
+      surplusPrice: form.surplusPrice,
+      stock: form.stock,
+      photos: form.photos,
+      isDelivery: form.isDelivery,
+      isPickup: form.isPickup,
+    });
+    if (galat) {
+      setSaveError(galat);
+      window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+      return;
+    }
     setSaveError('');
 
     if (plan.maxProducts !== null && productCount >= plan.maxProducts) {
@@ -131,18 +141,23 @@ export function AddMenuForm() {
     setSavingProduct(true);
 
     (async () => {
-      let imageUrl = form.photo || '/foods/ikansayur.avif';
-
-      if (typeof form.photo === 'string' && form.photo.startsWith('data:image')) {
-        const uploaded = await uploadDataUrl(form.photo);
-        if (uploaded) imageUrl = uploaded;
+      const uploaded: string[] = [];
+      for (const photo of form.photos) {
+        const url = photo.startsWith('data:image') ? await uploadDataUrl(photo) : photo;
+        if (!url) {
+          setSavingProduct(false);
+          setSaveError('Upload foto gagal. Coba lagi.');
+          return;
+        }
+        uploaded.push(url);
       }
-
+      const nama = sanitizeMenuText(form.name);
+      const deskripsi = sanitizeMenuText(form.description);
       const created = await saveSellerProduct({
-        name: form.name.trim(),
+        name: nama,
         category: form.category,
-        description: form.description.trim(),
-        image: imageUrl,
+        description: deskripsi,
+        image: uploaded[0],
         originalPrice: form.normalPrice,
         surplusPrice: form.surplusPrice,
         discountPercent:
@@ -156,14 +171,12 @@ export function AddMenuForm() {
         scheduledStart: scheduleStartToIso(form.scheduledStart),
         scheduledEnd: scheduleEndToIso(form.scheduledEnd),
         featured: false,
-        // kapabilitas fulfillment pilihan seller.
         isDelivery: form.isDelivery,
         isPickup: form.isPickup,
-        // package opsional (NULL jika kosong, tanpa angka palsu).
-        weightGram: weightParsed.value,
-        lengthCm: lengthParsed.value,
-        widthCm: widthParsed.value,
-        heightCm: heightParsed.value,
+        weightGram: berat.value,
+        lengthCm: panjang.value,
+        widthCm: lebar.value,
+        heightCm: tinggi.value,
       });
 
       setSavingProduct(false);
@@ -174,8 +187,8 @@ export function AddMenuForm() {
         window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
         return;
       }
-
-      setSavedName(form.name.trim());
+      if (created.dbId) await replaceProductPhotos(created.dbId, uploaded.slice(1));
+      setSavedName(nama);
       setSaved(true);
       refreshCount();
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -304,8 +317,9 @@ export function AddMenuForm() {
             <section>
               <SectionTitle number="1" title="Foto Menu" />
               <PhotoPicker
-                value={form.photo}
-                onChange={(photo) => set('photo', photo)}
+                value={form.photos}
+                onChange={(photos) => set('photos', photos)}
+                onError={setSaveError}
               />
             </section>
 
