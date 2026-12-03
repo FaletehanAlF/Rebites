@@ -41,6 +41,7 @@ test('dashboard penjual satu alur, aksi jelas, tanpa widget berlebih', () => {
     assert.match(DASHBOARD, /Tambah Menu/);
     assert.match(DASHBOARD, /Pesanan Masuk/);
     assert.match(DASHBOARD, /SalesStatsCard/);
-    assert.match(DASHBOARD, /StoreCard/);
-    assert.doesNotMatch(DASHBOARD, /StoreVisitorCard|DemandAnalyticsCard|FeaturedPromoCard/);
+    assert.match(DASHBOARD, /Tambah/);
+    assert.match(DASHBOARD, /Pesanan/);
+    assert.doesNotMatch(DASHBOARD, /StoreCard|StoreVisitorCard|DemandAnalyticsCard|FeaturedPromoCard/);
 });
