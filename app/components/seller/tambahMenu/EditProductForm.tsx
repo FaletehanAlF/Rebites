@@ -1,15 +1,16 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
-import { Camera, ChevronDown, ChevronUp, ImagePlus, Trash2 } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { ChevronDown, ChevronUp } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { SmartImage } from '@/app/components/shared/SmartImage';
 import {
   patchSellerProduct,
   uploadProductImage,
   type SellerProduct,
 } from '@/lib/product-storage';
+import { getProductPhotos, replaceProductPhotos } from '@/lib/product-photos';
 import { sanitizeMenuText, validateMenuInput } from '@/lib/menu-validation';
+import { PhotoPicker } from './PhotoPicker';
 import { MENU_CATEGORIES, parseShippingNumber } from './types';
 import {
   isScheduleRangeValid,
@@ -73,7 +74,7 @@ export function EditProductForm({
   initialShowAdvanced?: boolean;
 }) {
   const [name, setName] = useState('');
-  const [image, setImage] = useState('');
+  const [photos, setPhotos] = useState<string[]>([]);
   const [category, setCategory] = useState<string>('');
   const [surplusPrice, setSurplusPrice] = useState(0);
   const [stock, setStock] = useState(0);
@@ -94,12 +95,23 @@ export function EditProductForm({
   const [showAdvanced, setShowAdvanced] = useState(false);
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
-  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (!product) return;
+    let aktif = true;
+    setPhotos([product.image].filter(Boolean));
+    void getProductPhotos(product.dbId ?? product.id).then((tambahan) => {
+      if (!aktif) return;
+      setPhotos(Array.from(new Set([product.image, ...tambahan])).filter(Boolean).slice(0, 4));
+    });
+    return () => {
+      aktif = false;
+    };
+  }, [product]);
 
   useEffect(() => {
     if (!product) return;
     setName(product.name);
-    setImage(product.image);
     setCategory(product.category);
     setSurplusPrice(product.surplusPrice);
     setStock(product.stock);
@@ -123,24 +135,6 @@ export function EditProductForm({
 
   if (!product) return null;
 
-  const handleFile = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (!file) return;
-    if (!file.type.startsWith('image/')) {
-      setError('File harus berupa gambar.');
-      return;
-    }
-    if (file.size > 2 * 1024 * 1024) {
-      setError('Ukuran gambar maksimal 2MB.');
-      return;
-    }
-    setError('');
-    const reader = new FileReader();
-    reader.onload = () => setImage(reader.result as string);
-    reader.readAsDataURL(file);
-    event.target.value = '';
-  };
-
   const handleSave = async () => {
     if (saving) return;
     setError('');
@@ -150,7 +144,7 @@ export function EditProductForm({
       normalPrice,
       surplusPrice,
       stock,
-      photos: image ? [image] : [],
+      photos,
       isDelivery,
       isPickup,
     });
@@ -190,13 +184,19 @@ export function EditProductForm({
 
     setSaving(true);
     try {
-      let finalImage = image;
-      if (image.startsWith('data:image')) {
+      const uploaded: string[] = [];
+      for (const foto of photos) {
+        if (!foto.startsWith('data:image')) {
+          uploaded.push(foto);
+          continue;
+        }
         try {
-          const res = await fetch(image);
+          const res = await fetch(foto);
           const blob = await res.blob();
-          finalImage =
-            (await uploadProductImage(blob, `menu-${Date.now()}.jpg`)) ?? image;
+          const url = await uploadProductImage(blob, `menu-${Date.now()}.jpg`);
+          if (!url)
+            throw new Error('upload gagal');
+          uploaded.push(url);
         } catch {
           setError('Upload foto gagal. Coba lagi atau pilih foto lain.');
           return;
@@ -213,7 +213,7 @@ export function EditProductForm({
           : 0;
       const updated = await patchSellerProduct(product.id, {
         name: trimmedName,
-        image: finalImage || '/foods/ikansayur.avif',
+        image: uploaded[0] || '/foods/ikansayur.avif',
         category,
         surplusPrice: Math.max(0, surplusPrice),
         stock: nextStock,
@@ -241,6 +241,7 @@ export function EditProductForm({
         return;
       }
 
+      await replaceProductPhotos(updated.dbId ?? product.id, uploaded.slice(1));
       onDone();
     } finally {
       setSaving(false);
@@ -266,43 +267,10 @@ export function EditProductForm({
 
         <div>
           <span className={labelClass}>Foto Produk</span>
-          <div className="flex items-center gap-3">
-            <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-xl border border-border bg-muted">
-              {image ? (
-                <SmartImage src={image} alt={`Foto ${product.name}`} />
-              ) : (
-                <span className="flex h-full w-full items-center justify-center text-muted-foreground">
-                  <Camera className="h-5 w-5" />
-                </span>
-              )}
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <button
-                type="button"
-                onClick={() => fileInputRef.current?.click()}
-                className="inline-flex w-fit items-center gap-1.5 whitespace-nowrap rounded-full border border-border bg-white px-3 py-1.5 text-xs font-semibold text-foreground transition-colors hover:border-primary hover:bg-primary-dark/20 hover:text-primary"
-              >
-                <ImagePlus className="h-3.5 w-3.5" />
-                Ganti Foto
-              </button>
-              {image && (
-                <button
-                  type="button"
-                  onClick={() => setImage('')}
-                  className="inline-flex w-fit items-center gap-1.5 whitespace-nowrap rounded-full border border-border bg-white px-3 py-1.5 text-xs font-semibold text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
-                >
-                  <Trash2 className="h-3.5 w-3.5" />
-                  Hapus
-                </button>
-              )}
-            </div>
-          </div>
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept="image/*"
-            className="sr-only"
-            onChange={handleFile}
+          <PhotoPicker
+            value={photos}
+            onChange={setPhotos}
+            onError={setError}
           />
         </div>
 

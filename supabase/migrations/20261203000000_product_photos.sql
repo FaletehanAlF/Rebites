@@ -44,5 +44,6 @@ create policy "product_photos admin all"
   using (public.is_admin())
   with check (public.is_admin());
 
-grant select on public.product_photos to anon, authenticated;
-grant insert, delete on public.product_photos to authenticated;
+revoke all on public.product_photos from anon, authenticated;
+grant select on public.product_photos to anon;
+grant select, insert, delete on public.product_photos to authenticated;
