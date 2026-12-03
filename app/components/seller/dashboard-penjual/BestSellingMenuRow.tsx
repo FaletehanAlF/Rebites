@@ -5,6 +5,7 @@ import { Lock, MoreVertical, ShieldCheck } from 'lucide-react';
 import { Card } from './Card';
 import { formatRupiah } from '@/lib/data';
 import { SmartImage } from '@/app/components/shared/SmartImage';
+import { Skeleton } from '@/app/components/ui/skeleton';
 import { useSellerPlan } from '@/lib/seller-plan';
 import { useSellerBestSellingMenus } from '@/hooks/seller/use-seller-best-selling';
 import {
@@ -94,8 +95,8 @@ export function BestSellingMenuRow() {
         <div className="mt-4 flex flex-wrap items-start gap-x-3 gap-y-4">
           {[0, 1, 2, 3].map((i) => (
             <div key={i} className="flex flex-col items-center gap-1.5">
-              <span className="block h-12 w-12 animate-pulse rounded-2xl bg-muted" />
-              <span className="block h-3 w-12 animate-pulse rounded-full bg-muted" />
+              <Skeleton className="block h-12 w-12 rounded-2xl" />
+              <Skeleton className="block h-3 w-12 rounded-full" />
             </div>
           ))}
         </div>

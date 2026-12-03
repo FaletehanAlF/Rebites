@@ -1,6 +1,7 @@
 
 import Link from 'next/link';
 import { BarChart3 } from 'lucide-react';
+import { Skeleton } from '@/app/components/ui/skeleton';
 
 export function SalesEmptyState({
   title,
@@ -28,7 +29,7 @@ export function CardLinesSkeleton() {
   return (
     <div aria-hidden className="space-y-2.5">
       {[0, 1, 2].map((i) => (
-        <div key={i} className="h-4 w-full animate-pulse rounded-full bg-muted" />
+        <Skeleton key={i} className="h-4 w-full rounded-full" />
       ))}
     </div>
   );

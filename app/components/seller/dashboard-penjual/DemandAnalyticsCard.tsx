@@ -48,7 +48,7 @@ export function DemandAnalyticsCard() {
         <Skeleton className="h-6 w-36 rounded-lg bg-muted" />
         <div className="mt-4 space-y-3">
           {[0, 1, 2].map((i) => (
-            <div key={i} className="h-4 w-full animate-pulse rounded-full bg-muted" />
+            <Skeleton key={i} className="h-4 w-full rounded-full" />
           ))}
         </div>
       </Card>
