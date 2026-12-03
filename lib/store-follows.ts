@@ -1,5 +1,6 @@
 'use client';
 import { supabase } from './supabase';
+import { sanitizeSearchTerm } from './filter-search';
 export const STORE_FOLLOW_UPDATED_EVENT = 'rebites:store-follow-updated';
 function dispatchFollowUpdated() {
     if (typeof window !== 'undefined') {
@@ -22,10 +23,12 @@ async function resolveUmkmId(key: string): Promise<string | null> {
     const trimmed = key.trim();
     if (!trimmed)
         return null;
+    const aman = sanitizeSearchTerm(trimmed, 120);
+    if (!aman) return null;
     const { data } = await supabase
         .from('umkm_profiles')
         .select('id')
-        .or(`slug.eq.${trimmed},id.eq.${trimmed}`)
+        .or(`slug.eq.${aman},id.eq.${aman}`)
         .maybeSingle();
     return data?.id ?? null;
 }

@@ -1,5 +1,6 @@
 'use client';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { Skeleton } from "@/app/components/ui/skeleton";
 import Link from 'next/link';
 import { Bell, BellRing, CheckCheck, Loader2, RefreshCw } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
@@ -239,10 +240,10 @@ export function AdminNotificationBell() {
           <div className="max-h-[min(24rem,60vh)] overflow-y-auto">
             {status === 'loading' && (<div className="space-y-3 px-4 py-4" aria-label="Memuat notifikasi">
                 {[0, 1, 2].map((i) => (<div key={i} aria-hidden className="flex gap-2.5">
-                    <div className="mt-1.5 h-2 w-2 shrink-0 animate-pulse rounded-full bg-sage-100 motion-reduce:animate-none"/>
+                    <Skeleton className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-sage-100 motion-reduce:animate-none" />
                     <div className="flex-1 space-y-1.5">
-                      <div className="h-3.5 w-2/3 animate-pulse rounded bg-sage-100 motion-reduce:animate-none"/>
-                      <div className="h-3 w-1/3 animate-pulse rounded bg-sage-100 motion-reduce:animate-none"/>
+                      <Skeleton className="h-3.5 w-2/3 rounded bg-sage-100 motion-reduce:animate-none" />
+                      <Skeleton className="h-3 w-1/3 rounded bg-sage-100 motion-reduce:animate-none" />
                     </div>
                   </div>))}
               </div>)}

@@ -60,6 +60,8 @@ export function Hero() {
     }
   };
 
+  const labelToko = hasStore ? "Lihat toko saya" : "Mulai Jual";
+
   return (
     <section
       id="home"
@@ -118,7 +120,7 @@ export function Hero() {
                   onClick={handleMulaiJual}
                   className={`${TOMBOL_HERO} bg-white text-primary hover:bg-white`}
                 >
-                  Mulai Jual
+                  {labelToko}
                 </Button>
               </div>
             </div>
@@ -186,7 +188,7 @@ export function Hero() {
                 className="mt-3 sm:mt-5"
                 onClick={handleMulaiJual}
               >
-                Mulai Jual
+                {labelToko}
                 <ArrowRight className="h-3.5 w-3.5" />
               </Button>
             </div>

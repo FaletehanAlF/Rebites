@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo } from 'react';
+import { Skeleton } from "@/app/components/ui/skeleton";
 import Link from 'next/link';
 import { ArrowLeft, Coins, TrendingDown, TrendingUp } from 'lucide-react';
 import { useRebitesCoins } from '@/hooks/buyer/use-rebites-coins';
@@ -144,8 +145,8 @@ export function CoinHistoryView() {
 
                     {ordersLoading ? (
                         <div role="status" aria-label="Memuat perkiraan koin" className="mt-3 space-y-2">
-                            <div className="h-16 animate-pulse rounded-2xl border border-border bg-white" />
-                            <div className="h-16 animate-pulse rounded-2xl border border-border bg-white" />
+                            <Skeleton className="h-16 rounded-2xl border border-border bg-white" />
+                            <Skeleton className="h-16 rounded-2xl border border-border bg-white" />
                         </div>
                     ) : ordersWithCoins.length === 0 ? (
                         <p className="mt-3 rounded-2xl border border-border bg-white px-4 py-6 text-sm text-muted-foreground">

@@ -16,11 +16,11 @@ const DEALS = readProjectFile('app/components/buyer/home/UrgentDealsSection.tsx'
 const FLASH_SALE = readProjectFile('app/components/buyer/home/FlashSaleSection.tsx');
 const VENDOR_SECTION = readProjectFile('app/components/buyer/home/VendorSection.tsx');
 const LANGGANAN_PAGE = readProjectFile('app/(app)/langganan/page.tsx');
-test('menu Makanan, UMKM, dan Flash Sale sudah tidak ada di navigasi pembeli', () => {
+test('menu Makanan dan UMKM sudah tidak ada, Flash Sale jadi pintasan navigasi', () => {
     assert.doesNotMatch(SIDEBAR, /title="Makanan"/);
     assert.doesNotMatch(SIDEBAR, /title="UMKM"/);
-    assert.doesNotMatch(SIDEBAR, /Flash Sale/);
-    assert.doesNotMatch(MOBILE_NAV, /Flash Sale/);
+    assert.match(SIDEBAR, /title="Flash Sale"/);
+    assert.match(MOBILE_NAV, /Flash Sale/);
     assert.doesNotMatch(BOTTOM_NAV, /"\/makanan"/);
 });
 test('menu Langganan ada di sidebar dan drawer ponsel, dan halamannya nyata', () => {

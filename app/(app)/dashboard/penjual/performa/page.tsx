@@ -1,6 +1,7 @@
 ﻿'use client';
 
 import Link from 'next/link';
+import { Skeleton } from "@/app/components/ui/skeleton";
 import dynamic from 'next/dynamic';
 import { motion } from 'framer-motion';
 import { Crown, TrendingUp } from 'lucide-react';
@@ -17,7 +18,7 @@ const SalesActivityChartCard = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="h-[340px] animate-pulse rounded-2xl border border-border/60 bg-muted/40" />
+      <Skeleton className="h-[340px] rounded-2xl border border-border/60 bg-muted/40" />
     ),
   }
 );

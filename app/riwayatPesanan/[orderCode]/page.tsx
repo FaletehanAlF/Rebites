@@ -23,7 +23,7 @@ import dynamic from 'next/dynamic';
 import { buildMapPlan } from '@/lib/delivery-map-plan';
 const DeliveryMap = dynamic(() => import('@/app/components/buyer/order-history/delivery-map'), {
     ssr: false,
-    loading: () => (<div className="h-[260px] animate-pulse rounded-2xl border border-hairline bg-cream-100 sm:h-[320px] lg:h-[380px]"/>),
+    loading: () => (<Skeleton className="h-[260px] rounded-2xl border border-hairline bg-cream-100 sm:h-[320px] lg:h-[380px]" />),
 });
 import { RiwayatSidebarShell } from '@/app/components/buyer/order-history/riwayat-sidebar-shell';
 import { RequireAuth } from '@/app/components/auth/require-auth';
@@ -205,7 +205,7 @@ function OrderDetailContent() {
           </p>
           <Link href="/riwayatPesanan" className="mt-4 inline-flex h-10 items-center gap-2 rounded-full bg-primary px-5 text-sm font-semibold text-white hover:bg-caramel">
             <ArrowLeft className="h-4 w-4" aria-hidden/>
-            Kembali ke Pesanan Saya
+            Kembali ke Riwayat Pesanan
           </Link>
         </div>
       </RiwayatSidebarShell>);
@@ -225,7 +225,7 @@ function OrderDetailContent() {
         <div className="flex items-center justify-between gap-3">
           <button type="button" onClick={() => router.push('/riwayatPesanan')} className="inline-flex h-9 items-center gap-1.5 rounded-full border border-hairline bg-white px-4 text-xs font-semibold text-charcoal-900 transition-colors hover:border-primary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden/>
-            Pesanan Saya
+            Riwayat Pesanan
           </button>
           <button type="button" onClick={() => load()} className="inline-flex h-9 items-center gap-1.5 rounded-full border border-hairline bg-white px-4 text-xs font-semibold text-charcoal-900 transition-colors hover:border-primary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
             <RefreshCw className="h-3.5 w-3.5" aria-hidden/>
@@ -371,7 +371,7 @@ function OrderDetailContent() {
             </section>
 
             
-            {isDelivery && (<>
+            {isDelivery && !isDone && (<>
                 <section aria-labelledby="chat-heading" className="rounded-2xl border border-hairline bg-white p-5">
                   <h2 id="chat-heading" className="font-display text-base font-semibold text-charcoal-900">
                     Chat kurir

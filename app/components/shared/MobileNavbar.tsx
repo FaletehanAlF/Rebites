@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
-import { Bell, Coins, Crown, LayoutDashboard, LogIn, LogOut, MapPin, Menu, Megaphone, Settings, Store, X, type LucideIcon, } from "lucide-react";
+import { Bell, Coins, Crown, Flame, LayoutDashboard, LogIn, LogOut, MapPin, Menu, Megaphone, Settings, Store, X, type LucideIcon, } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { supabase } from "@/lib/supabase";
 import { useCurrentUser } from "@/lib/current-user";
@@ -22,6 +22,7 @@ const ACCOUNT_LINKS: {
     label: string;
     icon: LucideIcon;
 }[] = [
+    { href: "/home#flashSale", label: "Flash Sale", icon: Flame },
     { href: "/toko-diikuti", label: "Toko Diikuti", icon: Store },
     { href: "/pengaturan/coin", label: "ReBites Coin", icon: Coins },
     { href: "/langganan", label: "Langganan", icon: Crown },

@@ -1,6 +1,7 @@
 ﻿'use client';
 
 import { useEffect, useMemo, useState } from 'react';
+import { Skeleton } from "@/app/components/ui/skeleton";
 import Link from 'next/link';
 import { Lock } from 'lucide-react';
 import { Card } from './Card';
@@ -66,8 +67,8 @@ export function TopCategoryCard() {
   if (!hydrated) {
     return (
       <Card>
-        <div className="h-9 w-44 animate-pulse rounded-lg bg-muted" />
-        <div className="mt-5 h-3 w-full animate-pulse rounded-full bg-muted" />
+        <Skeleton className="h-9 w-44 rounded-lg bg-muted" />
+        <Skeleton className="mt-5 h-3 w-full rounded-full bg-muted" />
         <div className="mt-4 space-y-2.5">
           {[0, 1, 2, 3].map((i) => (
             <div key={i} className="h-4 w-full animate-pulse rounded-full bg-muted" />
