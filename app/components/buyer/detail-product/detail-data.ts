@@ -22,7 +22,12 @@ function rowToProductDetail(row: Record<string, any>): ProductDetail {
     const soldCount = Number(row.sold_count ?? 0);
     const porsiTerselamatkan = Number(umkm.porsi_terselamatkan ?? 0);
     const co2eTotal = Number(umkm.co2e_saved_kg ?? 0);
-    const images = [resolveImageSrc(row.image_url)].filter(Boolean) as string[];
+    const tambahan = Array.isArray(row.product_photos)
+        ? row.product_photos
+            .map((foto: Record<string, unknown>) => resolveImageSrc(String(foto.image_url ?? '')))
+            .filter(Boolean)
+        : [];
+    const images = Array.from(new Set([resolveImageSrc(row.image_url), ...tambahan])).filter(Boolean) as string[];
     return {
         id: slug,
         slug,
@@ -73,7 +78,7 @@ function rowToProductDetail(row: Record<string, any>): ProductDetail {
 export async function fetchProductDetail(id: string): Promise<ProductDetail | undefined> {
     const bySlug = await supabase
         .from('products')
-        .select('*, umkm:umkm_profiles(*)')
+        .select('*, umkm:umkm_profiles(*), product_photos(image_url)')
         .eq('slug', id)
         .maybeSingle();
     if (bySlug.error) {
@@ -84,7 +89,7 @@ export async function fetchProductDetail(id: string): Promise<ProductDetail | un
     if (!data && UUID_RE.test(id)) {
         const byId = await supabase
             .from('products')
-            .select('*, umkm:umkm_profiles(*)')
+            .select('*, umkm:umkm_profiles(*), product_photos(image_url)')
             .eq('id', id)
             .maybeSingle();
         if (byId.error) {

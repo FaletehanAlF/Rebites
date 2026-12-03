@@ -463,9 +463,6 @@ rebites/
 │   ├── foods/
 │   └── lanyard/
 │
-├── docs/
-│   └── PROJECT_CONTEXT.md
-│
 ├── package.json
 ├── tailwind.config.ts
 ├── tsconfig.json
@@ -783,9 +780,6 @@ Dikembangkan oleh **Team Tony Stark Inc.** untuk GTNIC 2026.
 Proyek ini ditujukan untuk keperluan demonstrasi dan kompetisi GTNIC 2026. Dokumentasi sumber menyatakan bahwa `package.json` menggunakan `private: true` dan tidak mendeklarasikan lisensi komersial maupun lisensi open-source.
 
 - **Repository:** https://github.com/kayy-eci/Rebitesss-GTNIC2026
-- **Dokumentasi konteks:** `docs/PROJECT_CONTEXT.md`
-- **Indeks dokumentasi:** `docs/README.md`
-- **Naskah demo video:** `docs/naskah-demo-video.md`
 - **Development:** http://localhost:3000
 
 ---

@@ -70,6 +70,7 @@ AGENTS.md
 .vibecode-tmp/
 
 # perkakas bantu AI — tidak ikut di-commit
+.mcp.json
 .opencode/
 opencode.json
 .cursor/
