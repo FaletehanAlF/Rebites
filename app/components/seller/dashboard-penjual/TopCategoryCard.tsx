@@ -71,7 +71,7 @@ export function TopCategoryCard() {
         <Skeleton className="mt-5 h-3 w-full rounded-full bg-muted" />
         <div className="mt-4 space-y-2.5">
           {[0, 1, 2, 3].map((i) => (
-            <div key={i} className="h-4 w-full animate-pulse rounded-full bg-muted" />
+            <Skeleton key={i} className="h-4 w-full rounded-full" />
           ))}
         </div>
       </Card>

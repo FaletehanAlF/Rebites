@@ -16,6 +16,7 @@ import {
   Truck,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { Skeleton } from '@/app/components/ui/skeleton';
 import { formatRupiah } from '@/lib/data';
 import type { StoredOrder } from '@/lib/types';
 import {
@@ -524,17 +525,17 @@ export default function PesananMasukPage() {
               <div
                 key={i}
                 aria-hidden
-                className="flex flex-col gap-3 rounded-2xl border border-border bg-white p-3 sm:p-4 animate-pulse sm:flex-row sm:items-center sm:gap-4"
+                className="flex flex-col gap-3 rounded-2xl border border-border bg-white p-3 sm:flex-row sm:items-center sm:gap-4"
               >
-                <div className="h-14 w-14 shrink-0 rounded-xl bg-muted" />
+                <Skeleton className="h-14 w-14 shrink-0 rounded-xl" />
                 <div className="min-w-0 flex-1 space-y-2">
-                  <div className="h-4 w-48 rounded-full bg-muted" />
-                  <div className="h-3 w-32 rounded-full bg-muted" />
-                  <div className="h-3 w-24 rounded-full bg-muted" />
+                  <Skeleton className="h-4 w-48 rounded-full" />
+                  <Skeleton className="h-3 w-32 rounded-full" />
+                  <Skeleton className="h-3 w-24 rounded-full" />
                 </div>
                 <div className="flex items-center gap-2 sm:flex-col sm:items-end">
-                  <div className="h-5 w-20 rounded-full bg-muted" />
-                  <div className="h-8 w-24 rounded-full bg-muted" />
+                  <Skeleton className="h-5 w-20 rounded-full" />
+                  <Skeleton className="h-8 w-24 rounded-full" />
                 </div>
               </div>
             ))}

@@ -17,6 +17,7 @@ import { cn } from '@/lib/utils';
 import { Card } from './Card';
 import { FilterDropdown } from './FilterDropdown';
 import { SalesEmptyState, CardLinesSkeleton } from './SalesEmptyState';
+import { Skeleton } from '@/app/components/ui/skeleton';
 import { useSellerOrders } from '@/hooks/seller/use-seller-orders';
 import { formatRupiah } from '@/lib/data';
 import {
@@ -209,10 +210,10 @@ export function SalesStatsCard({
         <div className="mt-5 space-y-4">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             {[0, 1].map((i) => (
-              <div key={i} aria-hidden className="h-20 animate-pulse rounded-2xl bg-secondary" />
+              <Skeleton key={i} className="h-20 rounded-2xl bg-secondary" />
             ))}
           </div>
-          <div aria-hidden className="h-[230px] animate-pulse rounded-2xl bg-secondary" />
+          <Skeleton className="h-[230px] rounded-2xl bg-secondary" />
         </div>
       ) : !hasOrders ? (
         <div className="mt-4">

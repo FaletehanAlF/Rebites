@@ -27,6 +27,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Skeleton } from "@/app/components/ui/skeleton";
 import { supabase } from "@/lib/supabase";
 import { useSellerStatus } from "@/hooks/seller/use-seller-status";
 import { useCurrentUser } from "@/lib/current-user";
@@ -107,9 +108,9 @@ function SectionSkeletonRows({ rows = 3 }: { rows?: number }) {
   return (
     <div aria-hidden className="space-y-2.5">
       {Array.from({ length: rows }).map((_, i) => (
-        <div
+        <Skeleton
           key={i}
-          className="h-4 w-full animate-pulse rounded-full bg-muted"
+          className="h-4 w-full rounded-full"
         />
       ))}
     </div>
@@ -390,10 +391,9 @@ function ImpactStats({
       {loading ? (
         <div className="relative mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
           {[0, 1, 2].map((i) => (
-            <div
+            <Skeleton
               key={i}
-              aria-hidden
-              className="h-36 animate-pulse rounded-2xl border border-white/10 bg-white/5"
+              className="h-36 rounded-2xl border border-white/10 bg-white/5"
             />
           ))}
         </div>
