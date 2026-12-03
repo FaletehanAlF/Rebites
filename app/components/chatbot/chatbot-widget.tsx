@@ -54,6 +54,7 @@ interface WireReply {
 export function ChatbotWidget() {
     const prefersReducedMotion = useReducedMotion();
     const [open, setOpen] = useState(false);
+    const [scrolled, setScrolled] = useState(false);
     const [messages, setMessages] = useState<ChatMessageView[]>([]);
     const [draft, setDraft] = useState('');
     const [sending, setSending] = useState(false);
@@ -128,6 +129,12 @@ export function ChatbotWidget() {
         catch {
         }
     }, [open, hintVisible]);
+    useEffect(() => {
+        const onScroll = () => setScrolled(window.scrollY > 400);
+        onScroll();
+        window.addEventListener('scroll', onScroll, { passive: true });
+        return () => window.removeEventListener('scroll', onScroll);
+    }, []);
     useEffect(() => {
         if (!open)
             return;
@@ -259,7 +266,7 @@ export function ChatbotWidget() {
 
       
 
-      {!open && hintVisible && (<span aria-hidden="true" className={cn('pointer-events-none fixed bottom-[94px] right-20 z-[69] select-none', 'rounded-full border border-border bg-white px-3 py-1.5', 'font-sans text-[12px] font-semibold text-foreground shadow-sm', 'lg:bottom-[38px] lg:right-[88px]')}>
+      {!open && hintVisible && scrolled && (<span aria-hidden="true" className={cn('pointer-events-none fixed bottom-[94px] right-20 z-[69] select-none', 'rounded-full border border-border bg-white px-3 py-1.5', 'font-sans text-[12px] font-semibold text-foreground shadow-sm', 'lg:bottom-[38px] lg:right-[88px]')}>
 
           Butuh bantuan?
 

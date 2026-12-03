@@ -221,7 +221,7 @@ export function FoodDiscoverySection() {
                       className="w-[76vw] max-w-[300px] shrink-0 sm:w-[280px] lg:w-[300px]"
                     >
                       <Link
-                        href="/auth/login"
+                        href={`/preview/product?id=${encodeURIComponent(item.id)}`}
                         className={`group flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-white transition-colors duration-300 hover:border-primary ${FOCUS_RING}`}
                       >
                         <div className="relative aspect-[4/3] shrink-0 overflow-hidden bg-muted">
@@ -315,7 +315,7 @@ export function FoodDiscoverySection() {
               {CATEGORIES.map((category) => (
                 <li key={category.id}>
                   <Link
-                    href="/auth/login"
+                    href={`/makanan/${category.id}`}
                     className={`inline-flex min-h-10 items-center rounded-full border border-border bg-secondary px-4 font-secondary text-sm font-medium text-foreground transition-colors duration-200 hover:border-primary hover:bg-accent hover:text-primary ${FOCUS_RING}`}
                   >
                     {category.name}

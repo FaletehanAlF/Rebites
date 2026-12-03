@@ -98,6 +98,7 @@ export function LandingFooter() {
       title: 'Bantuan',
       links: [
         { label: 'Hubungi Kami', href: '/hubungi-kami' },
+        { label: 'Kebijakan Privasi', href: '/privacy' },
       ],
     },
   ];
