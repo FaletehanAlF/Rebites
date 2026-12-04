@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { motion } from 'framer-motion';
-import { ArrowLeft, Sparkles } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import { SellerShell } from '@/app/components/seller/dashboard-penjual/SellerShell';
 import { AddMenuForm } from '@/app/components/seller/tambahMenu/AddMenuForm';
 
@@ -22,10 +22,7 @@ export default function TambahMenuPage() {
           Kembali ke Menu Saya
         </Link>
 
-        <div className="mt-4 flex items-start gap-3">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-muted text-primary">
-            <Sparkles className="h-5 w-5" />
-          </div>
+        <div className="mt-4">
           <div>
             <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
               Menu Saya

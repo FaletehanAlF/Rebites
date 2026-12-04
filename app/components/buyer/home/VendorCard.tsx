@@ -87,15 +87,13 @@ export function VendorCard({ vendor, badgeLabel, }: {
 
         <div className="mt-2 flex items-center gap-2 text-xs text-muted-foreground">
 
-          <span className="flex items-center gap-1 font-medium text-foreground">
-
-            <Star className="h-3.5 w-3.5 fill-primary text-primary"/>
-
-            {vendor.rating.toFixed(1)}
-
-          </span>
-
-          <span className="hidden h-3 w-px bg-border sm:block"/>
+          {vendor.rating > 0 && (<>
+            <span className="flex items-center gap-1 font-medium text-foreground">
+              <Star className="h-3.5 w-3.5 fill-primary text-primary"/>
+              {vendor.rating.toFixed(1)}
+            </span>
+            <span className="hidden h-3 w-px bg-border sm:block"/>
+          </>)}
 
           <span className="flex items-center gap-1">
 

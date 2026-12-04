@@ -121,7 +121,7 @@ export function FoodCard({
         <p className="mt-0.5 line-clamp-1 font-sans text-[11px] text-muted-foreground sm:text-[12.5px]">{item.vendorName}</p>
 
         <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[11px] text-muted-foreground sm:mt-2 sm:gap-2 sm:text-xs">
-          {item.rating != null && (
+          {item.rating != null && item.rating > 0 && (
             <span className="inline-flex items-center gap-1 font-medium text-foreground">
               <Star className="h-3 w-3 fill-primary text-primary sm:h-3.5 sm:w-3.5" />
               {item.rating.toFixed(1)}

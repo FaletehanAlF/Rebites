@@ -19,7 +19,6 @@ import { FilterDropdown } from './FilterDropdown';
 import { useCountUp } from './useCountUp';
 import { SalesEmptyState, CardLinesSkeleton } from './SalesEmptyState';
 import { useSellerOrders } from '@/hooks/seller/use-seller-orders';
-import { PartnerScoreGauge } from './PartnerScoreGauge';
 import { formatRupiah } from '@/lib/data';
 
 type Period = '7-hari' | '14-hari' | '30-hari';
@@ -179,7 +178,7 @@ export function SalesActivityChartCard() {
           />
         </div>
       ) : (
-        <div className="mt-4 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_232px]">
+        <div className="mt-4">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-4 text-xs font-medium text-foreground">
@@ -254,10 +253,6 @@ export function SalesActivityChartCard() {
             <p className="sr-only">
               Statistik penjualan {periodLabel}: {totalTerjual} porsi terjual.
             </p>
-          </div>
-
-          <div className="lg:border-l lg:border-border lg:pl-6">
-            <PartnerScoreGauge />
           </div>
         </div>
       )}

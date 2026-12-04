@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import DetailPage, {
   type DetailProductShell,
@@ -67,11 +67,22 @@ export function DetailProductContent({
     };
   }, [product]);
 
+  const displayProduct = useMemo(() => {
+    if (!product || reviews.length === 0)
+        return product ? { ...product, rating: 0, reviewCount: 0 } : product;
+    const total = reviews.reduce((sum, review) => sum + review.rating, 0);
+    return {
+      ...product,
+      rating: Math.round((total / reviews.length) * 10) / 10,
+      reviewCount: reviews.length,
+    };
+  }, [product, reviews]);
+
   if (status === "loading") {
     return <div className="min-h-screen bg-secondary" />;
   }
 
-  if (status === "not-found" || !product) {
+  if (status === "not-found" || !product || !displayProduct) {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-secondary px-6 text-center">
         <p className="font-sans text-lg font-bold text-foreground">
@@ -92,7 +103,7 @@ export function DetailProductContent({
 
   return (
     <DetailPage
-      product={product}
+      product={displayProduct}
       reviews={reviews}
       relatedProducts={relatedProducts}
       shell={shell}

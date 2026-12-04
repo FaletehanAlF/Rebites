@@ -36,7 +36,7 @@ function rowToProductDetail(row: Record<string, any>): ProductDetail {
             id: umkm.slug ?? '',
             name: umkm.business_name ?? '',
             avatar: umkm.logo_url ?? DEFAULT_VENDOR_AVATAR,
-            rating: Number(umkm.rating ?? 5),
+            rating: umkm.rating != null ? Number(umkm.rating) : 0,
             isRescuePartner: Boolean(umkm.is_rescue_partner),
         },
         title: name,
@@ -44,8 +44,8 @@ function rowToProductDetail(row: Record<string, any>): ProductDetail {
         discountPercent: row.discount_percent ?? 0,
         stockLabel: row.stock_label ?? `${stock} porsi tersisa`,
         stockRemaining: stock,
-        rating: Number(row.rating ?? 5),
-        reviewCount: soldCount > 0 ? soldCount : 32,
+        rating: row.rating != null ? Number(row.rating) : 0,
+        reviewCount: 0,
         distanceKm: row.distance_km != null && Number.isFinite(Number(row.distance_km))
             ? Number(row.distance_km)
             : null,

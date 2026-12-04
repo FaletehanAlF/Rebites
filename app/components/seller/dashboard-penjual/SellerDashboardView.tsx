@@ -4,10 +4,8 @@ import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { BadgeCheck, Crown, MessageCircle, Plus, ShoppingBag } from 'lucide-react';
 import { Skeleton } from '@/app/components/ui/skeleton';
-import { BestSellingMenuRow } from './BestSellingMenuRow';
 import { DetailedReportCard, type StatsPeriod } from './DetailedReportCard';
 import { SellerShell } from './SellerShell';
-import { StoreRatingCard } from './StoreRatingCard';
 import { useStoreChatBadge } from '@/lib/store-chat-badge';
 import { useSellerPlan } from '@/lib/seller-plan';
 import { sellerStorePath } from '@/lib/seller-store-path';
@@ -79,10 +77,6 @@ export function SellerDashboardView({ storeId }: { storeId: string }) {
       <div className="mt-5 space-y-5 sm:mt-6 sm:space-y-6">
         <SalesStatsCard period={period} onPeriodChange={setPeriod}/>
         <DetailedReportCard />
-        <div className="grid grid-cols-1 gap-5 lg:grid-cols-2 lg:gap-6">
-          <StoreRatingCard />
-          <BestSellingMenuRow />
-        </div>
       </div>
     </SellerShell>);
 }

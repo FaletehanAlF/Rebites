@@ -1,6 +1,6 @@
 'use client';
 
-import { Clock, Leaf, Star } from 'lucide-react';
+import { Clock, Leaf } from 'lucide-react';
 import { Card } from '@/app/components/seller/dashboard-penjual/Card';
 import { SmartImage } from '@/app/components/shared/SmartImage';
 import { formatScheduleDate } from '@/lib/menu-schedule';
@@ -40,10 +40,7 @@ export function MenuPreviewCard({ form }: { form: MenuFormState }) {
           <span className="rounded-full bg-muted px-2 py-0.5 font-medium text-foreground">
             {form.category}
           </span>
-          <span className="flex items-center gap-1">
-            <Star className="h-3 w-3 fill-current text-primary" />
-            Baru
-          </span>
+          <span className="font-medium text-foreground">Menu baru</span>
         </div>
 
         <div className="mt-4 flex flex-wrap items-baseline gap-x-3 gap-y-1">

@@ -24,12 +24,12 @@ export function VendorMiniCard({ vendor }: { vendor: VendorInfo }) {
               </span>
             )}
           </div>
-          <div className="mt-1 flex items-center gap-1.5">
+          {vendor.rating > 0 && (<div className="mt-1 flex items-center gap-1.5">
             <Stars rating={vendor.rating} size={13} />
             <span className="text-xs font-medium text-muted-foreground">
               {vendor.rating.toFixed(1)}
             </span>
-          </div>
+          </div>)}
         </div>
       </div>
 

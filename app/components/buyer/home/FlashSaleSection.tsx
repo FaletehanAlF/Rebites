@@ -227,7 +227,7 @@ function UrgentCard({ item, startsAtIso, endsAtIso, onViewDetail, }: {
 
         <div className="mt-2 flex items-center gap-3 text-xs text-muted-foreground">
 
-          {item.rating != null && (<span className="flex items-center gap-1 font-medium text-foreground">
+          {item.rating != null && item.rating > 0 && (<span className="flex items-center gap-1 font-medium text-foreground">
 
               <Star className="h-3.5 w-3.5 fill-primary text-primary"/>
 
