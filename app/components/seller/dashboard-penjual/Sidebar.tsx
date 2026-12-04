@@ -9,7 +9,7 @@ import type { LucideIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useIsAdminAccount } from '@/hooks/use-is-admin-account';
 import { supabase } from '@/lib/supabase';
-import { sellerStorePath, type SellerSubPage, } from '@/lib/seller-store-path';
+import { isSellerNavActive, sellerStorePath, type SellerSubPage, } from '@/lib/seller-store-path';
 import { useStoreChatBadge } from '@/lib/store-chat-badge';
 import { IconTooltip } from '@/app/components/shared/icon-tooltip';
 export const SELLER_SIDEBAR_WIDTH_CLASS = {
@@ -86,9 +86,7 @@ function sellerNavItems(storeId: string): NavItem[] {
 }
 function useActiveHref(href: string, exact?: boolean) {
     const pathname = usePathname();
-    if (!pathname)
-        return false;
-    return exact ? pathname === href : pathname.startsWith(href);
+    return isSellerNavActive(pathname, href, exact);
 }
 function NavItemLink({ item, collapsed, onClose }: {
     item: NavItem;

@@ -29,7 +29,7 @@ export function SupportInboxView() {
               pesan, membalas, atau memutuskan banding akun terblokir.
             </p>
             <p className="mt-4 rounded-full bg-admin-surface px-4 py-1.5 text-xs font-semibold text-charcoal-700">
-              Badge merah hilang saat percakapannya dibuka, bukan saat daftar ini dilihat.
+              Badge hijau hilang saat percakapannya dibuka, bukan saat daftar ini dilihat.
             </p>
           </div>
         </section>

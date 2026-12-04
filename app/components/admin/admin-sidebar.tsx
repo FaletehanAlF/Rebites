@@ -19,6 +19,7 @@ import { useRoleRequestBadge } from '@/hooks/use-role-request-badge';
 import { useStoreActivationBadge } from '@/hooks/use-store-activation-badge';
 import { useShipmentBadge } from '@/hooks/use-shipment-badge';
 import { useAdminSupportBadge } from '@/hooks/use-support-badge';
+import { AdminChatNotification } from './admin-chat-notification';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, } from '@/app/components/ui/dropdown-menu';
 interface AdminSidebarProps {
     open: boolean;
@@ -155,7 +156,7 @@ export function AdminSidebar({ open, onClose, collapsed, onToggleCollapsed, }: A
         <Icon aria-hidden className={cn('h-[18px] w-[18px] shrink-0 transition-colors', active ? 'text-primary' : 'text-sage-500 group-hover:text-primary')}/>
         <span className={cn('flex-1 truncate', compact && 'sr-only')}>{item.label}</span>
         
-        {item.badgeCount != null && item.badgeCount > 0 && (<span className={cn('flex shrink-0 items-center justify-center rounded-full bg-destructive font-bold text-white tabular-nums', compact
+        {item.badgeCount != null && item.badgeCount > 0 && (<span className={cn('flex shrink-0 items-center justify-center rounded-full font-bold text-white tabular-nums', item.badgeKind === 'support' ? 'bg-primary' : 'bg-destructive', compact
                     ? 'absolute right-1 top-1 h-4 min-w-4 px-1 text-[10px]'
                     : 'h-5 min-w-5 px-1.5 text-[11px]')} aria-label={item.badgeKind === 'decision'
                     ? `${item.badgeCount} permintaan role sudah diputuskan`
@@ -302,7 +303,7 @@ export function AdminSidebar({ open, onClose, collapsed, onToggleCollapsed, }: A
       </div>
     </div>);
     return (<>
-      
+      <AdminChatNotification enabled={me?.isSuperAdmin === true} />
       <AnimatePresence>
         {open && (<motion.div key="admin-drawer-overlay" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{
                 duration: prefersReducedMotion ? 0.01 : 0.18,

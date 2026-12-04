@@ -1,5 +1,6 @@
 'use client';
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
+import Image from 'next/image';
 import { AlertCircle, Headset, Loader2, Send } from 'lucide-react';
 import { Skeleton } from '@/app/components/ui/skeleton';
 import { SUPPORT_MESSAGE_MAX, supportSenderLabel } from '@/lib/support';
@@ -133,10 +134,10 @@ export function ChatAdminCard() {
               <button type="button" aria-label="Penjelasan chat admin" aria-expanded={infoOpen} aria-describedby={infoOpen ? 'bantuan-chat-info' : undefined} onMouseEnter={() => setInfoOpen(true)} onMouseLeave={() => setInfoOpen(false)} onFocus={() => setInfoOpen(true)} onBlur={() => setInfoOpen(false)} onKeyDown={(event) => { if (event.key === 'Escape') setInfoOpen(false); }} className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground transition-colors duration-150 hover:bg-primary hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
                 <AlertCircle className="h-3.5 w-3.5" aria-hidden/>
               </button>
-              {infoOpen && (<span role="tooltip" id="bantuan-chat-info" className="absolute left-0 top-[calc(100%+10px)] z-30 w-56 rounded-xl bg-charcoal-900 px-3.5 py-3 shadow-[0_16px_36px_-16px_rgba(0,0,0,0.6)] ring-1 ring-white/10">
+              {infoOpen && (<span role="tooltip" id="bantuan-chat-info" className="absolute left-1/2 top-[calc(100%+10px)] z-30 w-[min(16rem,calc(100vw-3rem))] -translate-x-1/2 rounded-xl bg-charcoal-900 px-3.5 py-3 shadow-[0_16px_36px_-16px_rgba(0,0,0,0.6)] ring-1 ring-white/10">
                 <span className="block text-[11px] font-bold text-white">Cara kerja chat admin</span>
                 <span className="mt-1 block text-[11px] font-normal leading-relaxed text-white/75">Pesanmu masuk ke kotak tim ReBites dan dibalas di utas ini. Jangan kirim kata sandi, OTP, atau data pribadi lain.</span>
-                <span aria-hidden className="absolute -top-1 left-4 h-2.5 w-2.5 rotate-45 bg-charcoal-900"/>
+                <span aria-hidden className="absolute -top-1 left-1/2 h-2.5 w-2.5 -translate-x-1/2 rotate-45 bg-charcoal-900"/>
               </span>)}
             </span>
           </div>
@@ -170,7 +171,9 @@ export function ChatAdminCard() {
           {messages.map((item) => {
               const fromUser = item.senderKind === 'user';
               const fromSystem = item.senderKind === 'system';
-              return (<li key={item.id} className={fromUser ? 'flex justify-end' : 'flex justify-start'}>
+              const fromAdmin = item.senderKind === 'admin';
+              return (<li key={item.id} className={fromUser ? 'flex justify-end' : 'flex items-start gap-2 justify-start'}>
+                {fromAdmin ? (<Image src="/logo.avif" alt="ReBites" width={28} height={28} className="mt-5 h-7 w-7 shrink-0 rounded-full object-cover ring-1 ring-primary/20"/>) : null}
                 <div className={fromSystem
                         ? 'max-w-[85%] rounded-xl border border-dashed border-sage-500/50 bg-sage-100/60 px-3.5 py-2.5'
                         : fromUser

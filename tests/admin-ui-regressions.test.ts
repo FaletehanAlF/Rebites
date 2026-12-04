@@ -134,7 +134,7 @@ test('permintaan role: badge melayani Super Admin DAN admin pengaju', () => {
     assert.match(hook, /item\.status === 'approved' \|\| item\.status === 'rejected'/);
     assert.match(sidebar, /item\.badgeCount != null && item\.badgeCount > 0/);
     assert.match(sidebar, /badgeCount > 99 \? '99\+'/);
-    assert.match(sidebar, /rounded-full bg-destructive font-bold text-white/);
+    assert.match(sidebar, /font-bold text-white tabular-nums/);
 });
 test('permintaan role: keputusan ditandai sudah dilihat saat halaman dibuka pengaju', () => {
     const view = readProjectFile('app/components/admin/role-requests-view.tsx');
