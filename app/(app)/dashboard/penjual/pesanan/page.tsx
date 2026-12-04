@@ -55,7 +55,7 @@ import { CourierPositionPanel } from '@/app/components/buyer/order-history/couri
 import { formatPrepRemaining } from '@/lib/prep-deadline';
 import { useCourierLocation } from '@/hooks/use-courier-location';
 
-type OrderTab = 'berlangsung' | 'butuh-aksi' | 'selesai' | 'semua';
+type OrderTab = 'berlangsung' | 'selesai' | 'semua';
 
 const SWEEP_INTERVAL_MS = 5_000;
 
@@ -437,11 +437,6 @@ export default function PesananMasukPage() {
   const [tab, setTab] = useState<OrderTab>('berlangsung');
   const [storeName, setStoreName] = useState('');
 
-  const waitingOrders = useMemo(
-    () => ongoing.filter((order) => needsSellerAction(resolveOrderPhase(order))),
-    [ongoing]
-  );
-
   useEffect(() => {
     let cancelled = false;
     getSellerUmkm().then((umkm) => {
@@ -453,16 +448,7 @@ export default function PesananMasukPage() {
   }, []);
 
   const tabs = [
-    {
-      value: 'berlangsung' as const,
-      label: `Berlangsung (${ongoing.length})`,
-      badge: 0,
-    },
-    {
-      value: 'butuh-aksi' as const,
-      label: `Butuh Aksi (${waitingOrders.length})`,
-      badge: waitingOrders.length,
-    },
+    { value: 'berlangsung' as const, label: `Berlangsung (${ongoing.length})`, badge: 0 },
     { value: 'selesai' as const, label: `Selesai (${completed.length})`, badge: 0 },
     { value: 'semua' as const, label: `Semua (${orders.length})`, badge: 0 },
   ];
@@ -470,11 +456,9 @@ export default function PesananMasukPage() {
   const visibleOrders =
     tab === 'berlangsung'
       ? ongoing
-      : tab === 'butuh-aksi'
-        ? waitingOrders
-        : tab === 'selesai'
-          ? completed
-          : orders;
+      : tab === 'selesai'
+        ? completed
+        : orders;
 
   return (
     <SellerShell>
@@ -504,16 +488,6 @@ export default function PesananMasukPage() {
             )}
           >
             {item.label}
-            {/*
-              Penanda merah pada tab filter: jumlah pesanan yang benar-benar
-              menunggu diketuk. Hanya muncul saat ada, supaya tidak menjadi
-              hiasan permanen yang berhenti dibaca orang.
-            */}
-            {item.badge > 0 && tab !== item.value && (
-              <span className="flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-destructive px-1 text-[10px] font-bold leading-none text-white">
-                {item.badge > 99 ? '99+' : item.badge}
-              </span>
-            )}
           </button>
         ))}
       </div>
@@ -543,7 +517,7 @@ export default function PesananMasukPage() {
         ) : visibleOrders.length === 0 ? (
           <EmptyState hasAnyOrders={orders.length > 0} />
         ) : (
-          <ul className="space-y-3">
+          <ul className="grid gap-3 lg:grid-cols-2">
             {visibleOrders.map((order) => (
               <OrderRow
                 key={order.orderId}

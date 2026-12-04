@@ -12,7 +12,7 @@ function projectPathExists(relative: string): boolean {
 const THREAD_ROUTE = readProjectFile('app/api/support/thread/route.ts');
 const CHAT_CARD = readProjectFile('app/components/pengaturan/chat-admin-card.tsx');
 const PAGE = readProjectFile('app/pengaturan/page.tsx');
-const BANTUAN = readProjectFile('app/(app)/bantuan/page.tsx');
+const DIALOG = readProjectFile('app/components/shared/buyer-chat-admin-dialog.tsx');
 const SIDEBAR = readProjectFile('app/components/shared/profile-sidebar-nav.tsx');
 const MOBILE_NAV = readProjectFile('app/components/shared/MobileNavbar.tsx');
 const BAWAH = readProjectFile('app/components/shared/MobileBottomNav.tsx');
@@ -32,12 +32,21 @@ test('halaman lupa sandi tersedia dan menerima kode pemulihan', () => {
     assert.match(form, /verifyOtp\(/);
     assert.match(form, /type:\s*"recovery"/);
 });
-test('chat admin dipindah ke halaman Bantuan dan dipasang di menu', () => {
-    assert.match(BANTUAN, /ChatAdminCard/);
-    assert.match(BANTUAN, /RequireAuth/);
+test('chat admin pembeli dibuka sebagai popup dari menu, bukan halaman Bantuan', () => {
+    assert.match(DIALOG, /<ChatAdminCard/);
+    assert.match(DIALOG, /<DialogTrigger asChild>/);
+    assert.match(SIDEBAR, /<BuyerChatAdminTrigger/);
+    assert.match(MOBILE_NAV, /<BuyerChatAdminTrigger/);
     assert.doesNotMatch(PAGE, /ChatAdminCard/);
-    assert.match(SIDEBAR, /href="\/bantuan"/);
-    assert.match(MOBILE_NAV, /href: "\/bantuan"/);
+    assert.equal(projectPathExists('app/(app)/bantuan/page.tsx'), false);
+});
+test('pesan chat admin bisa diubah dan dihapus sebelum dibalas admin', () => {
+    assert.match(THREAD_ROUTE, /export async function PATCH/);
+    assert.match(THREAD_ROUTE, /export async function DELETE/);
+    assert.match(THREAD_ROUTE, /neq\('sender_kind', 'user'\)/);
+    assert.match(CHAT_CARD, /Contoh: Pesanan saya belum sampai/);
+    assert.match(CHAT_CARD, /Ubah pesan/);
+    assert.match(CHAT_CARD, /Hapus pesan/);
 });
 test('badge chat memakai hijau yang sama dengan badge notifikasi', () => {
     assert.match(SIDEBAR, /isChat \? "bg-primary text-white"/);
@@ -58,7 +67,11 @@ test('chat admin tidak bisa dibaca user lain', () => {
             continue;
         const statement = block.slice(0, block.indexOf(';'));
         const scoped = /\.eq\('profile_id',\s*user\.id\)/.test(statement)
+            || /\.eq\('profile_id',\s*userId\)/.test(statement)
             || /\.eq\('thread_id',\s*threadId\)/.test(statement)
+            || /\.eq\('thread_id',\s*String\(owned\.thread_id\)\)/.test(statement)
+            || /\.eq\('sender_user_id',\s*user\.id\)/.test(statement)
+            || /\.eq\('id',\s*threadId\)/.test(statement)
             || /\.insert\(\{\s*profile_id:\s*user\.id/.test(statement)
             || /thread_id:\s*threadId/.test(statement);
         assert.ok(scoped, `query harus dibatasi ke user: ${statement.slice(0, 120)}`);
@@ -77,10 +90,9 @@ test('UI chat admin ada di halaman Bantuan', () => {
     assert.match(CHAT_CARD, /Butuh bantuan\? Chat Admin/);
     assert.match(CHAT_CARD, /\/api\/support\/thread/);
 });
-test('kartu chat Bantuan rata kiri dan tidak terpusat', () => {
-    assert.doesNotMatch(BANTUAN, /mx-auto w-full max-w-3xl/);
-    assert.match(BANTUAN, /w-full max-w-3xl/);
+test('kartu chat di popup tidak di-center', () => {
     assert.doesNotMatch(CHAT_CARD, /items-center justify-center gap-3 text-center/);
+    assert.match(DIALOG, /max-w-\[min\(42rem,calc\(100vw-2rem\)\)\]/);
 });
 test('ikon tanda seru bulat memunculkan penjelasan saat hover dan fokus', () => {
     assert.match(CHAT_CARD, /rounded-full bg-muted text-muted-foreground/);

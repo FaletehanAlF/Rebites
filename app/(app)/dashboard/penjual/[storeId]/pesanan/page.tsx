@@ -21,11 +21,12 @@ import { CourierPositionPanel } from '@/app/components/buyer/order-history/couri
 import { buildMapPlan } from '@/lib/delivery-map-plan';
 import { useCourierLocation } from '@/hooks/use-courier-location';
 import { formatPrepRemaining } from '@/lib/prep-deadline';
+import { OrderDetailDialog } from '@/app/components/seller/dashboard-penjual/order-detail-dialog';
 const DeliveryMap = dynamic(() => import('@/app/components/buyer/order-history/delivery-map'), {
     ssr: false,
     loading: () => <Skeleton className="h-[260px] rounded-2xl"/>,
 });
-type OrderTab = 'berlangsung' | 'butuh-aksi' | 'selesai' | 'semua';
+type OrderTab = 'berlangsung' | 'selesai' | 'semua';
 const SWEEP_INTERVAL_MS = 5000;
 function useVendorOrders() {
     const [orders, setOrders] = useState<StoredOrder[]>([]);
@@ -98,6 +99,7 @@ function OrderRow({ order, storeHasPoint, highlightWaiting = false, onStatusChan
     onStatusChange?: (orderId: string) => void;
 }) {
     const [processing, setProcessing] = useState(false);
+    const [detailOpen, setDetailOpen] = useState(false);
     const isOngoing = order.status === 'ongoing';
     const phase = resolveOrderPhase(order);
     const canAutoDispatch = storeHasPoint && phase === 'processing' && order.fulfillment === 'delivery';
@@ -161,7 +163,7 @@ function OrderRow({ order, storeHasPoint, highlightWaiting = false, onStatusChan
 
       <div className="flex flex-col gap-3 sm:grid sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:gap-4">
 
-        <div className="flex min-w-0 items-start gap-3">
+        <div role="button" tabIndex={0} onClick={() => setDetailOpen(true)} onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); setDetailOpen(true); } }} aria-label={`Lihat detail ${order.orderId}`} className="flex min-h-[44px] min-w-0 cursor-pointer items-start gap-3 rounded-xl text-left transition-colors hover:bg-secondary/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
 
           <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-muted">
 
@@ -306,6 +308,8 @@ function OrderRow({ order, storeHasPoint, highlightWaiting = false, onStatusChan
 
         </div>)}
 
+      <OrderDetailDialog open={detailOpen} onOpenChange={setDetailOpen} order={order}/>
+
     </li>);
 }
 function EmptyState({ hasAnyOrders }: {
@@ -335,7 +339,6 @@ export default function PesananMasukPage() {
     const { orders, ongoing, completed, hydrated, storeHasPoint, error: loadError, refresh } = useVendorOrders();
     const [tab, setTab] = useState<OrderTab>('berlangsung');
     const [storeName, setStoreName] = useState('');
-    const waitingOrders = useMemo(() => ongoing.filter((order) => needsSellerAction(resolveOrderPhase(order))), [ongoing]);
     useEffect(() => {
         let cancelled = false;
         getSellerUmkm().then((umkm) => {
@@ -351,20 +354,14 @@ export default function PesananMasukPage() {
             value: 'berlangsung' as const,
             label: `Berlangsung (${ongoing.length})`,
         },
-        {
-            value: 'butuh-aksi' as const,
-            label: `Butuh Aksi (${waitingOrders.length})`,
-        },
         { value: 'selesai' as const, label: `Selesai (${completed.length})` },
         { value: 'semua' as const, label: `Semua (${orders.length})` },
     ];
     const visibleOrders = tab === 'berlangsung'
         ? ongoing
-        : tab === 'butuh-aksi'
-            ? waitingOrders
-            : tab === 'selesai'
-                ? completed
-                : orders;
+        : tab === 'selesai'
+            ? completed
+            : orders;
     return (<SellerShell>
 
       <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35, ease: 'easeOut' }}>
@@ -389,10 +386,6 @@ export default function PesananMasukPage() {
           </select>
         </label>
 
-        {tab !== 'butuh-aksi' && waitingOrders.length > 0 && (<span className="inline-flex items-center gap-1.5 rounded-full bg-destructive/10 px-3 py-1.5 text-[11px] font-semibold text-destructive">
-            <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-destructive"/>
-            {waitingOrders.length > 99 ? '99+' : waitingOrders.length} pesanan butuh aksi
-          </span>)}
       </div>
 
 
@@ -436,7 +429,7 @@ export default function PesananMasukPage() {
                 Coba lagi
               </button>
             </div>
-          </Card>) : visibleOrders.length === 0 ? (<EmptyState hasAnyOrders={orders.length > 0}/>) : (<ul className="space-y-3">
+          </Card>) : visibleOrders.length === 0 ? (<EmptyState hasAnyOrders={orders.length > 0}/>) : (<ul className="grid gap-3 lg:grid-cols-2">
 
             {visibleOrders.map((order) => (<OrderRow key={order.orderId} order={order} storeHasPoint={storeHasPoint} onStatusChange={() => { }}/>))}
 

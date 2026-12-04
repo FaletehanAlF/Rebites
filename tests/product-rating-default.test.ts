@@ -50,8 +50,8 @@ test('halaman tambah menu dan performa bersih dari ikon dan kartu dekoratif', ()
     assert.match(PERFORMA, /SellerActionCard/);
     assert.match(PERFORMA, /VerificationProgressCard/);
 });
-test('perform a toko menampilkan statistik penjualan dan grafik pengunjung nyata', () => {
-    assert.match(PERFORMA, /SalesStatsCard/);
+test('perform a toko menampilkan grafik pengunjung nyata tanpa statistik penjualan', () => {
+    assert.doesNotMatch(PERFORMA, /SalesStatsCard/);
     assert.match(PERFORMA, /StoreVisitorCard/);
     const PENGUNJUNG = baca('app/components/seller/dashboard-penjual/StoreVisitorCard.tsx');
     assert.match(PENGUNJUNG, /\/api\/seller\/store-visitors/);

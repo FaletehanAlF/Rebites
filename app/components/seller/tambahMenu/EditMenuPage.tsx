@@ -1,9 +1,10 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { ArrowLeft } from 'lucide-react';
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/app/components/ui/dialog';
 import { SellerShell } from '@/app/components/seller/dashboard-penjual/SellerShell';
 import { Skeleton } from '@/app/components/ui/skeleton';
 import { EditProductForm } from './EditProductForm';
@@ -21,6 +22,8 @@ export function EditMenuPage() {
   const [product, setProduct] = useState<SellerProduct | null>(null);
   const [loading, setLoading] = useState(true);
   const [fokusBerat, setFokusBerat] = useState(false);
+  const [dirty, setDirty] = useState(false);
+  const [target, setTarget] = useState<string | null>(null);
 
   useEffect(() => {
     setFokusBerat(new URLSearchParams(window.location.search).get('fokus') === 'berat');
@@ -39,12 +42,31 @@ export function EditMenuPage() {
     };
   }, [productId]);
 
-  const kembali = () => router.push(backHref);
+  useEffect(() => {
+    if (!dirty) return;
+    const onBeforeUnload = (event: BeforeUnloadEvent) => event.preventDefault();
+    window.addEventListener('beforeunload', onBeforeUnload);
+    return () => window.removeEventListener('beforeunload', onBeforeUnload);
+  }, [dirty]);
+
+  const pergi = (href: string) => {
+    if (dirty) {
+      setTarget(href);
+      return;
+    }
+    router.push(href);
+  };
+  const kembali = useCallback(() => pergi(backHref), [dirty, backHref, router]);
 
   return (
     <SellerShell>
       <Link
         href={backHref}
+        onClick={(event) => {
+          if (!dirty) return;
+          event.preventDefault();
+          setTarget(backHref);
+        }}
         className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground transition-colors hover:text-foreground"
       >
         <ArrowLeft className="h-3.5 w-3.5" />
@@ -77,7 +99,7 @@ export function EditMenuPage() {
           </Link>
         </div>
       ) : (
-        <div className="mt-4 max-w-2xl rounded-2xl border border-border bg-white p-4 sm:p-5">
+        <div className="mt-4 max-w-2xl rounded-2xl border border-border bg-white p-4 sm:p-5" onChangeCapture={() => setDirty(true)}>
           <EditProductForm
             product={product}
             onDone={kembali}
@@ -86,6 +108,23 @@ export function EditMenuPage() {
           />
         </div>
       )}
+
+      <Dialog open={target !== null} onOpenChange={(buka) => { if (!buka) setTarget(null); }}>
+        <DialogContent className="max-w-[min(24rem,calc(100vw-2rem))]">
+          <DialogTitle className="font-display text-lg">Perubahan belum disimpan</DialogTitle>
+          <DialogDescription className="text-xs leading-relaxed text-muted-foreground">
+            Perubahan pada menu ini belum disimpan. Tinggal di halaman ini atau buang perubahan?
+          </DialogDescription>
+          <div className="mt-4 flex justify-end gap-2">
+            <button type="button" onClick={() => setTarget(null)} className="inline-flex min-h-[44px] items-center rounded-full border border-border px-4 text-xs font-semibold text-foreground transition-colors hover:bg-secondary">
+              Tinggal
+            </button>
+            <button type="button" onClick={() => { setDirty(false); const tujuan = target ?? backHref; setTarget(null); router.push(tujuan); }} className="inline-flex min-h-[44px] items-center rounded-full bg-destructive px-4 text-xs font-semibold text-white transition-colors hover:bg-destructive/90">
+              Buang perubahan
+            </button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </SellerShell>
   );
 }

@@ -71,7 +71,12 @@ export async function POST(req: NextRequest) {
     }
     try {
         const invoice = await getXenditInvoice(invoiceId);
-        const invoiceStatus = String(invoice.status ?? '').toUpperCase();
+        const rawInvoiceStatus = String(invoice.status ?? '').toUpperCase();
+        const expiryMs = Date.parse(String(invoice.expiry_date ?? ''));
+        const expiredByTime = Number.isFinite(expiryMs) && Date.now() >= expiryMs;
+        const invoiceStatus = expiredByTime && rawInvoiceStatus !== 'PAID' && rawInvoiceStatus !== 'SETTLED'
+            ? 'EXPIRED'
+            : rawInvoiceStatus;
         if (invoiceStatus === 'PAID' || invoiceStatus === 'SETTLED') {
             const paidAmount = Number(invoice.amount);
             if (!Number.isFinite(paidAmount)) {

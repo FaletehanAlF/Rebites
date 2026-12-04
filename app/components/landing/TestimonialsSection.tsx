@@ -18,11 +18,6 @@ export function TestimonialsSection() {
         <div className="mt-10 sm:mt-12">
           <TestimonialMarqueeDemo />
         </div>
-
-        <p className="mt-8 text-center text-xs leading-relaxed text-muted-foreground sm:mt-10">
-          Catatan: ulasan yang ditampilkan merupakan data demo,
-          bukan testimoni pelanggan yang telah terverifikasi.
-        </p>
       </div>
     </section>
   );
