@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
-import { Bell, Coins, Crown, Flame, Headset, LayoutDashboard, LogIn, LogOut, MapPin, Megaphone, MessageCircle, Menu, Settings, Store, X, type LucideIcon, } from "lucide-react";
+import { Bell, Coins, Crown, Flame, LayoutDashboard, LogIn, LogOut, MapPin, Megaphone, MessageCircle, Menu, Settings, Store, X, type LucideIcon, } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { supabase } from "@/lib/supabase";
 import { useCurrentUser } from "@/lib/current-user";
@@ -13,6 +13,7 @@ import { useStoreChatBadge } from "@/lib/store-chat-badge";
 import { useSellerStatus } from "@/hooks/seller/use-seller-status";
 import { CATEGORIES } from "@/lib/categories";
 import { BuyerSearchBar } from "./BuyerSearchBar";
+import { BuyerChatAdminTrigger } from "./buyer-chat-admin-dialog";
 
 const FOCUS_RING =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-white";
@@ -30,7 +31,6 @@ const ACCOUNT_LINKS: {
     { href: "/langganan", label: "Langganan", icon: Crown },
     { href: "/alamat", label: "Alamat Pengiriman", icon: MapPin },
     { href: "/pengaturan", label: "Pengaturan", icon: Settings },
-    { href: "/bantuan", label: "Bantuan", icon: Headset },
 ];
 export function MobileNavbar() {
     const router = useRouter();
@@ -207,13 +207,15 @@ export function MobileNavbar() {
 
                       </Link>))}
 
+                    <BuyerChatAdminTrigger collapsed={false}/>
+
                   </div>
 
                 </div>
 
 
 
-                <div className="mt-5 border-t border-border/70 pt-4">
+                {!sellerLoading && (<div className="mt-5 border-t border-border/70 pt-4">
 
                   <p className="px-3 pb-1 font-secondary text-[10px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
 
@@ -238,13 +240,13 @@ export function MobileNavbar() {
 
                       </Link>))}
 
+                    <BuyerChatAdminTrigger collapsed={false}/>
+
                   </div>
 
-                </div>
+                </div>)}
 
 
-
-                
 
                 {!sellerLoading && (<div className="mt-5 border-t border-border/70 pt-4">
 

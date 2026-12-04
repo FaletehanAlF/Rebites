@@ -2,7 +2,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Crown, Flame, Headset, Home, LayoutDashboard, LogOut, LogIn, MapPin, Megaphone, MessageCircle, PanelLeftClose, PanelLeftOpen, ReceiptText, Settings, Store, Truck, type LucideIcon, } from "lucide-react";
+import { Crown, Flame, Home, LayoutDashboard, LogOut, LogIn, MapPin, Megaphone, MessageCircle, PanelLeftClose, PanelLeftOpen, ReceiptText, Settings, Store, Truck, type LucideIcon, } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { supabase } from "@/lib/supabase";
 import { useCurrentUser } from "@/lib/current-user";
@@ -13,6 +13,7 @@ import { useStoreChatBadge } from "@/lib/store-chat-badge";
 // memakai offset ini agar tidak ada margin ganda.
 import { useIsCourier } from "@/hooks/use-is-courier";
 import { IconTooltip } from "./icon-tooltip";
+import { BuyerChatAdminTrigger } from "./buyer-chat-admin-dialog";
 export const BUYER_SIDEBAR_WIDTH_CLASS = {
     collapsed: "w-[76px]",
     expanded: "w-[260px]",
@@ -84,7 +85,7 @@ function NavRow({ collapsed, active, href, title, onClick, children, icon: Icon,
     return (<IconTooltip label={label} side="right" enabled={collapsed} className="flex w-full">
 
       <Link href={href} aria-current={active ? "page" : undefined} onClick={onClick} className={cn("group flex min-h-[44px] w-full items-center gap-3 rounded-xl text-[13px] font-medium transition-colors duration-150", collapsed ? "justify-center px-0" : "px-3", active
-            ? "bg-emerald-50 font-semibold text-emerald-900 shadow-[inset_3px_0_0_0_#1b4d32]"
+            ? "bg-emerald-50 font-semibold text-emerald-900"
             : "text-charcoal-900 hover:bg-emerald-50/60 hover:text-emerald-900", FOCUS_RING)}>
 
         <span className={cn("relative flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white shadow-[0_1px_2px_0_rgba(27,77,50,0.06)] transition-colors", active
@@ -139,7 +140,6 @@ export function BuyerSidebarNav({ collapsed, onToggleCollapsed, }: BuyerSidebarN
     const isTokoDiikutiRoute = pathname === "/toko-diikuti";
     const isAlamatRoute = pathname === "/alamat";
     const isPengaturanRoute = pathname === "/pengaturan";
-    const isBantuanRoute = pathname === "/bantuan";
     const isSellerDashboardRoute = Boolean(pathname?.startsWith("/dashboard/penjual"));
     const isCourierDashboardRoute = Boolean(pathname?.startsWith("/dashboard/kurir"));
     const berandaActive = isHome;
@@ -229,9 +229,7 @@ export function BuyerSidebarNav({ collapsed, onToggleCollapsed, }: BuyerSidebarN
 
           </NavRow>
 
-          <NavRow href="/bantuan" title="Bantuan" active={isBantuanRoute} collapsed={collapsed} icon={Headset}>
-            Bantuan
-          </NavRow>
+          <BuyerChatAdminTrigger collapsed={collapsed}/>
 
         </div>
 

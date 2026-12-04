@@ -21,7 +21,7 @@ import { CheckoutPriceReviewDialog } from "./checkout-price-review-dialog";
 import { useCurrentUser } from "@/lib/current-user";
 import { toast } from "@/hooks/use-toast";
 
-const RESERVATION_MINUTES = 35;
+const RESERVATION_MINUTES = 5;
 
 function buildOrderDraft(product: ProductDetail): OrderDraft {
   return {

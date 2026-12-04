@@ -38,10 +38,11 @@ test('kartu pesanan menampilkan tanda butuh aksi dan garis tegas', () => {
     assert.match(PAGE_CODE, /Butuh aksi/);
     assert.match(PAGE_CODE, /waitingForSeller \? 'border-destructive\/40'/);
 });
-test('ada tab Butuh Aksi yang menghitung pesanan menunggu', () => {
-    assert.match(PAGE_CODE, /value: 'butuh-aksi' as const/);
-    assert.match(PAGE_CODE, /tab === 'butuh-aksi'/);
-    assert.match(PAGE_CODE, /waitingOrders\.filter|ongoing\.filter\(\(order\) => needsSellerAction/);
+test('filter pesanan masuk tidak memakai tab Butuh Aksi', () => {
+    assert.doesNotMatch(PAGE_CODE, /value: 'butuh-aksi' as const/);
+    assert.doesNotMatch(PAGE_CODE, /tab === 'butuh-aksi'/);
+    assert.match(PAGE_CODE, /value: 'berlangsung' as const/);
+    assert.match(PAGE_CODE, /value: 'selesai' as const/);
 });
 test('posisi kurir tampil lewat peta, bukan chat pribadi', () => {
     assert.doesNotMatch(PAGE_CODE, /CourierChat/);

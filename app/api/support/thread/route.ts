@@ -66,6 +66,142 @@ export async function GET(req: NextRequest) {
         return NextResponse.json({ error: 'Gagal memuat percakapan.' }, { status: 500 });
     }
 }
+function messageIdFrom(body: unknown): string | null {
+    const raw = (body as { messageId?: unknown } | null)?.messageId;
+    if (typeof raw !== 'string')
+        return null;
+    const id = raw.trim();
+    return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id) ? id : null;
+}
+async function editableUserMessage(service: ReturnType<typeof createServiceClient>, messageId: string, user: { id: string }) {
+    const { data: thread } = await service
+        .from('support_threads')
+        .select('id')
+        .eq('profile_id', user.id)
+        .maybeSingle();
+    if (!thread)
+        return null;
+    const threadId = String((thread as Record<string, unknown>).id);
+    const { data: message, error } = await service
+        .from('support_messages')
+        .select('id, thread_id, sender_kind, sender_user_id, body, created_at')
+        .eq('id', messageId)
+        .eq('thread_id', threadId)
+        .eq('sender_kind', 'user')
+        .eq('sender_user_id', user.id)
+        .maybeSingle();
+    if (error || !message)
+        return null;
+    const row = message as Record<string, unknown>;
+    const { data: reply } = await service
+        .from('support_messages')
+        .select('id')
+        .eq('thread_id', threadId)
+        .neq('sender_kind', 'user')
+        .gt('created_at', String(row.created_at))
+        .limit(1)
+        .maybeSingle();
+    if (reply)
+        return null;
+    return row;
+}
+async function refreshThreadPreview(service: ReturnType<typeof createServiceClient>, threadId: string, userId: string) {
+    const { data: last } = await service
+        .from('support_messages')
+        .select('body, sender_kind, created_at')
+        .eq('thread_id', threadId)
+        .order('created_at', { ascending: false })
+        .limit(1)
+        .maybeSingle();
+    const row = last as Record<string, unknown> | null;
+    await service
+        .from('support_threads')
+        .update({
+            last_message_preview: row ? String(row.body ?? '').slice(0, 140) : null,
+            last_sender_kind: row ? String(row.sender_kind ?? 'user') : null,
+        })
+        .eq('id', threadId)
+        .eq('profile_id', userId);
+}
+export async function PATCH(req: NextRequest) {
+    const user = await getUserFromBearer(req.headers.get('authorization'));
+    if (!user)
+        return NextResponse.json({ error: 'Unauthorized. Silakan login ulang.' }, { status: 401 });
+    const body = (await req.json().catch(() => null)) as { message?: unknown } | null;
+    const messageId = messageIdFrom(body);
+    const message = (typeof body?.message === 'string' ? body.message : '').trim();
+    if (!messageId)
+        return NextResponse.json({ error: 'Pesan tidak ditemukan.' }, { status: 404 });
+    if (message.length === 0)
+        return NextResponse.json({ error: 'Pesan tidak boleh kosong.' }, { status: 400 });
+    if (message.length > SUPPORT_MESSAGE_MAX)
+        return NextResponse.json({ error: `Pesan maksimal ${SUPPORT_MESSAGE_MAX} karakter.` }, { status: 400 });
+    const ip = clientIpFrom(req.headers);
+    if (!allowSupportRequest(`support-edit:${ip}`, IP_LIMIT_PER_HOUR))
+        return NextResponse.json({ error: 'Terlalu banyak perubahan dari jaringan ini. Tunggu sebentar.' }, { status: 429 });
+    try {
+        const service = createServiceClient(REQUEST_TIMEOUT_MS);
+        const owned = await editableUserMessage(service, messageId, user);
+        if (!owned)
+            return NextResponse.json({ error: 'Pesan tidak dapat diubah.' }, { status: 409 });
+        const { error } = await service
+            .from('support_messages')
+            .update({ body: message })
+            .eq('id', messageId)
+            .eq('thread_id', String(owned.thread_id))
+            .eq('sender_kind', 'user')
+            .eq('sender_user_id', user.id);
+        if (error) {
+            console.error('[support/thread] gagal mengubah pesan:', error.message);
+            return NextResponse.json({ error: 'Gagal mengubah pesan.' }, { status: 500 });
+        }
+        await refreshThreadPreview(service, String(owned.thread_id), user.id);
+        return NextResponse.json({ message: { ...serializeMessage(owned), body: message } });
+    }
+    catch (err) {
+        if (isSupabaseUnavailable(err))
+            return upstreamUnavailableResponse();
+        console.error('[support/thread] unexpected edit', err);
+        return NextResponse.json({ error: 'Gagal mengubah pesan.' }, { status: 500 });
+    }
+}
+export async function DELETE(req: NextRequest) {
+    const user = await getUserFromBearer(req.headers.get('authorization'));
+    if (!user)
+        return NextResponse.json({ error: 'Unauthorized. Silakan login ulang.' }, { status: 401 });
+    const body = (await req.json().catch(() => null)) as unknown;
+    const messageId = messageIdFrom(body);
+    if (!messageId)
+        return NextResponse.json({ error: 'Pesan tidak ditemukan.' }, { status: 404 });
+    const ip = clientIpFrom(req.headers);
+    if (!allowSupportRequest(`support-edit:${ip}`, IP_LIMIT_PER_HOUR))
+        return NextResponse.json({ error: 'Terlalu banyak perubahan dari jaringan ini. Tunggu sebentar.' }, { status: 429 });
+    try {
+        const service = createServiceClient(REQUEST_TIMEOUT_MS);
+        const owned = await editableUserMessage(service, messageId, user);
+        if (!owned)
+            return NextResponse.json({ error: 'Pesan tidak dapat dihapus.' }, { status: 409 });
+        const { error } = await service
+            .from('support_messages')
+            .delete()
+            .eq('id', messageId)
+            .eq('thread_id', String(owned.thread_id))
+            .eq('sender_kind', 'user')
+            .eq('sender_user_id', user.id);
+        if (error) {
+            console.error('[support/thread] gagal menghapus pesan:', error.message);
+            return NextResponse.json({ error: 'Gagal menghapus pesan.' }, { status: 500 });
+        }
+        await refreshThreadPreview(service, String(owned.thread_id), user.id);
+        return NextResponse.json({ ok: true });
+    }
+    catch (err) {
+        if (isSupabaseUnavailable(err))
+            return upstreamUnavailableResponse();
+        console.error('[support/thread] unexpected delete', err);
+        return NextResponse.json({ error: 'Gagal menghapus pesan.' }, { status: 500 });
+    }
+}
 export async function POST(req: NextRequest) {
     try {
         const user = await getUserFromBearer(req.headers.get('authorization'));

@@ -101,7 +101,7 @@ function NavItemLink({ item, collapsed, onClose }: {
     return (<IconTooltip label={item.label} side="right" enabled={collapsed} className="flex w-full">
 
       <Link href={item.href} onClick={onClose} aria-current={isActive ? 'page' : undefined} className={cn('group flex min-h-[44px] w-full items-center gap-3 rounded-xl text-[13px] font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-white', collapsed ? 'justify-center px-0' : 'px-3', isActive
-            ? 'bg-emerald-50 font-semibold text-emerald-900 shadow-[inset_3px_0_0_0_#1b4d32]'
+            ? 'bg-emerald-50 font-semibold text-emerald-900'
             : 'text-charcoal-900 hover:bg-emerald-50/60 hover:text-emerald-900')}>
 
         <span className={cn('relative flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white shadow-[0_1px_2px_0_rgba(27,77,50,0.06)] transition-colors', isActive

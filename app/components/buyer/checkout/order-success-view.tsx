@@ -174,7 +174,7 @@ export function OrderSuccessView() {
     fetchStatus();
     pollRef.current = setInterval(() => {
       elapsed += 15000;
-      if (elapsed >= 180000 && pollRef.current) {
+      if (elapsed >= 360000 && pollRef.current) {
         clearInterval(pollRef.current);
         return;
       }

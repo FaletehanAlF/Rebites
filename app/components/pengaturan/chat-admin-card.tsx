@@ -1,7 +1,7 @@
 'use client';
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import Image from 'next/image';
-import { AlertCircle, Headset, Loader2, Send } from 'lucide-react';
+import { AlertCircle, Check, Headset, Loader2, Pencil, Send, Trash2, X } from 'lucide-react';
 import { Skeleton } from '@/app/components/ui/skeleton';
 import { SUPPORT_MESSAGE_MAX, supportSenderLabel } from '@/lib/support';
 interface SupportMessage {
@@ -33,17 +33,29 @@ export function ChatAdminCard() {
     const [messages, setMessages] = useState<SupportMessage[]>([]);
     const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
     const [error, setError] = useState('');
+    const [notice, setNotice] = useState('');
     const [draft, setDraft] = useState('');
     const [sending, setSending] = useState(false);
+    const [editingId, setEditingId] = useState<string | null>(null);
+    const [editDraft, setEditDraft] = useState('');
+    const [busyId, setBusyId] = useState<string | null>(null);
     const [infoOpen, setInfoOpen] = useState(false);
     const requestIdRef = useRef(0);
+    const tokenRef = useRef<string | null>(null);
+    const getToken = useCallback(async () => {
+        if (tokenRef.current)
+            return tokenRef.current;
+        const { supabase } = await import('@/lib/supabase');
+        const { data } = await supabase.auth.getSession();
+        const token = data.session?.access_token ?? null;
+        tokenRef.current = token;
+        return token;
+    }, []);
     const load = useCallback(async () => {
         const requestId = requestIdRef.current + 1;
         requestIdRef.current = requestId;
         try {
-            const { supabase } = await import('@/lib/supabase');
-            const { data } = await supabase.auth.getSession();
-            const token = data.session?.access_token;
+            const token = await getToken();
             if (!token) {
                 if (requestId !== requestIdRef.current)
                     return;
@@ -74,7 +86,7 @@ export function ChatAdminCard() {
             setStatus('error');
             setError('Tidak dapat menghubungi server. Periksa koneksimu, lalu coba lagi.');
         }
-    }, []);
+    }, [getToken]);
     useEffect(() => {
         void load();
     }, [load]);
@@ -86,10 +98,9 @@ export function ChatAdminCard() {
         if (!body)
             return;
         setSending(true);
+        setNotice('');
         try {
-            const { supabase } = await import('@/lib/supabase');
-            const { data } = await supabase.auth.getSession();
-            const token = data.session?.access_token;
+            const token = await getToken();
             if (!token) {
                 setError('Sesi tidak ditemukan. Silakan login ulang.');
                 return;
@@ -111,6 +122,7 @@ export function ChatAdminCard() {
             }
             setDraft('');
             setError('');
+            setNotice('Pesan terkirim.');
             await load();
         }
         catch {
@@ -118,6 +130,80 @@ export function ChatAdminCard() {
         }
         finally {
             setSending(false);
+        }
+    };
+    const saveEdit = async (id: string) => {
+        const body = editDraft.trim();
+        if (!body || busyId)
+            return;
+        setBusyId(id);
+        setNotice('');
+        try {
+            const token = await getToken();
+            if (!token) {
+                setError('Sesi tidak ditemukan. Silakan login ulang.');
+                return;
+            }
+            const res = await fetch('/api/support/thread', {
+                method: 'PATCH',
+                headers: {
+                    'Content-Type': 'application/json',
+                    Authorization: `Bearer ${token}`,
+                },
+                body: JSON.stringify({ messageId: id, message: body }),
+            });
+            const json = (await res.json().catch(() => null)) as { error?: string } | null;
+            if (!res.ok) {
+                setError(json?.error ?? 'Pesan gagal diubah.');
+                return;
+            }
+            setEditingId(null);
+            setEditDraft('');
+            setError('');
+            setNotice('Pesan diubah.');
+            await load();
+        }
+        catch {
+            setError('Tidak dapat menghubungi server. Coba lagi.');
+        }
+        finally {
+            setBusyId(null);
+        }
+    };
+    const removeMessage = async (id: string) => {
+        if (busyId)
+            return;
+        setBusyId(id);
+        setNotice('');
+        try {
+            const token = await getToken();
+            if (!token) {
+                setError('Sesi tidak ditemukan. Silakan login ulang.');
+                return;
+            }
+            const res = await fetch('/api/support/thread', {
+                method: 'DELETE',
+                headers: {
+                    'Content-Type': 'application/json',
+                    Authorization: `Bearer ${token}`,
+                },
+                body: JSON.stringify({ messageId: id }),
+            });
+            const json = (await res.json().catch(() => null)) as { error?: string } | null;
+            if (!res.ok) {
+                setError(json?.error ?? 'Pesan gagal dihapus.');
+                return;
+            }
+            setEditingId(null);
+            setError('');
+            setNotice('Pesan dihapus.');
+            await load();
+        }
+        catch {
+            setError('Tidak dapat menghubungi server. Coba lagi.');
+        }
+        finally {
+            setBusyId(null);
         }
     };
     return (<section aria-labelledby="bantuan-chat-judul" className="overflow-hidden rounded-2xl border border-border bg-white">
@@ -129,12 +215,12 @@ export function ChatAdminCard() {
               Butuh bantuan? Chat Admin
             </h2>
             <span className="relative inline-flex">
-              <button type="button" aria-label="Penjelasan chat admin" aria-expanded={infoOpen} aria-describedby={infoOpen ? 'bantuan-chat-info' : undefined} onMouseEnter={() => setInfoOpen(true)} onMouseLeave={() => setInfoOpen(false)} onFocus={() => setInfoOpen(true)} onBlur={() => setInfoOpen(false)} onKeyDown={(event) => { if (event.key === 'Escape') setInfoOpen(false); }} className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground transition-colors duration-150 hover:bg-primary hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+              <button type="button" aria-label="Penjelasan chat admin" aria-expanded={infoOpen} aria-describedby={infoOpen ? 'bantuan-chat-info' : undefined} onMouseEnter={() => setInfoOpen(true)} onMouseLeave={() => setInfoOpen(false)} onFocus={() => setInfoOpen(true)} onBlur={() => setInfoOpen(false)} onKeyDown={(event) => { if (event.key === 'Escape') setInfoOpen(false); }} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground transition-colors duration-150 hover:bg-primary hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
                 <AlertCircle className="h-3.5 w-3.5" aria-hidden/>
               </button>
               {infoOpen && (<span role="tooltip" id="bantuan-chat-info" className="absolute left-1/2 top-[calc(100%+10px)] z-30 w-[min(16rem,calc(100vw-3rem))] -translate-x-1/2 rounded-xl bg-charcoal-900 px-3.5 py-3 shadow-[0_16px_36px_-16px_rgba(0,0,0,0.6)] ring-1 ring-white/10">
                 <span className="block text-[11px] font-bold text-white">Cara kerja chat admin</span>
-                <span className="mt-1 block text-[11px] font-normal leading-relaxed text-white/75">Pesanmu masuk ke kotak tim ReBites dan dibalas di utas ini. Jangan kirim kata sandi, OTP, atau data pribadi lain.</span>
+                <span className="mt-1 block text-[11px] font-normal leading-relaxed text-white/75">Pesanmu masuk ke kotak tim ReBites dan dibalas di utas ini. Pesan bisa kamu ubah atau hapus sebelum dibalas. Jangan kirim kata sandi, OTP, atau data pribadi lain.</span>
                 <span aria-hidden className="absolute -top-1 left-1/2 h-2.5 w-2.5 -translate-x-1/2 rotate-45 bg-charcoal-900"/>
               </span>)}
             </span>
@@ -166,28 +252,41 @@ export function ChatAdminCard() {
           <p className="text-sm font-semibold text-foreground">Belum ada percakapan</p>
           <p className="max-w-[280px] text-xs leading-relaxed text-muted-foreground">Tulis kendalamu di kolom bawah. Pesan pertamamu akan muncul di sini setelah dikirim.</p>
         </div>) : (<ul className="flex flex-col gap-3">
-          {messages.map((item) => {
+          {messages.map((item, index) => {
               const fromUser = item.senderKind === 'user';
               const fromSystem = item.senderKind === 'system';
               const fromAdmin = item.senderKind === 'admin';
+              const canEdit = fromUser && !messages.slice(index + 1).some((next) => next.senderKind !== 'user');
               return (<li key={item.id} className={fromUser ? 'flex justify-end' : 'flex items-start gap-2 justify-start'}>
                 {fromAdmin ? (<Image src="/logo.avif" alt="ReBites" width={28} height={28} className="mt-5 h-7 w-7 shrink-0 rounded-full object-cover ring-1 ring-primary/20"/>) : null}
-                <div className={fromSystem
-                        ? 'max-w-[85%] rounded-xl border border-dashed border-sage-500/50 bg-sage-100/60 px-3.5 py-2.5'
+                <div className="flex max-w-[85%] flex-col items-end gap-1">
+                  <div className={fromSystem
+                        ? 'w-full rounded-xl border border-dashed border-sage-500/50 bg-sage-100/60 px-3.5 py-2.5'
                         : fromUser
-                            ? 'max-w-[85%] rounded-2xl rounded-br-md bg-primary px-3.5 py-2.5'
-                            : 'max-w-[85%] rounded-2xl rounded-bl-md border border-border bg-white px-3.5 py-2.5'}>
-                  <p className={fromUser
+                            ? 'w-full rounded-2xl rounded-br-md bg-primary px-3.5 py-2.5'
+                            : 'w-full rounded-2xl rounded-bl-md border border-border bg-white px-3.5 py-2.5'}>
+                    <p className={fromUser
                         ? 'text-[11px] font-semibold uppercase tracking-[0.1em] text-white/70'
                         : 'text-[11px] font-semibold uppercase tracking-[0.1em] text-muted-foreground'}>
-                    {supportSenderLabel(item.senderKind)}
-                    {item.createdAt ? ` · ${formatWaktu(item.createdAt)}` : ''}
-                  </p>
-                  <p className={fromUser
+                      {supportSenderLabel(item.senderKind)}
+                      {item.createdAt ? ` · ${formatWaktu(item.createdAt)}` : ''}
+                    </p>
+                    {editingId === item.id ? (<div className="mt-2 flex flex-col gap-2">
+                      <textarea value={editDraft} onChange={(event) => setEditDraft(event.target.value.slice(0, SUPPORT_MESSAGE_MAX))} rows={2} maxLength={SUPPORT_MESSAGE_MAX} aria-label="Ubah pesan" className="w-full resize-none rounded-lg border border-white/40 bg-white px-2.5 py-2 text-[14px] text-charcoal-900 outline-none focus:border-primary"/>
+                      <div className="flex justify-end gap-1">
+                        <button type="button" onClick={() => setEditingId(null)} aria-label="Batal mengubah" className="flex h-9 w-9 items-center justify-center rounded-full text-white/80 hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"><X className="h-4 w-4" aria-hidden/></button>
+                        <button type="button" onClick={() => void saveEdit(item.id)} disabled={busyId === item.id || !editDraft.trim()} aria-label="Simpan perubahan" className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-primary disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"><Check className="h-4 w-4" aria-hidden/></button>
+                      </div>
+                    </div>) : (<p className={fromUser
                         ? 'mt-1 whitespace-pre-wrap text-[14px] leading-relaxed text-white'
                         : 'mt-1 whitespace-pre-wrap text-[14px] leading-relaxed text-charcoal-900'}>
-                    {item.body}
-                  </p>
+                      {item.body}
+                    </p>)}
+                  </div>
+                  {canEdit && editingId !== item.id && (<div className="flex gap-1">
+                    <button type="button" onClick={() => { setEditingId(item.id); setEditDraft(item.body); }} aria-label="Ubah pesan" className="flex h-9 min-w-9 items-center justify-center rounded-full border border-border bg-white text-muted-foreground transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"><Pencil className="h-3.5 w-3.5" aria-hidden/></button>
+                    <button type="button" onClick={() => void removeMessage(item.id)} disabled={busyId === item.id} aria-label="Hapus pesan" className="flex h-9 min-w-9 items-center justify-center rounded-full border border-border bg-white text-muted-foreground transition-colors hover:text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50"><Trash2 className="h-3.5 w-3.5" aria-hidden/></button>
+                  </div>)}
                 </div>
               </li>);
           })}
@@ -199,11 +298,12 @@ export function ChatAdminCard() {
           Tulis pesanmu
         </label>
         <div className="flex items-end gap-2">
-          <textarea id="support-message" value={draft} onChange={(event) => setDraft(event.target.value.slice(0, SUPPORT_MESSAGE_MAX))} rows={2} maxLength={SUPPORT_MESSAGE_MAX} placeholder="Ceritakan kendalamu…" className="min-h-[44px] w-full flex-1 resize-none rounded-xl border border-border bg-white px-3.5 py-2.5 text-[14px] leading-relaxed text-foreground outline-none transition-colors duration-150 focus:border-primary focus-visible:ring-2 focus-visible:ring-primary/20"/>
+          <textarea id="support-message" value={draft} onChange={(event) => setDraft(event.target.value.slice(0, SUPPORT_MESSAGE_MAX))} rows={2} maxLength={SUPPORT_MESSAGE_MAX} placeholder="Contoh: Pesanan saya belum sampai, bisa dibantu cek?" className="min-h-[44px] w-full flex-1 resize-none rounded-xl border border-border bg-white px-3.5 py-2.5 text-[14px] leading-relaxed text-foreground outline-none transition-colors duration-150 focus:border-primary focus-visible:ring-2 focus-visible:ring-primary/20"/>
           <button type="submit" disabled={sending || !draft.trim()} aria-label="Kirim pesan" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary text-white transition-colors duration-150 hover:bg-primary-dark disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
             {sending ? <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" aria-hidden/> : <Send className="h-4 w-4" aria-hidden/>}
           </button>
         </div>
+        {notice ? (<p role="status" className="mt-2 text-xs text-primary">{notice}</p>) : null}
         {error && status !== 'error' ? (<p role="alert" className="mt-2 text-xs leading-relaxed text-destructive">{error}</p>) : null}
       </form>
     </section>);

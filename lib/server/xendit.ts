@@ -1,4 +1,5 @@
 const XENDIT_API_BASE = 'https://api.xendit.co';
+export const PAYMENT_WINDOW_MINUTES = 5;
 export interface CreateInvoiceParams {
     externalId: string;
     amount: number;
@@ -44,7 +45,7 @@ export async function createXenditInvoice(params: CreateInvoiceParams): Promise<
         amount: params.amount,
         description: params.description,
         currency: 'IDR',
-        invoice_duration: 3600,
+        invoice_duration: PAYMENT_WINDOW_MINUTES * 60,
         success_redirect_url: params.successRedirectUrl,
         failure_redirect_url: params.failureRedirectUrl,
     };
