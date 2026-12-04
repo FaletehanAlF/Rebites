@@ -26,17 +26,23 @@ export function ReviewSection({
           </p>
         </div>
 
-        <div className="flex items-center gap-4 rounded-2xl border border-border bg-white px-6 py-4">
-          <span className="font-display text-5xl font-semibold leading-none text-foreground">
-            {product.rating.toFixed(1)}
-          </span>
-          <div>
-            <Stars rating={product.rating} size={16} />
-            <p className="mt-1 font-secondary text-xs text-muted-foreground">
-              {product.reviewCount} ulasan terverifikasi
-            </p>
+        {product.rating > 0 ? (
+          <div className="flex items-center gap-4 rounded-2xl border border-border bg-white px-6 py-4">
+            <span className="font-display text-5xl font-semibold leading-none text-foreground">
+              {product.rating.toFixed(1)}
+            </span>
+            <div>
+              <Stars rating={product.rating} size={16} />
+              <p className="mt-1 font-secondary text-xs text-muted-foreground">
+                {product.reviewCount} ulasan terverifikasi
+              </p>
+            </div>
           </div>
-        </div>
+        ) : (
+          <p className="rounded-2xl border border-border bg-white px-6 py-4 text-sm text-muted-foreground">
+            Belum ada ulasan untuk menu ini.
+          </p>
+        )}
       </div>
 
       <StaggerGroup className="mt-8 grid gap-4 md:grid-cols-3" stagger={0.1}>

@@ -41,19 +41,21 @@ export function ProductInfo({
           variants={fadeUpSmall}
           className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm"
         >
-          <a
-            href="#ulasan"
-            className="inline-flex items-center gap-1.5 text-muted-foreground transition-colors hover:text-primary"
-          >
-            <Stars rating={product.rating} />
-            <span className="font-semibold text-foreground">
-              {product.rating.toFixed(1)}
+          {product.rating > 0 && (<>
+            <a
+              href="#ulasan"
+              className="inline-flex items-center gap-1.5 text-muted-foreground transition-colors hover:text-primary"
+            >
+              <Stars rating={product.rating} />
+              <span className="font-semibold text-foreground">
+                {product.rating.toFixed(1)}
+              </span>
+              <span>({product.reviewCount} ulasan)</span>
+            </a>
+            <span aria-hidden className="text-muted-foreground">
+              ·
             </span>
-            <span>({product.reviewCount} ulasan)</span>
-          </a>
-          <span aria-hidden className="text-muted-foreground">
-            ·
-          </span>
+          </>)}
           {typeof product.distanceKm === 'number' && (
             <span className="inline-flex items-center gap-1 text-muted-foreground">
               <MapPin className="h-4 w-4 text-primary" />
