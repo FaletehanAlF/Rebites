@@ -1,0 +1,67 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync, readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+function baca(path: string): string {
+    return readFileSync(fileURLToPath(new URL(`../${path}`, import.meta.url)), 'utf8').replace(/\r\n/g, '\n');
+}
+function ada(path: string): boolean {
+    return existsSync(fileURLToPath(new URL(`../${path}`, import.meta.url)));
+}
+const MIGRASI = baca('supabase/migrations/20261204000000_store_chat.sql');
+const API_LIST = baca('app/api/store-chat/threads/route.ts');
+const API_DETAIL = baca('app/api/store-chat/threads/[id]/route.ts');
+const KOMPONEN = baca('app/components/chat/store-chat.tsx');
+const TOMBOL = baca('app/components/buyer/detail-product/chat-toko-button.tsx');
+const SIDEBAR = baca('app/components/seller/dashboard-penjual/Sidebar.tsx');
+const NAV_PEMBELI = baca('app/components/shared/profile-sidebar-nav.tsx');
+const NAV_BAWAH = baca('app/components/shared/MobileBottomNav.tsx');
+const NAV_PENJUAL = baca('app/components/seller/dashboard-penjual/MobileSellerNav.tsx');
+const DASHBOARD = baca('app/components/seller/dashboard-penjual/SellerDashboardView.tsx');
+const LAPORAN = baca('app/components/seller/dashboard-penjual/DetailedReportCard.tsx');
+const TOPBAR = baca('app/components/seller/dashboard-penjual/Topbar.tsx');
+test('tabel chat toko memakai RLS dan penghitung belum dibaca dua sisi', () => {
+    assert.match(MIGRASI, /create table if not exists public\.store_chat_threads/);
+    assert.match(MIGRASI, /create table if not exists public\.store_chat_messages/);
+    assert.match(MIGRASI, /enable row level security/);
+    assert.match(MIGRASI, /buyer_unread_count/);
+    assert.match(MIGRASI, /seller_unread_count/);
+    assert.match(MIGRASI, /revoke all/);
+    assert.match(MIGRASI, /alter publication supabase_realtime add table public\.store_chat_messages/);
+});
+test('API chat hanya untuk peserta dan memvalidasi pesan', () => {
+    assert.match(API_LIST, /getUserFromBearer/);
+    assert.match(API_LIST, /createServiceClient/);
+    assert.match(API_DETAIL, /Anda bukan peserta percakapan ini/);
+    assert.match(API_DETAIL, /char_length|MAX_BODY/);
+    assert.match(API_DETAIL, /seller_unread_count|buyer_unread_count/);
+});
+test('halaman chat pembeli dan penjual tersedia', () => {
+    for (const p of [
+        'app/(app)/chat/page.tsx',
+        'app/(app)/chat/[threadId]/page.tsx',
+        'app/(app)/dashboard/penjual/chat/page.tsx',
+        'app/(app)/dashboard/penjual/[storeId]/chat/page.tsx',
+        'app/(app)/dashboard/penjual/[storeId]/chat/[threadId]/page.tsx',
+    ]) {
+        assert.ok(ada(p), `${p} harus ada`);
+    }
+});
+test('tombol Chat Toko di detail makanan membuka percakapan toko', () => {
+    assert.match(TOMBOL, /api\/store-chat\/threads/);
+    assert.match(TOMBOL, /router\.push/);
+    assert.match(KOMPONEN, /Chat Toko/);
+});
+test('menu chat tersedia di kedua peran dengan badge', () => {
+    assert.match(SIDEBAR, /Chat Toko/);
+    assert.match(NAV_PEMBELI, /href="\/chat"/);
+    assert.match(NAV_BAWAH, /href: "\/chat"/);
+    assert.match(NAV_PENJUAL, /page\("chat"\)/);
+    assert.match(DASHBOARD, /Chat/);
+    assert.match(SIDEBAR, /pesan belum dibaca/);
+});
+test('badge terverifikasi hanya satu dan label paket hilang dari penjualan harian', () => {
+    assert.doesNotMatch(TOPBAR, /BadgeCheck|Terverifikasi/);
+    assert.doesNotMatch(LAPORAN, /Paket \{plan\.label\}/);
+    assert.match(DASHBOARD, /Terverifikasi/);
+});

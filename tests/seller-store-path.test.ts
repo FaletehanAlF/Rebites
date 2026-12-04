@@ -38,7 +38,7 @@ test('isSellerSubPage hanya mengenali segmen yang terdaftar', () => {
     for (const sub of SELLER_SUB_PAGES) {
         assert.equal(isSellerSubPage(sub), true, `${sub} harus dikenali`);
     }
-    for (const lain of ['chat', 'Pesanan', '', null, undefined, 7]) {
+    for (const lain of ['Pesanan', '', null, undefined, 7]) {
         assert.equal(isSellerSubPage(lain), false, `${String(lain)} tidak boleh dikenali`);
     }
 });
@@ -69,7 +69,6 @@ test('alamat yang bukan dashboard penjual dikembalikan null', () => {
 });
 test('sub-halaman tak dikenal dan segmen berlebih ditolak', () => {
     for (const alamat of [
-        `${SELLER_DASHBOARD_ROOT}/${STORE_ID}/chat`,
         `${SELLER_DASHBOARD_ROOT}/${STORE_ID}/Pesanan`,
         `${SELLER_DASHBOARD_ROOT}/${STORE_ID}/pesanan/detail`,
     ]) {

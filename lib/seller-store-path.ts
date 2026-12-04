@@ -1,5 +1,6 @@
 export const SELLER_DASHBOARD_ROOT = '/dashboard/penjual';
 export const SELLER_SUB_PAGES = [
+    'chat',
     'pesanan',
     'ulasan',
     'menu',

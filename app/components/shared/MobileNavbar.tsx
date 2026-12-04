@@ -4,11 +4,12 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
-import { Bell, Coins, Crown, Flame, LayoutDashboard, LogIn, LogOut, MapPin, Menu, Megaphone, Settings, Store, X, type LucideIcon, } from "lucide-react";
+import { Bell, Coins, Crown, Flame, LayoutDashboard, LogIn, LogOut, MapPin, Megaphone, MessageCircle, Menu, Settings, Store, X, type LucideIcon, } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { supabase } from "@/lib/supabase";
 import { useCurrentUser } from "@/lib/current-user";
 import { useNotifications } from "@/hooks/use-notifications";
+import { useStoreChatBadge } from "@/lib/store-chat-badge";
 import { useSellerStatus } from "@/hooks/seller/use-seller-status";
 import { CATEGORIES } from "@/lib/categories";
 import { BuyerSearchBar } from "./BuyerSearchBar";
@@ -22,6 +23,7 @@ const ACCOUNT_LINKS: {
     label: string;
     icon: LucideIcon;
 }[] = [
+    { href: "/chat", label: "Chat Toko", icon: MessageCircle },
     { href: "/flash-sale", label: "Flash Sale", icon: Flame },
     { href: "/toko-diikuti", label: "Toko Diikuti", icon: Store },
     { href: "/pengaturan/coin", label: "ReBites Coin", icon: Coins },
@@ -37,6 +39,7 @@ export function MobileNavbar() {
     const menuButtonRef = useRef<HTMLButtonElement | null>(null);
     const { user, userId } = useCurrentUser();
     const { unreadCount } = useNotifications(userId, "buyer");
+    const chatBadge = useStoreChatBadge().buyer;
     const { isSeller, loading: sellerLoading } = useSellerStatus();
     const handleLogout = async () => {
         await supabase.auth.signOut();
@@ -223,7 +226,12 @@ export function MobileNavbar() {
 
                     {ACCOUNT_LINKS.map(({ href, label, icon: Icon }) => (<Link key={href} href={href} onClick={closeDrawer} className={cn("flex min-h-[44px] items-center gap-3 rounded-xl px-3 text-sm font-medium text-foreground transition-colors hover:bg-muted hover:text-primary", FOCUS_RING)}>
 
-                        <Icon className="h-[18px] w-[18px] shrink-0 text-muted-foreground" aria-hidden/>
+                        <span className="relative shrink-0">
+                          <Icon className={cn("h-[18px] w-[18px]", href === "/chat" && chatBadge > 0 ? "text-warning-strong" : "text-muted-foreground")} aria-hidden/>
+                          {href === "/chat" && chatBadge > 0 && (<span className="absolute -right-1.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-warning px-0.5 text-[9px] font-bold leading-none text-warning-foreground" aria-label={`${chatBadge} pesan belum dibaca`}>
+                            {chatBadge > 9 ? "9+" : chatBadge}
+                          </span>)}
+                        </span>
 
                         {label}
 

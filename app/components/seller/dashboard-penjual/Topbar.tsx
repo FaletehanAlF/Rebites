@@ -1,14 +1,13 @@
 'use client';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { BadgeCheck, Bell, Menu, Store } from 'lucide-react';
+import { Bell, Menu, Store } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { getSellerStoreSettings, setStoreOpen, STORE_SETTINGS_UPDATED_EVENT, } from '@/lib/store-settings-storage';
 import { useCurrentUser } from '@/lib/current-user';
 import { useNotifications } from '@/hooks/use-notifications';
 import { ORDERS_UPDATED_EVENT } from '@/lib/order-storage';
 import { sellerStorePath } from '@/lib/seller-store-path';
-import { useSellerPlan } from '@/lib/seller-plan';
 interface TopbarProps {
     onMenuClick: () => void;
     storeId: string;
@@ -19,7 +18,6 @@ export function Topbar({ onMenuClick, storeId }: TopbarProps) {
     const [imageLoadFailed, setImageLoadFailed] = useState(false);
     const [isOpen, setIsOpen] = useState(true);
     const { userId } = useCurrentUser();
-    const { plan } = useSellerPlan();
     const { unreadCount, refresh: refreshNotifications } = useNotifications(userId, 'seller');
     useEffect(() => {
         const onOrdersUpdated = () => {
@@ -82,14 +80,6 @@ export function Topbar({ onMenuClick, storeId }: TopbarProps) {
 
 
         <div className="ml-auto flex items-center gap-1.5">
-
-          {plan.verifiedBadge && (<span title="Toko terverifikasi" aria-label="Toko terverifikasi" className="inline-flex h-9 items-center gap-1 rounded-full px-1.5 text-primary sm:px-2.5 sm:text-[11px] sm:font-semibold">
-
-            <BadgeCheck className="h-4 w-4" aria-hidden/>
-
-            <span className="hidden sm:inline">Terverifikasi</span>
-
-          </span>)}
 
           <button type="button" onClick={toggleOpen} aria-pressed={isOpen} aria-label={isOpen ? 'Tutup toko' : 'Buka toko'} className={cn(
             'inline-flex h-9 shrink-0 items-center rounded-full border px-2.5 text-[11px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 sm:px-3',

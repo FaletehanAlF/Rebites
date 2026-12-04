@@ -138,9 +138,6 @@ export function DetailedReportCard() {
           options={SELLER_REPORT_PERIODS}
           ariaLabel="Pilih rentang laporan penjualan"
         />
-        <span className="rounded-full bg-muted px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-foreground">
-          Paket {plan.label}
-        </span>
       </div>
     </div>
   );

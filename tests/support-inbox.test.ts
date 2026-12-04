@@ -80,11 +80,15 @@ test('pembatas laju berlaku di kedua endpoint publik', () => {
     assert.ok(limiter.includes('hits.clear()'));
 });
 test('jalur ke admin dari sisi pengguna hanya halaman banding', () => {
-    assert.equal(projectPathExists('app/(app)/chat/page.tsx'), false);
-    assert.equal(projectPathExists('app/(app)/dashboard/penjual/[storeId]/chat/page.tsx'), false);
-    assert.equal(projectPathExists('app/(app)/dashboard/penjual/chat/page.tsx'), false);
-    assert.equal(projectPathExists('app/components/support/support-chat.tsx'), false);
-    assert.equal(projectPathExists('app/api/support/messages/route.ts'), false);
+    for (const path of [
+        'app/(app)/dashboard/admin/chat/page.tsx',
+        'app/(app)/dashboard/admin/chat/[id]/page.tsx',
+        'app/api/support/messages/route.ts',
+        'app/components/support/support-chat.tsx',
+    ]) {
+        assert.equal(projectPathExists(path), false, `${path} tidak boleh dipakai pengguna`);
+    }
+    assert.ok(projectPathExists('app/banding/page.tsx'));
 });
 test('route admin memakai penjaga terpusat dan kolom eksplisit', () => {
     assert.ok(THREADS_ROUTE.includes('getAdminUser(authHeader)'));
@@ -144,18 +148,18 @@ test('halaman banding publik tersedia tanpa penjaga sesi', () => {
     }
     assert.ok(BANDING_FORM.includes('BANDING_CODE_STORAGE_KEY'));
 });
-test('menu chat pengguna tidak ada lagi di navigasi mana pun', () => {
+test('navigasi pengguna tidak mengarah ke chat admin', () => {
     const navigationFiles = [
         'app/components/shared/profile-sidebar-nav.tsx',
         'app/components/shared/MobileNavbar.tsx',
+        'app/components/shared/MobileBottomNav.tsx',
         'app/components/seller/dashboard-penjual/Sidebar.tsx',
         'app/components/seller/dashboard-penjual/MobileSellerNav.tsx',
     ];
     for (const path of navigationFiles) {
         const source = readProjectFile(path);
-        assert.equal(source.includes("'/chat'"), false, `${path} masih menautkan /chat`);
-        assert.equal(source.includes('"/chat"'), false, `${path} masih menautkan /chat`);
-        assert.equal(source.includes('Chat Admin'), false, `${path} masih menyebut Chat Admin`);
+        assert.equal(source.includes('/dashboard/admin/chat'), false, `${path} tidak boleh menautkan chat admin`);
+        assert.equal(source.includes('Chat Admin'), false, `${path} tidak boleh menyebut Chat Admin`);
     }
 });
 test('menu Chat admin punya badge merah dan judul topbar', () => {
