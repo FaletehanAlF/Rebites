@@ -49,5 +49,15 @@ test('halaman tambah menu dan performa bersih dari ikon dan kartu dekoratif', ()
     assert.doesNotMatch(PERFORMA, /BestSellingMenuRow/);
     assert.match(PERFORMA, /SellerActionCard/);
     assert.match(PERFORMA, /VerificationProgressCard/);
-    assert.doesNotMatch(PERFORMA, /SalesActivityChartCard|Statistik penjualan/);
+});
+test('perform a toko menampilkan statistik penjualan dan grafik pengunjung nyata', () => {
+    assert.match(PERFORMA, /SalesStatsCard/);
+    assert.match(PERFORMA, /StoreVisitorCard/);
+    const PENGUNJUNG = baca('app/components/seller/dashboard-penjual/StoreVisitorCard.tsx');
+    assert.match(PENGUNJUNG, /\/api\/seller\/store-visitors/);
+    assert.match(PENGUNJUNG, /AreaChart/);
+    assert.match(PENGUNJUNG, /dataKey="visitors"/);
+    assert.match(PENGUNJUNG, /visibilitychange/);
+    assert.match(PENGUNJUNG, /TooltipPengunjung/);
+    assert.match(PENGUNJUNG, /Belum ada kunjungan pada rentang ini/);
 });

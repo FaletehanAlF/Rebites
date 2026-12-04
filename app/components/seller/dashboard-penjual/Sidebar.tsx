@@ -4,7 +4,8 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Eye, Headset, LayoutGrid, LogOut, MessageCircle, PanelLeftClose, PanelLeftOpen, ShieldCheck, ShoppingBag, Star, Store, TrendingUp, Utensils, X, } from 'lucide-react';
+import { Eye, LayoutGrid, LogOut, MessageCircle, PanelLeftClose, PanelLeftOpen, ShieldCheck, ShoppingBag, Star, Store, TrendingUp, Utensils, X, } from 'lucide-react';
+import { ChatAdminDialog } from '@/app/components/seller/dashboard-penjual/chat-admin-dialog';
 import type { LucideIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useIsAdminAccount } from '@/hooks/use-is-admin-account';
@@ -190,6 +191,10 @@ function SidebarContent({ onClose, storeId, collapsed, onToggleCollapsed }: {
 
         {navItems.map((item) => (<NavItemLink key={item.id} item={item} collapsed={collapsed} onClose={onClose}/>))}
 
+        <div className="pt-1">
+          <ChatAdminDialog collapsed={collapsed}/>
+        </div>
+
         </div>
 
       </nav>
@@ -218,23 +223,6 @@ function SidebarContent({ onClose, storeId, collapsed, onToggleCollapsed }: {
 
         </IconTooltip>
 
-
-
-        <IconTooltip label="Chat Admin" side="right" enabled={collapsed} className="flex w-full">
-
-          <Link href={sellerStorePath(storeId, 'bantuan')} onClick={onClose} className={cn('group flex min-h-[44px] items-center gap-3 rounded-xl w-full px-3 py-2.5 text-[13px] font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-white', collapsed && 'justify-center px-0', 'text-charcoal-900 hover:bg-emerald-50/60 hover:text-emerald-900')}>
-
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white shadow-[0_1px_2px_0_rgba(27,77,50,0.06)] text-muted-foreground transition-colors group-hover:text-emerald-800">
-
-              <Headset className="h-[18px] w-[18px]" aria-hidden/>
-
-            </span>
-
-            {!collapsed && <span className="truncate">Chat Admin</span>}
-
-          </Link>
-
-        </IconTooltip>
 
 
         {isAdmin && (<IconTooltip label="Panel Admin" side="right" enabled={collapsed} className="flex w-full">
