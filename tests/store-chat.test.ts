@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { isSellerNavActive } from '../lib/seller-store-path.ts';
 function baca(path: string): string {
     return readFileSync(fileURLToPath(new URL(`../${path}`, import.meta.url)), 'utf8').replace(/\r\n/g, '\n');
 }
@@ -91,6 +92,15 @@ test('centang baca dan bersihkan obrolan tidak menghapus data', () => {
     assert.match(KOMPONEN, /CheckCheck/);
     assert.match(KOMPONEN, /Bersihkan obrolan/);
     assert.match(KOMPONEN, /Arsip pesan tetap tersimpan/);
+});
+test('menu Dashboard aktif setelah membuka toko', () => {
+    assert.equal(isSellerNavActive('/dashboard/penjual', '/dashboard/penjual', true), true);
+    assert.equal(isSellerNavActive('/dashboard/penjual/abc-123', '/dashboard/penjual', true), true);
+    assert.equal(isSellerNavActive('/dashboard/penjual/abc-123/pesanan', '/dashboard/penjual', true), false);
+    assert.equal(isSellerNavActive('/dashboard/penjual/abc-123/pesanan', '/dashboard/penjual/abc-123/pesanan'), true);
+    assert.equal(isSellerNavActive('/home', '/dashboard/penjual', true), false);
+    assert.match(SIDEBAR, /isSellerNavActive\(pathname, href, exact\)/);
+    assert.match(NAV_PENJUAL, /isSellerNavActive\(pathname, href, exact\)/);
 });
 test('badge terverifikasi hanya satu dan label paket hilang dari penjualan harian', () => {
     assert.doesNotMatch(TOPBAR, /BadgeCheck|Terverifikasi/);

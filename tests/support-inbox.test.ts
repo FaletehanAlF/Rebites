@@ -162,13 +162,24 @@ test('navigasi pengguna tidak mengarah ke chat admin', () => {
         assert.equal(source.includes('Chat Admin'), false, `${path} tidak boleh menyebut Chat Admin`);
     }
 });
-test('menu Chat admin punya badge merah dan judul topbar', () => {
+test('menu Chat admin punya badge hijau dan judul topbar', () => {
     const sidebar = readProjectFile('app/components/admin/admin-sidebar.tsx');
     assert.ok(sidebar.includes("'/dashboard/admin/chat'"));
     assert.ok(sidebar.includes('useAdminSupportBadge'));
     assert.ok(sidebar.includes("badgeKind: 'support'"));
+    assert.ok(sidebar.includes("item.badgeKind === 'support' ? 'bg-primary' : 'bg-destructive'"));
     const topbar = readProjectFile('app/components/admin/admin-topbar.tsx');
     assert.ok(topbar.includes("'/dashboard/admin/chat', title: 'Chat'"));
+});
+test('super admin mendapat notifikasi toast saat ada pesan chat baru', () => {
+    const notification = readProjectFile('app/components/admin/admin-chat-notification.tsx');
+    const sidebar = readProjectFile('app/components/admin/admin-sidebar.tsx');
+    assert.ok(notification.includes('enabled: boolean'));
+    assert.ok(notification.includes("event: 'INSERT'"));
+    assert.ok(notification.includes("table: 'support_messages'"));
+    assert.ok(notification.includes("row.sender_kind !== 'user'"));
+    assert.ok(notification.includes("title: 'Pesan baru di Chat'"));
+    assert.ok(sidebar.includes('<AdminChatNotification enabled={me?.isSuperAdmin === true} />'));
 });
 test('aturan bersama ada di lib/support, bukan disalin ke tiap komponen', () => {
     for (const name of [

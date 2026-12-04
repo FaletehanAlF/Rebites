@@ -62,3 +62,14 @@ export function sellerPathForCurrentPage(storeId: string | null | undefined, pat
     const parsed = parseSellerStorePath(pathname);
     return sellerStorePath(storeId, parsed?.sub ?? null);
 }
+export function isSellerNavActive(pathname: string | null | undefined, href: string, exact?: boolean): boolean {
+    if (typeof pathname !== 'string' || pathname.length === 0)
+        return false;
+    if (exact) {
+        if (pathname === SELLER_DASHBOARD_ROOT || pathname === href)
+            return true;
+        const parsed = parseSellerStorePath(pathname);
+        return parsed !== null && parsed.sub === null;
+    }
+    return pathname === href || pathname.startsWith(`${href}/`);
+}

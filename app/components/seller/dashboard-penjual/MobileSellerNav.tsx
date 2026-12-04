@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 import { LayoutGrid, MessageCircle, ShoppingBag, Store, Utensils, } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useStoreChatBadge } from "@/lib/store-chat-badge";
-import { sellerStorePath, type SellerSubPage } from "@/lib/seller-store-path";
+import { isSellerNavActive, sellerStorePath, type SellerSubPage } from "@/lib/seller-store-path";
 function sellerNavItems(storeId: string) {
     const page = (sub?: SellerSubPage) => sellerStorePath(storeId, sub);
     return [
@@ -21,11 +21,7 @@ export function MobileSellerNav({ storeId }: {
     const pathname = usePathname();
     const badge = useStoreChatBadge().seller;
     const navItems = sellerNavItems(storeId);
-    const isActive = (href: string, exact?: boolean) => {
-        if (!pathname)
-            return false;
-        return exact ? pathname === href : pathname.startsWith(href);
-    };
+    const isActive = (href: string, exact?: boolean) => isSellerNavActive(pathname, href, exact);
     return (<nav className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-lg lg:hidden" aria-label="Navigasi dashboard penjual">
 
       <div className="mx-auto flex max-w-lg items-center justify-around gap-1 px-1 py-1">
