@@ -65,9 +65,9 @@ export function SellerDashboardView({ storeId }: { storeId: string }) {
           Pesanan
         </Link>
         <Link href={sellerStorePath(storeId, 'chat')} aria-label="Chat" title="Chat" className="relative inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-full border border-border bg-white px-3.5 text-xs font-semibold text-foreground transition-colors hover:border-primary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
-          <MessageCircle className="h-4 w-4 text-warning-strong" aria-hidden/>
+          <MessageCircle className="h-4 w-4 text-primary" aria-hidden/>
           Chat
-          {chatBadge > 0 && (<span className="absolute right-1.5 top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-warning px-0.5 text-[9px] font-bold leading-none text-warning-foreground" aria-label={`${chatBadge} pesan belum dibaca`}>
+          {chatBadge > 0 && (<span className="absolute right-1.5 top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-0.5 text-[9px] font-bold leading-none text-white" aria-label={`${chatBadge} pesan belum dibaca`}>
             {chatBadge > 9 ? '9+' : chatBadge}
           </span>)}
         </Link>

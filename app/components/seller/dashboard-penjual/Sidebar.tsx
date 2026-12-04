@@ -107,11 +107,11 @@ function NavItemLink({ item, collapsed, onClose }: {
 
         <span className={cn('relative flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white shadow-[0_1px_2px_0_rgba(27,77,50,0.06)] transition-colors', isActive
             ? 'text-emerald-900'
-            : unread > 0 ? 'text-warning-strong' : 'text-muted-foreground group-hover:text-emerald-800')}>
+            : unread > 0 ? 'text-primary' : 'text-muted-foreground group-hover:text-emerald-800')}>
 
           <Icon className="h-[18px] w-[18px]" aria-hidden/>
 
-          {unread > 0 && (<span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-warning px-0.5 text-[9px] font-bold leading-none text-warning-foreground ring-2 ring-white" aria-label={`${unread} pesan belum dibaca`}>
+          {unread > 0 && (<span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-0.5 text-[9px] font-bold leading-none text-white ring-2 ring-white" aria-label={`${unread} pesan belum dibaca`}>
             {unread > 9 ? '9+' : unread}
           </span>)}
 

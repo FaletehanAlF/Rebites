@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
-import { Bell, Coins, Crown, Flame, LayoutDashboard, LogIn, LogOut, MapPin, Megaphone, MessageCircle, Menu, Settings, Store, X, type LucideIcon, } from "lucide-react";
+import { Bell, Coins, Crown, Flame, Headset, LayoutDashboard, LogIn, LogOut, MapPin, Megaphone, MessageCircle, Menu, Settings, Store, X, type LucideIcon, } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { supabase } from "@/lib/supabase";
 import { useCurrentUser } from "@/lib/current-user";
@@ -30,6 +30,7 @@ const ACCOUNT_LINKS: {
     { href: "/langganan", label: "Langganan", icon: Crown },
     { href: "/alamat", label: "Alamat Pengiriman", icon: MapPin },
     { href: "/pengaturan", label: "Pengaturan", icon: Settings },
+    { href: "/bantuan", label: "Bantuan", icon: Headset },
 ];
 export function MobileNavbar() {
     const router = useRouter();
@@ -227,8 +228,8 @@ export function MobileNavbar() {
                     {ACCOUNT_LINKS.map(({ href, label, icon: Icon }) => (<Link key={href} href={href} onClick={closeDrawer} className={cn("flex min-h-[44px] items-center gap-3 rounded-xl px-3 text-sm font-medium text-foreground transition-colors hover:bg-muted hover:text-primary", FOCUS_RING)}>
 
                         <span className="relative shrink-0">
-                          <Icon className={cn("h-[18px] w-[18px]", href === "/chat" && chatBadge > 0 ? "text-warning-strong" : "text-muted-foreground")} aria-hidden/>
-                          {href === "/chat" && chatBadge > 0 && (<span className="absolute -right-1.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-warning px-0.5 text-[9px] font-bold leading-none text-warning-foreground" aria-label={`${chatBadge} pesan belum dibaca`}>
+                          <Icon className={cn("h-[18px] w-[18px]", href === "/chat" && chatBadge > 0 ? "text-primary" : "text-muted-foreground")} aria-hidden/>
+                          {href === "/chat" && chatBadge > 0 && (<span className="absolute -right-1.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-0.5 text-[9px] font-bold leading-none text-white ring-2 ring-white" aria-label={`${chatBadge} pesan belum dibaca`}>
                             {chatBadge > 9 ? "9+" : chatBadge}
                           </span>)}
                         </span>

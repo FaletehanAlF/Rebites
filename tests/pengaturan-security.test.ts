@@ -1,69 +1,49 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { isValidNewPassword, NEW_PASSWORD_MIN_LENGTH } from '../lib/account-password.ts';
+import { existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 function readProjectFile(relative: string): string {
-    return readFileSync(new URL(`../${relative}`, import.meta.url), 'utf8');
+    return readFileSync(new URL(`../${relative}`, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 }
-const PASSWORD_ROUTE = readProjectFile('app/api/profile/password/route.ts');
-const PASSWORD_CARD = readProjectFile('app/components/pengaturan/ubah-kata-sandi-card.tsx');
+function projectPathExists(relative: string): boolean {
+    return existsSync(fileURLToPath(new URL(`../${relative}`, import.meta.url)));
+}
 const THREAD_ROUTE = readProjectFile('app/api/support/thread/route.ts');
 const CHAT_CARD = readProjectFile('app/components/pengaturan/chat-admin-card.tsx');
 const PAGE = readProjectFile('app/pengaturan/page.tsx');
-test('password lama wajib diverifikasi lewat signInWithPassword sebelum mengganti', () => {
-    assert.match(PASSWORD_ROUTE, /signInWithPassword\(/);
-    const posVerify = PASSWORD_ROUTE.indexOf('signInWithPassword(');
-    const posUpdate = PASSWORD_ROUTE.indexOf('updateUserById(');
-    assert.ok(posVerify > -1 && posUpdate > -1, 'verifikasi dan pembaruan harus ada');
-    assert.ok(posVerify < posUpdate, 'password lama harus diverifikasi SEBELUM updateUserById');
+const BANTUAN = readProjectFile('app/(app)/bantuan/page.tsx');
+const SIDEBAR = readProjectFile('app/components/shared/profile-sidebar-nav.tsx');
+const MOBILE_NAV = readProjectFile('app/components/shared/MobileNavbar.tsx');
+const BAWAH = readProjectFile('app/components/shared/MobileBottomNav.tsx');
+const DAFTAR_CHAT = readProjectFile('app/components/chat/store-chat.tsx');
+test('ubah kata sandi di pengaturan mengarah ke halaman lupa sandi', () => {
+    assert.match(PAGE, /href: "\/auth\/forgotPassword"/);
+    assert.match(PAGE, /title: 'Ubah Kata Sandi'/);
+    assert.doesNotMatch(PAGE, /UbahKataSandiCard/);
 });
-test('password lama salah ditolak 401, tidak pernah membocorkan password', () => {
-    assert.match(PASSWORD_ROUTE, /status: 401/);
-    assert.match(PASSWORD_ROUTE, /Kata sandi saat ini salah/);
-    assert.doesNotMatch(PASSWORD_ROUTE, /console\.(log|info|debug)\([^)]*currentPassword/);
-    assert.doesNotMatch(PASSWORD_ROUTE, /console\.(log|info|debug)\([^)]*newPassword/);
-    assert.match(PASSWORD_ROUTE, /updateUserById\(user\.id,\s*\{\s*password:\s*newPassword\s*\}\)/);
+test('form ubah kata sandi sepanjang halaman tidak lagi dipasang', () => {
+    assert.equal(projectPathExists('app/components/pengaturan/ubah-kata-sandi-card.tsx'), false);
+    assert.equal(projectPathExists('app/api/profile/password/route.ts'), false);
 });
-test('endpoint tidak menerima perubahan password tanpa auth', () => {
-    assert.match(PASSWORD_ROUTE, /getUserFromBearer\(/);
-    assert.match(PASSWORD_ROUTE, /status: 401/);
-    const posAuth = PASSWORD_ROUTE.indexOf('getUserFromBearer(');
-    const posVerify = PASSWORD_ROUTE.indexOf('signInWithPassword(');
-    assert.ok(posAuth < posVerify, 'auth harus diperiksa sebelum verifikasi password');
+test('halaman lupa sandi tersedia dan menerima kode pemulihan', () => {
+    const form = readProjectFile('app/components/auth/forgot-password-form.tsx');
+    assert.ok(projectPathExists('app/auth/forgotPassword/page.tsx'));
+    assert.match(form, /verifyOtp\(/);
+    assert.match(form, /type:\s*"recovery"/);
 });
-test('tidak pernah memakai service_role untuk mengganti password tanpa verifikasi', () => {
-    const posVerify = PASSWORD_ROUTE.indexOf('signInWithPassword(');
-    const posAdminUpdate = PASSWORD_ROUTE.indexOf('auth.admin.updateUserById(');
-    assert.ok(posVerify < posAdminUpdate, 'updateUserById tidak boleh mendahului verifikasi');
-    assert.match(PASSWORD_ROUTE, /auth\.admin\.updateUserById\(/);
+test('chat admin dipindah ke halaman Bantuan dan dipasang di menu', () => {
+    assert.match(BANTUAN, /ChatAdminCard/);
+    assert.match(BANTUAN, /RequireAuth/);
+    assert.doesNotMatch(PAGE, /ChatAdminCard/);
+    assert.match(SIDEBAR, /href="\/bantuan"/);
+    assert.match(MOBILE_NAV, /href: "\/bantuan"/);
 });
-test('upstream bermasalah menghasilkan 503/429, bukan sukses palsu', () => {
-    assert.match(PASSWORD_ROUTE, /status: 503/);
-    assert.match(PASSWORD_ROUTE, /upstreamUnavailableResponse\(/);
-});
-test('password baru minimal 8 karakter dan memuat huruf serta angka', () => {
-    assert.equal(NEW_PASSWORD_MIN_LENGTH, 8);
-    assert.equal(isValidNewPassword('abcd1234'), true);
-    assert.equal(isValidNewPassword('abcdefgh'), false);
-    assert.equal(isValidNewPassword('12345678'), false);
-    assert.equal(isValidNewPassword('abc123'), false);
-    assert.equal(isValidNewPassword(''), false);
-    assert.equal(isValidNewPassword(null), false);
-    assert.equal(isValidNewPassword(12345678), false);
-    assert.match(PASSWORD_ROUTE, /isValidNewPassword\(/);
-});
-test('konfirmasi kata sandi baru harus cocok', () => {
-    assert.match(PASSWORD_CARD, /newPassword !== confirmPassword/);
-    assert.match(PASSWORD_CARD, /Konfirmasi kata sandi baru tidak cocok/);
-});
-test('form meminta kata sandi saat ini DAN kata sandi baru', () => {
-    assert.match(PASSWORD_CARD, /currentPassword/);
-    assert.match(PASSWORD_CARD, /newPassword/);
-    assert.match(PASSWORD_CARD, /confirmPassword/);
-});
-test('halaman pengaturan memasang kartu ubah kata sandi dan chat admin', () => {
-    assert.match(PAGE, /UbahKataSandiCard/);
-    assert.match(PAGE, /ChatAdminCard/);
+test('badge chat memakai hijau yang sama dengan badge notifikasi', () => {
+    assert.match(SIDEBAR, /isChat \? "bg-primary text-white"/);
+    assert.match(MOBILE_NAV, /bg-primary px-0.5 text-\[9px\] font-bold leading-none text-white/);
+    assert.match(BAWAH, /bg-primary text-white/);
+    assert.match(DAFTAR_CHAT, /bg-primary px-1\.5 text-\[10px\] font-bold text-white/);
 });
 test('chat admin memakai thread milik user login dari token, bukan query param', () => {
     assert.match(THREAD_ROUTE, /getUserFromBearer\(/);
@@ -93,7 +73,7 @@ test('chat admin menerapkan rate limit dan mengembalikan 429', () => {
     assert.match(THREAD_ROUTE, /allowSupportRequest\(/);
     assert.match(THREAD_ROUTE, /status: 429/);
 });
-test('UI chat admin ada di halaman pengaturan', () => {
+test('UI chat admin ada di halaman Bantuan', () => {
     assert.match(CHAT_CARD, /Butuh bantuan\? Chat Admin/);
     assert.match(CHAT_CARD, /\/api\/support\/thread/);
 });
