@@ -122,9 +122,7 @@ export function ChatAdminCard() {
     };
     return (<section aria-labelledby="bantuan-chat-judul" className="overflow-hidden rounded-2xl border border-border bg-white">
       <header className="flex items-center gap-3 border-b border-border bg-white px-4 py-4 sm:px-5">
-        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
-          <Headset className="h-5 w-5" aria-hidden/>
-        </span>
+        <Image src="/logo.avif" alt="ReBites" width={44} height={44} className="h-11 w-11 shrink-0 rounded-full object-cover ring-1 ring-primary/20"/>
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
             <h2 id="bantuan-chat-judul" className="truncate text-sm font-bold text-foreground">
