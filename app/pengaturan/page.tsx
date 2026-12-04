@@ -6,6 +6,8 @@ import { ArrowRight, Coins, MapPin, PanelLeftClose, PanelLeftOpen, Store, User }
 import { cn } from '@/lib/utils';
 import { RequireAuth } from '@/app/components/auth/require-auth';
 import { BuyerShell, getSidebarCollapsedPreference, setSidebarCollapsedPreference, SIDEBAR_COLLAPSED_CHANGED_EVENT } from '@/app/components/shared/buyer-shell';
+import { UbahKataSandiCard } from '@/app/components/pengaturan/ubah-kata-sandi-card';
+import { ChatAdminCard } from '@/app/components/pengaturan/chat-admin-card';
 
 const FOCUS_RING = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-white';
 
@@ -169,11 +171,9 @@ function PengaturanView() {
                                 </div>
                             </section>
 
-                            <p className="rounded-2xl border border-dashed border-border bg-secondary px-4 py-3 text-xs leading-relaxed text-muted-foreground">
-                                Pengaturan notifikasi dan keamanan akun (ubah kata sandi, verifikasi
-                                dua langkah) belum tersedia di ReBites sehingga tidak ditampilkan
-                                di sini.
-                            </p>
+                            <UbahKataSandiCard />
+
+                            <ChatAdminCard />
                         </div>
                     </div>
                 </section>

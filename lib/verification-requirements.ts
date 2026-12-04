@@ -1,0 +1,3 @@
+export const VERIFICATION_MIN_PRODUCTS = 5;
+export const VERIFICATION_MIN_ORDERS = 5;
+export const VERIFICATION_MIN_RATING = 4;

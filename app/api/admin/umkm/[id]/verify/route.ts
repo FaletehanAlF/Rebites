@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createAuthedServerClient, getAdminUser, getUserFromBearer, isSupabaseUnavailable, upstreamUnavailableResponse, } from '@/lib/server/supabase';
+import { createAuthedServerClient, getAdminActor, getUserFromBearer, isSupabaseUnavailable, upstreamUnavailableResponse, } from '@/lib/server/supabase';
+import { checkUmkmVerificationEligibility } from '@/lib/server/umkm-verification';
 export const runtime = 'nodejs';
 type UmkmRow = Record<string, unknown>;
 export async function POST(req: NextRequest, { params }: {
@@ -9,10 +10,13 @@ export async function POST(req: NextRequest, { params }: {
 }) {
     try {
         const authHeader = req.headers.get('authorization');
-        const admin = await getAdminUser(authHeader);
-        if (!admin) {
+        const actor = await getAdminActor(authHeader);
+        if (!actor) {
             const user = await getUserFromBearer(authHeader);
             return NextResponse.json({ error: user ? 'Akses ditolak. Hanya admin.' : 'Unauthorized. Silakan login ulang.' }, { status: user ? 403 : 401 });
+        }
+        if (actor.isSuperAdmin) {
+            return NextResponse.json({ error: 'Super Admin hanya memantau status verifikasi. Verifikasi dilakukan admin tim.' }, { status: 403 });
         }
         if (!authHeader) {
             return NextResponse.json({ error: 'Unauthorized. Silakan login ulang.' }, { status: 401 });
@@ -36,6 +40,16 @@ export async function POST(req: NextRequest, { params }: {
         }
         const currentValue = (existing as UmkmRow).is_verified === true;
         const nextValue = !currentValue;
+        if (nextValue) {
+            const eligibility = await checkUmkmVerificationEligibility(db, id);
+            if (!eligibility.eligible) {
+                return NextResponse.json({
+                    error: 'Toko belum memenuhi syarat verifikasi.',
+                    reasons: eligibility.reasons,
+                    eligibility,
+                }, { status: 409 });
+            }
+        }
         const { data: updated, error: updErr } = await db
             .from('umkm_profiles')
             .update({ is_verified: nextValue })

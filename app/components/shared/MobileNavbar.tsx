@@ -23,7 +23,7 @@ const ACCOUNT_LINKS: {
     label: string;
     icon: LucideIcon;
 }[] = [
-    { href: "/chat", label: "Chat Toko", icon: MessageCircle },
+    { href: "/chat", label: "Chat", icon: MessageCircle },
     { href: "/flash-sale", label: "Flash Sale", icon: Flame },
     { href: "/toko-diikuti", label: "Toko Diikuti", icon: Store },
     { href: "/pengaturan/coin", label: "ReBites Coin", icon: Coins },

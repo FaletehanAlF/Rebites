@@ -9,6 +9,7 @@ function ada(path: string): boolean {
     return existsSync(fileURLToPath(new URL(`../${path}`, import.meta.url)));
 }
 const MIGRASI = baca('supabase/migrations/20261204000000_store_chat.sql');
+const MIGRASI_BACA = baca('supabase/migrations/20261204120000_store_chat_read_and_hide.sql');
 const API_LIST = baca('app/api/store-chat/threads/route.ts');
 const API_DETAIL = baca('app/api/store-chat/threads/[id]/route.ts');
 const KOMPONEN = baca('app/components/chat/store-chat.tsx');
@@ -52,7 +53,8 @@ test('halaman chat pembeli dan penjual tersedia', () => {
 test('tombol Chat Toko di detail makanan membuka percakapan toko', () => {
     assert.match(TOMBOL, /api\/store-chat\/threads/);
     assert.match(TOMBOL, /router\.push/);
-    assert.match(KOMPONEN, /Chat Toko/);
+    assert.match(KOMPONEN, />Chat</);
+    assert.doesNotMatch(KOMPONEN, /Chat Toko/);
 });
 test('halaman chat memakai dua panel dan pencarian toko', () => {
     assert.match(KOMPONEN, /StoreChatLayout/);
@@ -70,12 +72,25 @@ test('tombol Chat Toko hijau dengan teks dan ikon putih', () => {
     assert.match(TOKO, /<ChatTokoButton storeKey=\{vendor\.id\}/);
 });
 test('menu chat tersedia di kedua peran dengan badge', () => {
-    assert.match(SIDEBAR, /Chat Toko/);
+    assert.match(SIDEBAR, /label: 'Chat'/);
+    assert.doesNotMatch(SIDEBAR, /Chat Toko/);
     assert.match(NAV_PEMBELI, /href="\/chat"/);
     assert.match(NAV_BAWAH, /href: "\/chat"/);
     assert.match(NAV_PENJUAL, /page\("chat"\)/);
     assert.match(DASHBOARD, /Chat/);
     assert.match(SIDEBAR, /pesan belum dibaca/);
+});
+test('centang baca dan bersihkan obrolan tidak menghapus data', () => {
+    assert.match(MIGRASI_BACA, /add column if not exists hidden_at timestamptz/);
+    assert.match(MIGRASI_BACA, /add column if not exists read_by_other_at timestamptz/);
+    assert.match(MIGRASI_BACA, /hidden_at = null/);
+    assert.match(API_LIST, /is\('hidden_at', null\)/);
+    assert.match(API_DETAIL, /read_by_other_at/);
+    assert.match(API_DETAIL, /method: 'DELETE'|export async function DELETE/);
+    assert.match(API_DETAIL, /hidden_at: new Date\(\)\.toISOString\(\)/);
+    assert.match(KOMPONEN, /CheckCheck/);
+    assert.match(KOMPONEN, /Bersihkan obrolan/);
+    assert.match(KOMPONEN, /Arsip pesan tetap tersimpan/);
 });
 test('badge terverifikasi hanya satu dan label paket hilang dari penjualan harian', () => {
     assert.doesNotMatch(TOPBAR, /BadgeCheck|Terverifikasi/);

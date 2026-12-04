@@ -1,7 +1,7 @@
 'use client';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { supabase } from '@/lib/supabase';
-import { NOTIFICATIONS_UPDATED_EVENT, getNotifications, getUnreadCount, markAsRead as storageMarkAsRead, markAllAsRead as storageMarkAllAsRead, type Notification, type NotificationRole, } from '@/lib/notification-storage';
+import { NOTIFICATIONS_UPDATED_EVENT, clearNotifications as storageClearNotifications, getNotifications, getUnreadCount, markAsRead as storageMarkAsRead, markAllAsRead as storageMarkAllAsRead, type Notification, type NotificationRole, } from '@/lib/notification-storage';
 export function useNotifications(userId: string | null | undefined, role: NotificationRole) {
     const [notifications, setNotifications] = useState<Notification[]>([]);
     const [unreadCount, setUnreadCount] = useState(0);
@@ -61,5 +61,10 @@ export function useNotifications(userId: string | null | undefined, role: Notifi
             return;
         storageMarkAllAsRead(userId, role).then(() => refresh());
     }, [userId, role, refresh]);
-    return { notifications, unreadCount, markRead, markAllRead, refresh };
+    const clearAll = useCallback(() => {
+        if (!userId)
+            return;
+        storageClearNotifications(userId, role).then(refresh);
+    }, [userId, role, refresh]);
+    return { notifications, unreadCount, markRead, markAllRead, clearAll, refresh };
 }

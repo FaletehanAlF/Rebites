@@ -15,7 +15,6 @@ const DASHBOARD = baca('app/components/seller/dashboard-penjual/SellerDashboardV
 const TAMBAH = baca('app/(app)/dashboard/penjual/[storeId]/tambahMenu/page.tsx');
 const PREVIEW = baca('app/components/seller/tambahMenu/MenuPreviewCard.tsx');
 const PERFORMA = baca('app/(app)/dashboard/penjual/[storeId]/performa/page.tsx');
-const GRAFIK = baca('app/components/seller/dashboard-penjual/SalesActivityChartCard.tsx');
 test('menu baru mulai dari rating nol dan tidak memakai angka palsu', () => {
     assert.match(MIGRASI, /ALTER COLUMN rating SET DEFAULT 0/);
     assert.match(MIGRASI, /SET rating = 0/);
@@ -48,7 +47,7 @@ test('halaman tambah menu dan performa bersih dari ikon dan kartu dekoratif', ()
     assert.match(PREVIEW, /Menu baru/);
     assert.doesNotMatch(PERFORMA, /StoreRatingCard/);
     assert.doesNotMatch(PERFORMA, /BestSellingMenuRow/);
-    assert.match(PERFORMA, /SalesActivityChartCard/);
-    assert.match(PERFORMA, /TopCategoryCard/);
-    assert.doesNotMatch(GRAFIK, /PartnerScoreGauge|Skor Mitra|mengungguli/);
+    assert.match(PERFORMA, /SellerActionCard/);
+    assert.match(PERFORMA, /VerificationProgressCard/);
+    assert.doesNotMatch(PERFORMA, /SalesActivityChartCard|Statistik penjualan/);
 });

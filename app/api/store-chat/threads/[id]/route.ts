@@ -6,7 +6,7 @@ const MESSAGE_LIMIT = 200;
 async function resolveSide(service: ReturnType<typeof createServiceClient>, threadId: string, userId: string) {
     const { data: thread } = await service
         .from('store_chat_threads')
-        .select('id, umkm_id, buyer_id, umkm:umkm_profiles(id, business_name, slug, logo_url)')
+        .select('id, umkm_id, buyer_id, hidden_at, umkm:umkm_profiles(id, business_name, slug, logo_url)')
         .eq('id', threadId)
         .maybeSingle();
     if (!thread)
@@ -34,9 +34,17 @@ export async function GET(req: NextRequest, { params }: { params: { id: string }
         const side = await resolveSide(service, threadId, user.id);
         if (!side)
             return NextResponse.json({ error: 'Anda bukan peserta percakapan ini.' }, { status: 403 });
+        const column = side.isSeller ? 'seller_unread_count' : 'buyer_unread_count';
+        await service.from('store_chat_threads').update({ [column]: 0 }).eq('id', threadId);
+        await service
+            .from('store_chat_messages')
+            .update({ read_by_other_at: new Date().toISOString() })
+            .eq('thread_id', threadId)
+            .is('read_by_other_at', null)
+            .neq('sender_user_id', user.id);
         const { data, error } = await service
             .from('store_chat_messages')
-            .select('id, sender_kind, sender_user_id, body, created_at')
+            .select('id, sender_kind, sender_user_id, body, created_at, read_by_other_at')
             .eq('thread_id', threadId)
             .order('created_at', { ascending: true })
             .limit(MESSAGE_LIMIT);
@@ -44,8 +52,6 @@ export async function GET(req: NextRequest, { params }: { params: { id: string }
             console.error('[store-chat/thread] gagal memuat pesan:', error.message);
             return NextResponse.json({ error: 'Gagal memuat pesan.' }, { status: 500 });
         }
-        const column = side.isSeller ? 'seller_unread_count' : 'buyer_unread_count';
-        await service.from('store_chat_threads').update({ [column]: 0 }).eq('id', threadId);
         const shop = (side.thread.umkm ?? {}) as Record<string, unknown>;
         return NextResponse.json({
             isSeller: side.isSeller,
@@ -61,6 +67,7 @@ export async function GET(req: NextRequest, { params }: { params: { id: string }
                 body: String(row.body ?? ''),
                 createdAt: row.created_at ? String(row.created_at) : null,
                 isMine: String(row.sender_user_id) === user.id,
+                readByOtherAt: row.read_by_other_at ? String(row.read_by_other_at) : null,
             })),
         });
     }
@@ -91,7 +98,7 @@ export async function POST(req: NextRequest, { params }: { params: { id: string 
         const { data, error } = await service
             .from('store_chat_messages')
             .insert({ thread_id: threadId, sender_kind: senderKind, sender_user_id: user.id, body: message })
-            .select('id, sender_kind, body, created_at')
+            .select('id, sender_kind, body, created_at, read_by_other_at')
             .maybeSingle();
         if (error) {
             console.error('[store-chat/thread] gagal mengirim:', error.message);
@@ -104,6 +111,7 @@ export async function POST(req: NextRequest, { params }: { params: { id: string 
                 body: message,
                 createdAt: data?.created_at ? String(data.created_at) : new Date().toISOString(),
                 isMine: true,
+                readByOtherAt: null,
             },
         });
     }
@@ -112,5 +120,34 @@ export async function POST(req: NextRequest, { params }: { params: { id: string 
             return upstreamUnavailableResponse();
         console.error('[store-chat/thread] unexpected', err);
         return NextResponse.json({ error: 'Gagal mengirim pesan.' }, { status: 500 });
+    }
+}
+export async function DELETE(req: NextRequest, { params }: { params: { id: string } }) {
+    try {
+        const user = await getUserFromBearer(req.headers.get('authorization'));
+        if (!user)
+            return NextResponse.json({ error: 'Silakan login ulang.' }, { status: 401 });
+        const threadId = (params.id ?? '').trim();
+        if (!threadId)
+            return NextResponse.json({ error: 'Percakapan tidak ditemukan.' }, { status: 404 });
+        const service = createServiceClient();
+        const side = await resolveSide(service, threadId, user.id);
+        if (!side)
+            return NextResponse.json({ error: 'Anda bukan peserta percakapan ini.' }, { status: 403 });
+        const { error } = await service
+            .from('store_chat_threads')
+            .update({ hidden_at: new Date().toISOString() })
+            .eq('id', threadId);
+        if (error) {
+            console.error('[store-chat/thread] gagal menyembunyikan:', error.message);
+            return NextResponse.json({ error: 'Gagal membersihkan obrolan.' }, { status: 500 });
+        }
+        return NextResponse.json({ ok: true });
+    }
+    catch (err) {
+        if (isSupabaseUnavailable(err))
+            return upstreamUnavailableResponse();
+        console.error('[store-chat/thread] unexpected', err);
+        return NextResponse.json({ error: 'Gagal membersihkan obrolan.' }, { status: 500 });
     }
 }

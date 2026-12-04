@@ -43,6 +43,7 @@ export interface SellerUmkm {
     id: string;
     slug: string | null;
     businessName: string;
+    isVerified: boolean;
 }
 type ProductRow = Record<string, any>;
 function dispatchUpdated(): void {
@@ -148,7 +149,7 @@ export async function getSellerUmkm(): Promise<SellerUmkm | null> {
         return null;
     const { data, error } = await supabase
         .from('umkm_profiles')
-        .select('id, slug, business_name')
+        .select('id, slug, business_name, is_verified')
         .eq('user_id', uid)
         .order('created_at', { ascending: false })
         .limit(1);
@@ -163,6 +164,7 @@ export async function getSellerUmkm(): Promise<SellerUmkm | null> {
         id: row.id,
         slug: row.slug ?? null,
         businessName: row.business_name ?? '',
+        isVerified: row.is_verified === true,
     };
 }
 export async function getSellerUmkmResult(): Promise<{
@@ -180,7 +182,7 @@ export async function getSellerUmkmResult(): Promise<{
         return { kind: 'none' };
     const { data, error } = await supabase
         .from('umkm_profiles')
-        .select('id, slug, business_name')
+        .select('id, slug, business_name, is_verified')
         .eq('user_id', uid)
         .order('created_at', { ascending: false })
         .limit(1);
@@ -200,6 +202,7 @@ export async function getSellerUmkmResult(): Promise<{
             id: row.id,
             slug: row.slug ?? null,
             businessName: row.business_name ?? '',
+            isVerified: row.is_verified === true,
         },
     };
 }

@@ -16,12 +16,14 @@ export async function GET(req: NextRequest) {
             .select('id')
             .eq('user_id', user.id)
             .maybeSingle();
-        const isSeller = Boolean(umkm?.id);
+        const mode = req.nextUrl.searchParams.get('mode') === 'seller' ? 'seller' : 'buyer';
+        const sellerMode = mode === 'seller';
         let query = service
             .from('store_chat_threads')
-            .select('id, umkm_id, buyer_id, last_message_at, last_message_preview, last_sender_kind, buyer_unread_count, seller_unread_count, umkm:umkm_profiles(id, business_name, slug, logo_url)');
-        if (isSeller) {
-            query = query.or(`buyer_id.eq.${user.id},umkm_id.eq.${umkm?.id}`);
+            .select('id, umkm_id, buyer_id, last_message_at, last_message_preview, last_sender_kind, buyer_unread_count, seller_unread_count, umkm:umkm_profiles(id, business_name, slug, logo_url)')
+            .is('hidden_at', null);
+        if (sellerMode) {
+            query = umkm?.id ? query.eq('umkm_id', umkm.id) : query.eq('umkm_id', '00000000-0000-0000-0000-000000000000');
         }
         else {
             query = query.eq('buyer_id', user.id);
@@ -36,14 +38,16 @@ export async function GET(req: NextRequest) {
         const { data: buyerRows } = await service
             .from('store_chat_threads')
             .select('buyer_unread_count')
-            .eq('buyer_id', user.id);
+            .eq('buyer_id', user.id)
+            .is('hidden_at', null);
         const buyerTotal = (buyerRows ?? []).reduce((sum, row) => sum + Number(row.buyer_unread_count ?? 0), 0);
         let sellerTotal = 0;
         if (umkm?.id) {
             const { data: sellerRows } = await service
                 .from('store_chat_threads')
                 .select('seller_unread_count')
-                .eq('umkm_id', umkm.id);
+                .eq('umkm_id', umkm.id)
+                .is('hidden_at', null);
             sellerTotal = (sellerRows ?? []).reduce((sum, row) => sum + Number(row.seller_unread_count ?? 0), 0);
         }
         const totals = { buyer: buyerTotal, seller: sellerTotal };
@@ -59,12 +63,12 @@ export async function GET(req: NextRequest) {
                 lastMessageAt: row.last_message_at ? String(row.last_message_at) : null,
                 lastMessagePreview: String(row.last_message_preview ?? ''),
                 lastSenderKind: row.last_sender_kind ? String(row.last_sender_kind) : null,
-                unread: isSeller
+                unread: sellerMode
                     ? Number(row.seller_unread_count ?? 0)
                     : Number(row.buyer_unread_count ?? 0),
             };
         });
-        return NextResponse.json({ threads, isSeller, totals });
+        return NextResponse.json({ threads, isSeller: sellerMode, totals });
     }
     catch (err) {
         if (isSupabaseUnavailable(err))

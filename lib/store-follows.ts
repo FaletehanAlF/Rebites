@@ -15,6 +15,41 @@ export interface FollowedStore {
     category: string | null;
     rating: number;
 }
+function toFollowedStore(data: Record<string, any>): FollowedStore {
+    return {
+        umkmId: String(data.id),
+        slug: data.slug ?? null,
+        name: data.business_name ?? data.slug ?? String(data.id),
+        logoUrl: data.logo_url ?? null,
+        category: data.category ?? null,
+        rating: Number(data.rating ?? 5),
+    };
+}
+async function fetchUmkmProfile(id: string): Promise<FollowedStore | null> {
+    if (!id)
+        return null;
+    try {
+        const { data } = await supabase
+            .from('umkm_profiles')
+            .select('id, slug, business_name, logo_url, category, rating')
+            .eq('id', id)
+            .maybeSingle();
+        return data ? toFollowedStore(data) : null;
+    }
+    catch {
+        return null;
+    }
+}
+async function fillMissingLogos(stores: FollowedStore[]): Promise<void> {
+    const kosong = stores.filter((s) => !s.logoUrl);
+    if (kosong.length === 0)
+        return;
+    await Promise.all(kosong.map(async (s) => {
+        const profil = await fetchUmkmProfile(s.umkmId);
+        if (profil?.logoUrl)
+            s.logoUrl = profil.logoUrl;
+    }));
+}
 async function getSessionUserId(): Promise<string | null> {
     const { data: { session }, } = await supabase.auth.getSession();
     return session?.user?.id ?? null;
@@ -294,6 +329,7 @@ export async function getFollowedStores(): Promise<FollowedStore[]> {
             }));
             return [...remote, ...extra];
         }
+        await fillMissingLogos(remote);
         return remote;
     }
     catch {
