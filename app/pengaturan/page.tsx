@@ -2,12 +2,10 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { ArrowRight, Coins, MapPin, PanelLeftClose, PanelLeftOpen, Store, User } from 'lucide-react';
+import { ArrowRight, Coins, KeyRound, MapPin, PanelLeftClose, PanelLeftOpen, Store, User } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { RequireAuth } from '@/app/components/auth/require-auth';
 import { BuyerShell, getSidebarCollapsedPreference, setSidebarCollapsedPreference, SIDEBAR_COLLAPSED_CHANGED_EVENT } from '@/app/components/shared/buyer-shell';
-import { UbahKataSandiCard } from '@/app/components/pengaturan/ubah-kata-sandi-card';
-import { ChatAdminCard } from '@/app/components/pengaturan/chat-admin-card';
 
 const FOCUS_RING = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-white';
 
@@ -35,6 +33,12 @@ const ACCOUNT_LINKS = [
         icon: Store,
         title: 'Toko Diikuti',
         description: 'Kelola daftar toko yang kamu ikuti.',
+    },
+    {
+        href: "/auth/forgotPassword",
+        icon: KeyRound,
+        title: 'Ubah Kata Sandi',
+        description: 'Atur ulang kata sandi akunmu lewat email.',
     },
 ] as const;
 
@@ -170,10 +174,6 @@ function PengaturanView() {
                                     </p>
                                 </div>
                             </section>
-
-                            <UbahKataSandiCard />
-
-                            <ChatAdminCard />
                         </div>
                     </div>
                 </section>

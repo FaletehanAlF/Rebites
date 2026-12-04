@@ -2,7 +2,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Crown, Flame, Home, LayoutDashboard, LogOut, LogIn, MapPin, Megaphone, MessageCircle, PanelLeftClose, PanelLeftOpen, ReceiptText, Settings, Store, Truck, type LucideIcon, } from "lucide-react";
+import { Crown, Flame, Headset, Home, LayoutDashboard, LogOut, LogIn, MapPin, Megaphone, MessageCircle, PanelLeftClose, PanelLeftOpen, ReceiptText, Settings, Store, Truck, type LucideIcon, } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { supabase } from "@/lib/supabase";
 import { useCurrentUser } from "@/lib/current-user";
@@ -93,7 +93,7 @@ function NavRow({ collapsed, active, href, title, onClick, children, icon: Icon,
 
           <Icon className="h-[18px] w-[18px]" aria-hidden/>
 
-          {collapsed && typeof badge === "number" && badge > 0 && (<span aria-hidden className={cn("absolute -right-1 -top-1 flex h-3.5 min-w-3.5 items-center justify-center rounded-full px-0.5 text-[8px] font-bold leading-none ring-2 ring-white", isChat ? "bg-warning text-warning-foreground" : "bg-red-600 text-white")}>
+          {collapsed && typeof badge === "number" && badge > 0 && (<span aria-hidden className={cn("absolute -right-1 -top-1 flex h-3.5 min-w-3.5 items-center justify-center rounded-full px-0.5 text-[8px] font-bold leading-none ring-2 ring-white", isChat ? "bg-primary text-white" : "bg-red-600 text-white")}>
               {badge > 9 ? "9+" : badge}
             </span>)}
 
@@ -105,7 +105,7 @@ function NavRow({ collapsed, active, href, title, onClick, children, icon: Icon,
 
         </span>
 
-        {typeof badge === "number" && badge > 0 && (<span className={cn("flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[10px] font-bold leading-none", isChat ? "bg-warning text-warning-foreground" : "bg-red-600 text-white", collapsed && "sr-only")} aria-label={isChat ? `${badge} pesan belum dibaca` : `${badge} pesanan baru belum dilihat`}>
+        {typeof badge === "number" && badge > 0 && (<span className={cn("flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[10px] font-bold leading-none", isChat ? "bg-primary text-white" : "bg-red-600 text-white", collapsed && "sr-only")} aria-label={isChat ? `${badge} pesan belum dibaca` : `${badge} pesanan baru belum dilihat`}>
 
             {badge > 99 ? "99+" : badge}
 
@@ -139,6 +139,7 @@ export function BuyerSidebarNav({ collapsed, onToggleCollapsed, }: BuyerSidebarN
     const isTokoDiikutiRoute = pathname === "/toko-diikuti";
     const isAlamatRoute = pathname === "/alamat";
     const isPengaturanRoute = pathname === "/pengaturan";
+    const isBantuanRoute = pathname === "/bantuan";
     const isSellerDashboardRoute = Boolean(pathname?.startsWith("/dashboard/penjual"));
     const isCourierDashboardRoute = Boolean(pathname?.startsWith("/dashboard/kurir"));
     const berandaActive = isHome;
@@ -226,6 +227,10 @@ export function BuyerSidebarNav({ collapsed, onToggleCollapsed, }: BuyerSidebarN
           <NavRow href="/pengaturan" title="Pengaturan" active={isPengaturanRoute} collapsed={collapsed} icon={Settings}>
             Pengaturan
 
+          </NavRow>
+
+          <NavRow href="/bantuan" title="Bantuan" active={isBantuanRoute} collapsed={collapsed} icon={Headset}>
+            Bantuan
           </NavRow>
 
         </div>

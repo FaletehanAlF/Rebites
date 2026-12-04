@@ -37,9 +37,9 @@ export function MobileSellerNav({ storeId }: {
                     ? "text-primary"
                     : "text-muted-foreground hover:text-foreground")}>
 
-              <item.icon className={cn("h-5 w-5", active ? "text-primary" : unread > 0 ? "text-warning-strong" : "text-muted-foreground")} strokeWidth={active ? 2.2 : 1.8} aria-hidden/>
+              <item.icon className={cn("h-5 w-5", active ? "text-primary" : unread > 0 ? "text-primary" : "text-muted-foreground")} strokeWidth={active ? 2.2 : 1.8} aria-hidden/>
 
-              {unread > 0 && (<span className="absolute right-2 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-warning px-0.5 text-[9px] font-bold leading-none text-warning-foreground" aria-label={`${unread} pesan belum dibaca`}>
+              {unread > 0 && (<span className="absolute right-2 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-0.5 text-[9px] font-bold leading-none text-white" aria-label={`${unread} pesan belum dibaca`}>
                 {unread > 9 ? "9+" : unread}
               </span>)}
 

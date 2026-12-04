@@ -260,7 +260,7 @@ export function StoreChatLayout({ mode, storeId, activeThreadId }: {
                   </span>
                   <span className="mt-0.5 block truncate text-xs text-muted-foreground">{thread.lastMessagePreview || 'Mulai percakapan'}</span>
                 </span>
-                {thread.unread > 0 && (<span aria-label={`${thread.unread} pesan belum dibaca`} className="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-warning px-1.5 text-[10px] font-bold text-warning-foreground">
+                {thread.unread > 0 && (<span aria-label={`${thread.unread} pesan belum dibaca`} className="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-primary px-1.5 text-[10px] font-bold text-white">
                   {thread.unread > 99 ? '99+' : thread.unread}
                 </span>)}
               </Link>);
