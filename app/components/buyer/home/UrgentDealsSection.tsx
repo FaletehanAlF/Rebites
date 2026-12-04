@@ -4,9 +4,15 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useCatalog } from "@/lib/catalog";
 import { FoodCard } from "@/app/components/shared/FoodCard";
 import { FoodCardSkeleton } from "@/app/components/shared/FoodCardSkeleton";
+import JellyRadio from "@/app/components/ui/jelly-radio";
 import { cn } from "@/lib/utils";
 const FOCUS_RING = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background";
 const ITEMS_PER_PAGE = 4;
+const RATING_FILTERS = [
+    { value: "semua", label: "Semua" },
+    { value: "4", label: "4+" },
+    { value: "4.5", label: "4.5+" },
+];
 
 export function UrgentDealsSection({ onViewDetail, }: {
     onViewDetail?: (id: string) => void;
@@ -15,12 +21,21 @@ export function UrgentDealsSection({ onViewDetail, }: {
     const { foodItems, loading, error: catalogError, refresh: refreshCatalog } = useCatalog();
     const railRef = useRef<HTMLDivElement>(null);
     const [page, setPage] = useState(1);
-    const items = useMemo(() => [...foodItems].sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0)), [foodItems]);
+    const [ratingFilter, setRatingFilter] = useState("semua");
+    const items = useMemo(() => {
+        const minimum = ratingFilter === "semua" ? 0 : Number(ratingFilter);
+        return [...foodItems]
+            .filter((item) => (item.rating ?? 0) >= minimum)
+            .sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0));
+    }, [foodItems, ratingFilter]);
     const pageCount = Math.max(1, Math.ceil(items.length / ITEMS_PER_PAGE));
     const halaman = useMemo(
         () => Array.from({ length: pageCount }, (_, index) => items.slice(index * ITEMS_PER_PAGE, (index + 1) * ITEMS_PER_PAGE)),
         [items, pageCount]
     );
+    useEffect(() => {
+        setPage(1);
+    }, [ratingFilter]);
     useEffect(() => {
         setPage((current) => Math.min(Math.max(1, current), pageCount));
     }, [pageCount]);
@@ -62,6 +77,21 @@ export function UrgentDealsSection({ onViewDetail, }: {
                 </button>
               </>)}
           </div>
+        </div>
+
+        <div className="mt-4 flex items-center gap-3">
+          <span className="font-sans text-xs font-semibold text-muted-foreground">Rating</span>
+          <JellyRadio
+            items={RATING_FILTERS}
+            value={ratingFilter}
+            onChange={(next) => setRatingFilter(next)}
+            ariaLabel="Filter rating menu"
+            size="md"
+            chipColor="hsl(var(--muted))"
+            activeColor="hsl(var(--primary))"
+            textColor="hsl(var(--muted-foreground))"
+            activeTextColor="hsl(var(--primary-foreground))"
+          />
         </div>
 
         {loading && (<div role="status" aria-label="Memuat menu" className="mt-6 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4">

@@ -148,19 +148,28 @@ test('halaman banding publik tersedia tanpa penjaga sesi', () => {
     }
     assert.ok(BANDING_FORM.includes('BANDING_CODE_STORAGE_KEY'));
 });
-test('navigasi pengguna tidak mengarah ke chat admin', () => {
+test('navigasi pembeli tidak mengarah ke chat admin', () => {
     const navigationFiles = [
         'app/components/shared/profile-sidebar-nav.tsx',
         'app/components/shared/MobileNavbar.tsx',
         'app/components/shared/MobileBottomNav.tsx',
-        'app/components/seller/dashboard-penjual/Sidebar.tsx',
-        'app/components/seller/dashboard-penjual/MobileSellerNav.tsx',
     ];
     for (const path of navigationFiles) {
         const source = readProjectFile(path);
         assert.equal(source.includes('/dashboard/admin/chat'), false, `${path} tidak boleh menautkan chat admin`);
         assert.equal(source.includes('Chat Admin'), false, `${path} tidak boleh menyebut Chat Admin`);
     }
+});
+test('penjual bisa membuka chat admin dari sidebar tanpa masuk panel admin', () => {
+    const sidebar = readProjectFile('app/components/seller/dashboard-penjual/Sidebar.tsx');
+    const mobile = readProjectFile('app/components/seller/dashboard-penjual/MobileSellerNav.tsx');
+    assert.match(sidebar, /sellerStorePath\(storeId, 'bantuan'\)/);
+    assert.match(sidebar, /Chat Admin/);
+    assert.equal(sidebar.includes('/dashboard/admin/chat'), false);
+    assert.equal(mobile.includes('/dashboard/admin/chat'), false);
+    const page = readProjectFile('app/(app)/dashboard/penjual/[storeId]/bantuan/page.tsx');
+    assert.match(page, /SellerShell/);
+    assert.match(page, /ChatAdminCard/);
 });
 test('menu Chat admin punya badge hijau dan judul topbar', () => {
     const sidebar = readProjectFile('app/components/admin/admin-sidebar.tsx');
