@@ -8,6 +8,7 @@ import { DetailedReportCard, type StatsPeriod } from './DetailedReportCard';
 import { SellerShell } from './SellerShell';
 import { useStoreChatBadge } from '@/lib/store-chat-badge';
 import { useSellerPlan } from '@/lib/seller-plan';
+import { useSellerStatus } from '@/hooks/seller/use-seller-status';
 import { sellerStorePath } from '@/lib/seller-store-path';
 const SalesStatsCard = dynamic(() => import('./SalesStatsCard').then((m) => m.SalesStatsCard), {
     ssr: false,
@@ -16,6 +17,7 @@ const SalesStatsCard = dynamic(() => import('./SalesStatsCard').then((m) => m.Sa
 export function SellerDashboardView({ storeId }: { storeId: string }) {
     const [period, setPeriod] = useState<StatsPeriod>('7-hari');
     const { plan } = useSellerPlan();
+    const { isVerified } = useSellerStatus();
     const chatBadge = useStoreChatBadge().seller;
     const [firstName, setFirstName] = useState('');
     useEffect(() => {
@@ -42,7 +44,7 @@ export function SellerDashboardView({ storeId }: { storeId: string }) {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          {plan.verifiedBadge && (<span className="inline-flex min-h-[32px] items-center gap-1.5 rounded-full bg-primary/10 px-3 text-[11px] font-semibold text-primary">
+          {isVerified && (<span className="inline-flex min-h-[32px] items-center gap-1.5 rounded-full bg-primary/10 px-3 text-[11px] font-semibold text-primary">
             <BadgeCheck className="h-3.5 w-3.5" aria-hidden/>
             Terverifikasi
           </span>)}
@@ -62,7 +64,7 @@ export function SellerDashboardView({ storeId }: { storeId: string }) {
           <ShoppingBag className="h-4 w-4" aria-hidden/>
           Pesanan
         </Link>
-        <Link href={sellerStorePath(storeId, 'chat')} aria-label="Chat Toko" title="Chat Toko" className="relative inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-full border border-border bg-white px-3.5 text-xs font-semibold text-foreground transition-colors hover:border-primary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+        <Link href={sellerStorePath(storeId, 'chat')} aria-label="Chat" title="Chat" className="relative inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-full border border-border bg-white px-3.5 text-xs font-semibold text-foreground transition-colors hover:border-primary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
           <MessageCircle className="h-4 w-4 text-warning-strong" aria-hidden/>
           Chat
           {chatBadge > 0 && (<span className="absolute right-1.5 top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-warning px-0.5 text-[9px] font-bold leading-none text-warning-foreground" aria-label={`${chatBadge} pesan belum dibaca`}>

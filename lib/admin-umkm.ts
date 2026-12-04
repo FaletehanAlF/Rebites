@@ -131,10 +131,12 @@ export interface AdminUmkmDetailResult {
 }
 export class AdminUmkmApiError extends Error {
     status: number;
-    constructor(message: string, status: number) {
+    reasons: string[];
+    constructor(message: string, status: number, reasons: string[] = []) {
         super(message);
         this.name = 'AdminUmkmApiError';
         this.status = status;
+        this.reasons = reasons;
     }
 }
 async function adminFetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
@@ -151,8 +153,10 @@ async function adminFetch(input: RequestInfo | URL, init?: RequestInit): Promise
 async function parseError(res: Response, fallback: string): Promise<never> {
     const json = (await res.json().catch(() => null)) as {
         error?: string;
+        reasons?: string[];
     } | null;
-    throw new AdminUmkmApiError(json?.error ?? fallback, res.status);
+    const reasons = json && Array.isArray(json.reasons) ? json.reasons : [];
+    throw new AdminUmkmApiError(json?.error ?? fallback, res.status, reasons);
 }
 export type AdminUmkmVerificationFilter = 'verified' | 'unverified';
 export type AdminUmkmDeletedFilter = 'exclude' | 'include';

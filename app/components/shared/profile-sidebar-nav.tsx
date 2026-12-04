@@ -215,8 +215,8 @@ export function BuyerSidebarNav({ collapsed, onToggleCollapsed, }: BuyerSidebarN
             Toko Diikuti
           </NavRow>
 
-          <NavRow href="/chat" title="Chat Toko" active={pathname === "/chat" || pathname?.startsWith("/chat/")} collapsed={collapsed} icon={MessageCircle} badge={chatBadge} isChat>
-            Chat Toko
+          <NavRow href="/chat" title="Chat" active={pathname === "/chat" || pathname?.startsWith("/chat/")} collapsed={collapsed} icon={MessageCircle} badge={chatBadge} isChat>
+            Chat
           </NavRow>
 
           <NavRow href="/alamat" title="Alamat Pengiriman" active={isAlamatRoute} collapsed={collapsed} icon={MapPin}>

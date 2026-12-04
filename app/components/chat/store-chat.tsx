@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { ArrowLeft, MessageCircle, Search, Send, Store, X } from 'lucide-react';
+import { ArrowLeft, Check, CheckCheck, MessageCircle, MoreHorizontal, Search, Send, Store, Trash2, X } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { fetchWithAuth } from '@/lib/auth-token';
 import { cn } from '@/lib/utils';
@@ -27,6 +27,7 @@ interface ChatMessage {
     body: string;
     createdAt: string | null;
     isMine: boolean;
+    readByOtherAt: string | null;
 }
 
 export function chatListHref(mode: ChatMode, storeId?: string): string {
@@ -83,10 +84,13 @@ export function StoreChatLayout({ mode, storeId, activeThreadId }: {
     const [draft, setDraft] = useState('');
     const [sending, setSending] = useState(false);
     const [threadError, setThreadError] = useState<string | null>(null);
+    const [menuOpen, setMenuOpen] = useState(false);
+    const [clearing, setClearing] = useState(false);
+    const [confirmClear, setConfirmClear] = useState(false);
     const messageListRef = useRef<HTMLDivElement | null>(null);
     const loadThreads = useCallback(async () => {
         try {
-            const res = await fetchWithAuth('/api/store-chat/threads');
+            const res = await fetchWithAuth(`/api/store-chat/threads?mode=${mode}`);
             if (!res.ok)
                 return;
             const json = (await res.json()) as { threads?: Thread[] };
@@ -141,7 +145,7 @@ export function StoreChatLayout({ mode, storeId, activeThreadId }: {
         const channel = supabase
             .channel(`rebites-store-chat-thread-${channelCounter}`)
             .on('postgres_changes', {
-                event: 'INSERT',
+                event: '*',
                 schema: 'public',
                 table: 'store_chat_messages',
                 filter: `thread_id=eq.${activeThreadId}`,
@@ -184,6 +188,30 @@ export function StoreChatLayout({ mode, storeId, activeThreadId }: {
             setSending(false);
         }
     };
+    const clearThread = async () => {
+        if (!activeThreadId || clearing)
+            return;
+        setClearing(true);
+        try {
+            const res = await fetchWithAuth(`/api/store-chat/threads/${encodeURIComponent(activeThreadId)}`, {
+                method: 'DELETE',
+            });
+            if (!res.ok) {
+                setThreadError('Gagal membersihkan obrolan. Coba lagi.');
+                return;
+            }
+            setConfirmClear(false);
+            setMenuOpen(false);
+            await loadThreads();
+            router.push(listHref);
+        }
+        catch {
+            setThreadError('Gagal membersihkan obrolan. Periksa koneksi lalu coba lagi.');
+        }
+        finally {
+            setClearing(false);
+        }
+    };
     const filtered = threads.filter((thread) => thread.shopName.toLowerCase().includes(query.trim().toLowerCase()));
     return (<main className={cn('flex min-h-[420px] overflow-hidden bg-secondary lg:h-[calc(100dvh-4rem)]', mode === 'seller' ? 'h-[calc(100dvh-8rem)]' : 'h-[calc(100dvh-3.5rem)]')}>
       <section className={cn('flex min-h-0 w-full flex-col border-r border-border bg-white md:w-[340px] md:shrink-0 lg:w-[380px]', activeThreadId && 'hidden md:flex')}>
@@ -193,7 +221,7 @@ export function StoreChatLayout({ mode, storeId, activeThreadId }: {
               <ArrowLeft className="h-5 w-5" aria-hidden/>
             </button>
             <div className="min-w-0">
-              <h1 className="font-display text-xl font-semibold text-primary">Chat Toko</h1>
+              <h1 className="font-display text-xl font-semibold text-primary">Chat</h1>
               <p className="mt-0.5 text-xs text-muted-foreground">
                 {mode === 'seller' ? 'Pesan pembeli masuk ke sini.' : 'Percakapanmu dengan toko.'}
               </p>
@@ -218,7 +246,7 @@ export function StoreChatLayout({ mode, storeId, activeThreadId }: {
                 <MessageCircle className="mx-auto h-6 w-6 text-muted-foreground" aria-hidden/>
                 <p className="mt-2 text-sm font-semibold text-foreground">Belum ada percakapan</p>
                 <p className="mt-1 text-xs text-muted-foreground">
-                  {query ? 'Toko dengan nama itu belum ada dalam daftar.' : mode === 'seller' ? 'Pembeli yang menghubungi tokomu akan muncul di sini.' : 'Buka menu makanan lalu tekan Chat Toko untuk mulai bertanya.'}
+                  {query ? 'Toko dengan nama itu belum ada dalam daftar.' : mode === 'seller' ? 'Pembeli yang menghubungi tokomu akan muncul di sini.' : 'Buka menu makanan lalu tekan Chat untuk mulai bertanya.'}
                 </p>
               </div>
           ) : filtered.map((thread) => {
@@ -255,11 +283,30 @@ export function StoreChatLayout({ mode, storeId, activeThreadId }: {
                   <ArrowLeft className="h-5 w-5" aria-hidden/>
                 </button>
                 <ChatAvatar name={shopName} src={threads.find((thread) => thread.id === activeThreadId)?.shopLogo ?? null}/>
-                <div className="min-w-0">
+                <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-semibold text-foreground">{shopName}</p>
                   <p className="text-[10px] text-muted-foreground">{mode === 'seller' ? 'Pembeli' : 'Toko ReBites'}</p>
                 </div>
+                <div className="relative">
+                  <button type="button" onClick={() => setMenuOpen((value) => !value)} aria-label="Opsi percakapan" aria-expanded={menuOpen} className="flex h-10 w-10 items-center justify-center rounded-full text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                    <MoreHorizontal className="h-5 w-5" aria-hidden/>
+                  </button>
+                  {menuOpen && (<div className="absolute right-0 top-11 z-20 w-56 rounded-xl border border-border bg-white p-1.5 shadow-lg">
+                    <button type="button" onClick={() => { setMenuOpen(false); setConfirmClear(true); }} className="flex min-h-[44px] w-full items-center gap-2 rounded-lg px-3 text-left text-xs font-semibold text-destructive transition-colors hover:bg-destructive/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                      <Trash2 className="h-4 w-4" aria-hidden/>
+                      Bersihkan obrolan
+                    </button>
+                  </div>)}
+                </div>
               </div>
+              {confirmClear && (<div className="border-b border-border bg-amber-50 px-4 py-3">
+                <p className="text-xs font-semibold text-foreground">Hapus percakapan ini dari daftar?</p>
+                <p className="mt-0.5 text-[11px] leading-relaxed text-muted-foreground">Percakapan akan hilang dari daftar semua peserta. Arsip pesan tetap tersimpan dan hanya bisa dihapus admin.</p>
+                <div className="mt-2 flex gap-2">
+                  <button type="button" onClick={() => setConfirmClear(false)} className="min-h-[36px] rounded-full border border-border bg-white px-4 text-xs font-semibold text-foreground">Batal</button>
+                  <button type="button" onClick={() => void clearThread()} disabled={clearing} className="min-h-[36px] rounded-full bg-destructive px-4 text-xs font-semibold text-white disabled:opacity-60">{clearing ? 'Memproses…' : 'Ya, bersihkan'}</button>
+                </div>
+              </div>)}
               <div ref={messageListRef} className="min-h-0 flex-1 space-y-2 overflow-y-auto px-4 py-4">
                 {threadError ? (
                     <div className="rounded-xl bg-white p-5 text-center text-sm text-muted-foreground">{threadError}</div>
@@ -271,7 +318,12 @@ export function StoreChatLayout({ mode, storeId, activeThreadId }: {
                     <div key={item.id} className={cn('flex', item.isMine ? 'justify-end' : 'justify-start')}>
                       <div className={cn('max-w-[78%] rounded-2xl px-3.5 py-2.5 text-[13px] leading-relaxed', item.isMine ? 'rounded-br-md bg-primary text-white' : 'rounded-bl-md border border-border bg-white text-foreground')}>
                         <p className="whitespace-pre-wrap break-words">{item.body}</p>
-                        <p className={cn('mt-1 text-right text-[10px]', item.isMine ? 'text-white/70' : 'text-muted-foreground')}>{timeLabel(item.createdAt)}</p>
+                        <p className={cn('mt-1 flex items-center justify-end gap-1 text-right text-[10px]', item.isMine ? 'text-white/70' : 'text-muted-foreground')}>
+                          {timeLabel(item.createdAt)}
+                          {item.isMine && (item.readByOtherAt
+                            ? (<CheckCheck className="h-3.5 w-3.5" aria-label="Pesan terbaca" />)
+                            : (<Check className="h-3.5 w-3.5" aria-label="Pesan terkirim" />))}
+                        </p>
                       </div>
                     </div>
                 ))}

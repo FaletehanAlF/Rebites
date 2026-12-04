@@ -8,6 +8,7 @@ export function useSellerStatus() {
     const [storeId, setStoreId] = useState<string | null>(null);
     const [storeSlug, setStoreSlug] = useState<string | null>(null);
     const [businessName, setBusinessName] = useState<string | null>(null);
+    const [isVerified, setIsVerified] = useState(false);
     const [loading, setLoading] = useState(true);
     useEffect(() => {
         let mounted = true;
@@ -19,6 +20,7 @@ export function useSellerStatus() {
             setStoreId(umkm?.id ?? null);
             setStoreSlug(umkm?.slug ?? null);
             setBusinessName(umkm?.businessName ?? null);
+            setIsVerified(umkm?.isVerified === true);
             setLoading(false);
         };
         void refresh();
@@ -39,5 +41,5 @@ export function useSellerStatus() {
             window.removeEventListener(SELLER_STATUS_UPDATED_EVENT, refresh);
         };
     }, []);
-    return { isSeller, storeId, storeSlug, businessName, loading };
+    return { isSeller, storeId, storeSlug, businessName, isVerified, loading };
 }

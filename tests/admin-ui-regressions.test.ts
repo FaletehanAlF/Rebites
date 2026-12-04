@@ -201,8 +201,10 @@ test('input tanggal cukup lebar sehingga ikon kalender tidak menimpa teks', () =
 });
 test('detail UMKM: tombol verifikasi sejajar nama toko di header', () => {
     const view = readProjectFile('app/components/admin/umkm-detail-view.tsx');
-    assert.match(view, /actions=\{[\s\S]{0,600}Verifikasi UMKM/);
-    assert.match(view, /actions=\{[\s\S]{0,600}Batalkan Verifikasi/);
+    assert.match(view, /actions=\{[\s\S]{0,1000}Verifikasi UMKM/);
+    assert.match(view, /actions=\{[\s\S]{0,1000}Batalkan Verifikasi/);
+    assert.match(view, /readOnlyVerification \?/);
+    assert.match(view, /Hanya memantau/);
 });
 test('detail UMKM: deskripsi panjang tampil sekali di kartu lebar penuh', () => {
     const view = readProjectFile('app/components/admin/umkm-detail-view.tsx');

@@ -1,5 +1,4 @@
 
-import Link from 'next/link';
 import { BarChart3 } from 'lucide-react';
 import { Skeleton } from '@/app/components/ui/skeleton';
 
@@ -32,16 +31,5 @@ export function CardLinesSkeleton() {
         <Skeleton key={i} className="h-4 w-full rounded-full" />
       ))}
     </div>
-  );
-}
-
-export function DashboardCtaLink() {
-  return (
-    <Link
-      href="/dashboard/penjual/tambahMenu"
-      className="inline-flex items-center gap-1.5 rounded-full bg-primary px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-primary-dark"
-    >
-      Kelola Menu
-    </Link>
   );
 }

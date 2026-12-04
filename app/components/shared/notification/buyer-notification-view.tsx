@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Bell, CheckCheck } from "lucide-react";
+import { ArrowLeft, Bell, CheckCheck, Trash2 } from "lucide-react";
 import { useCurrentUser } from "@/lib/current-user";
 import { useNotifications } from "@/hooks/use-notifications";
 import type { NotificationType } from "@/lib/notification-storage";
@@ -29,9 +29,10 @@ const PROMO_TYPES: NotificationType[] = ["promo"];
 
 export function BuyerNotificationView() {
   const { userId } = useCurrentUser();
-  const { notifications, unreadCount, markRead, markAllRead } =
+  const { notifications, unreadCount, markRead, markAllRead, clearAll } =
     useNotifications(userId, "buyer");
   const [filter, setFilter] = useState<NotificationFilter>("all");
+  const [confirmClear, setConfirmClear] = useState(false);
 
   useEffect(() => {
     if (!userId) return;
@@ -62,17 +63,41 @@ export function BuyerNotificationView() {
           </p>
         </div>
 
-        {unreadCount > 0 && (
-          <button
-            type="button"
-            onClick={markAllRead}
-            className="inline-flex items-center gap-1.5 rounded-full border border-primary px-4 py-2 text-xs font-semibold text-primary transition-colors hover:bg-primary-dark hover:text-white"
-          >
-            <CheckCheck className="h-3.5 w-3.5" />
-            Tandai semua dibaca
-          </button>
-        )}
+        <div className="flex flex-wrap items-center gap-2">
+          {unreadCount > 0 && (
+            <button
+              type="button"
+              onClick={markAllRead}
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-primary px-4 py-2 text-xs font-semibold text-primary transition-colors hover:bg-primary-dark hover:text-white"
+            >
+              <CheckCheck className="h-3.5 w-3.5" />
+              Tandai semua dibaca
+            </button>
+          )}
+          {notifications.length > 0 && (
+            <button
+              type="button"
+              onClick={() => setConfirmClear((value) => !value)}
+              aria-expanded={confirmClear}
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-border bg-white px-4 py-2 text-xs font-semibold text-muted-foreground transition-colors hover:border-destructive/40 hover:text-destructive"
+            >
+              <Trash2 className="h-3.5 w-3.5" />
+              Hapus semua notifikasi
+            </button>
+          )}
+        </div>
       </div>
+
+      {confirmClear && (
+        <div className="rounded-2xl border border-destructive/30 bg-destructive/[0.06] px-4 py-3">
+          <p className="text-xs font-semibold text-foreground">Hapus semua notifikasimu?</p>
+          <p className="mt-0.5 text-[11px] leading-relaxed text-muted-foreground">Hanya notifikasi milik akunmu yang dihapus. Notifikasi pengguna lain tidak tersentuh.</p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            <button type="button" onClick={() => setConfirmClear(false)} className="min-h-[40px] rounded-full border border-border bg-white px-4 text-xs font-semibold text-foreground">Batal</button>
+            <button type="button" onClick={() => { clearAll(); setConfirmClear(false); }} className="min-h-[40px] rounded-full bg-destructive px-4 text-xs font-semibold text-white">Ya, hapus semua</button>
+          </div>
+        </div>
+      )}
 
       {}
       <div className="flex flex-wrap gap-2" role="tablist">

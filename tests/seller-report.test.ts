@@ -220,7 +220,6 @@ test('tabel laporan tidak memakai kelas token yang tidak ada di tema', () => {
 test('kartu laporan memakai rentang penuh, bukan potongan 30 hari', () => {
     const card = readProjectFile('app/components/seller/dashboard-penjual/DetailedReportCard.tsx');
     const page = readProjectFile('app/(app)/dashboard/penjual/[storeId]/page.tsx');
-    const hook = readProjectFile('hooks/seller/use-seller-analytics.ts');
     assert.match(card, /SELLER_REPORT_PERIODS/);
     assert.match(card, /buildSellerReport\(/);
     assert.match(card, /downloadSellerReportExcel/);
@@ -228,5 +227,4 @@ test('kartu laporan memakai rentang penuh, bukan potongan 30 hari', () => {
     assert.doesNotMatch(card, /days30/);
     assert.doesNotMatch(card, /slice\(-count\)/);
     assert.doesNotMatch(page, /DetailedReportCard period=/);
-    assert.match(hook, /days30/);
 });

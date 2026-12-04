@@ -53,7 +53,7 @@ function sellerNavItems(storeId: string): NavItem[] {
         },
         {
             id: 'chat',
-            label: 'Chat Toko',
+            label: 'Chat',
             icon: MessageCircle,
             href: page('chat'),
             chatBadge: true,

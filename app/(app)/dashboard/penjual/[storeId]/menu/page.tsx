@@ -707,29 +707,14 @@ export default function MenuSayaPage() {
       </motion.div>
 
       <Card className="mt-5 p-4 sm:p-5">
-        <div className="grid gap-2.5 sm:grid-cols-3">
-          <div className="flex flex-col rounded-xl border border-border/60 bg-secondary/40 p-3.5">
-            <p className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">
-              <Utensils aria-hidden className="h-3.5 w-3.5 text-primary"/>
-              Total menu
-            </p>
-            <p className="mt-1 text-xl font-bold tabular-nums text-charcoal-900">{products.length}</p>
-            <p className="text-[11px] text-muted-foreground">
-              {plan.maxProducts === null ? "Tanpa batas paket" : `Maksimal ${plan.maxProducts} produk`}
-            </p>
-          </div>
-          <div className="flex flex-col rounded-xl border border-border/60 bg-secondary/40 p-3.5">
-            <p className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">
-              <CheckCircle2 aria-hidden className="h-3.5 w-3.5 text-primary"/>
-              Tayang sekarang
-            </p>
-            <p className="mt-1 text-xl font-bold tabular-nums text-charcoal-900">{availableCount}</p>
-            <p className="text-[11px] text-muted-foreground">siap dipesan pembeli</p>
-          </div>
+        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+          <p className="text-sm font-semibold text-charcoal-900">
+            {productsLoading ? 'Memuat menu…' : `${products.length} menu · ${availableCount} siap dipesan`}
+          </p>
           <FlashSaleSummaryRow plan={plan} quota={flashQuota} used={flashUsed}/>
         </div>
 
-        <div className="mt-4 border-t border-border/70 pt-4">
+        <div className="mt-3 border-t border-border/70 pt-3">
           <ProductLimitMeter products={products}/>
         </div>
 

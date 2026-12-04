@@ -8,6 +8,7 @@ import { Card, CardContent } from '@/app/components/ui/card';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, } from '@/app/components/ui/dialog';
 import { SmartImage } from '@/app/components/shared/SmartImage';
 import { toast } from '@/hooks/use-toast';
+import { useAdminMe } from '@/hooks/use-admin-me';
 import { AdminUmkmApiError, decideStoreActivationRequest, fetchAdminUmkmDetail, setUmkmActive, setUmkmDeletion, toggleUmkmVerification, type AdminUmkmActivationRequest, type AdminUmkmDetailResult, } from '@/lib/admin-umkm';
 import { flagSuspiciousProduct } from '@/lib/product-suspicion';
 import { AdminPageHeader, ADMIN_PAGE_WRAPPER } from './admin-page-header';
@@ -28,6 +29,8 @@ export function UmkmDetailView({ id }: {
     id: string;
 }) {
     const router = useRouter();
+    const { me } = useAdminMe();
+    const readOnlyVerification = me?.isSuperAdmin === true;
     const [data, setData] = useState<AdminUmkmDetailResult | null>(null);
     const [status, setStatus] = useState<'loading' | 'ready' | 'error' | 'forbidden'>('loading');
     const [errorMsg, setErrorMsg] = useState('');
@@ -215,11 +218,14 @@ export function UmkmDetailView({ id }: {
 
             </Button>
 
-            <Button type="button" size="sm" variant={verified ? 'destructive' : 'default'} onClick={() => setConfirmOpen(true)}>
+            {readOnlyVerification ? (<span className="inline-flex min-h-[32px] items-center gap-1.5 rounded-full bg-secondary px-3 text-[11px] font-semibold text-foreground">
+                <BadgeCheck aria-hidden className="h-3.5 w-3.5"/>
+                Hanya memantau
+              </span>) : (<Button type="button" size="sm" variant={verified ? 'destructive' : 'default'} onClick={() => setConfirmOpen(true)}>
 
               {verified ? 'Batalkan Verifikasi' : 'Verifikasi UMKM'}
 
-            </Button>
+            </Button>)}
 
             <Button type="button" size="sm" variant={umkm.is_active ? 'outline' : 'default'} onClick={() => setActiveConfirmOpen(true)}>
 

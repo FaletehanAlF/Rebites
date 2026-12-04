@@ -93,6 +93,8 @@ export function parseCoordinatePairInput(latitudeInput: unknown, longitudeInput:
         return { ok: false, error: 'Latitude harus antara -90 dan 90.' };
     if (lng < -180 || lng > 180)
         return { ok: false, error: 'Longitude harus antara -180 dan 180.' };
+    if (lat === 0 && lng === 0)
+        return { ok: false, error: 'Titik 0,0 bukan lokasi yang valid. Isi koordinat lokasi sebenarnya.' };
     return { ok: true, latitude: lat, longitude: lng };
 }
 export type CoordinatePairFieldResult = {
@@ -149,6 +151,8 @@ export function validateCoordinatePairFields(latitude: unknown, longitude: unkno
             error: 'Isi latitude dan longitude sekaligus, atau kosongkan keduanya.',
         };
     }
+    if (lat === 0 && lng === 0)
+        return { ok: false, error: 'Titik 0,0 bukan lokasi yang valid. Isi koordinat lokasi sebenarnya.' };
     return { ok: true, provided: true, latitude: lat, longitude: lng };
 }
 export function parseDistanceKm(input: unknown): number | null {
@@ -256,6 +260,9 @@ export function sanitizeAddressSnapshot(input: unknown): {
     }
     if (snapshot.longitude !== null && (snapshot.longitude < -180 || snapshot.longitude > 180)) {
         return { error: 'longitude pada alamat tidak valid (-180..180).' };
+    }
+    if (snapshot.latitude === 0 && snapshot.longitude === 0) {
+        return { error: 'Titik koordinat 0,0 bukan lokasi alamat yang valid.' };
     }
     return { snapshot };
 }

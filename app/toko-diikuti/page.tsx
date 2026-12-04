@@ -268,10 +268,10 @@ function TokoDiikutiView() {
 
   const recommendations = useMemo(
     () =>
-      stores.length === 0
-        ? vendors.filter((vendor) => !storeKeys.has(vendor.id)).slice(0, 6)
-        : [],
-    [stores.length, vendors, storeKeys]
+      vendors
+        .filter((vendor) => !storeKeys.has(vendor.id))
+        .slice(0, 6),
+    [vendors, storeKeys]
   );
 
   const normalizedQuery = query.trim().toLowerCase();
@@ -399,45 +399,9 @@ function TokoDiikutiView() {
           )}
 
           {status === 'ready' && stores.length === 0 && (
-            <div className="space-y-8">
-              <p className="text-sm text-muted-foreground">
-                Belum ada toko yang diikuti.
-              </p>
-
-              {!vendorsLoading && filteredRecommendations.length > 0 && (
-                <div>
-                  <div className="flex flex-wrap items-end justify-between gap-2">
-                    <div>
-                      <h2 className="font-display text-lg font-semibold text-foreground">
-                        Rekomendasi toko untuk diikuti
-                      </h2>
-                      <p className="mt-1 text-sm text-muted-foreground">
-                        UMKM pilihan yang bisa kamu ikuti sekarang.
-                      </p>
-                    </div>
-                  </div>
-
-                  <ul className="mt-4 grid list-none grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 xl:grid-cols-3">
-                    {filteredRecommendations.map((vendor) => (
-                      <RecommendationCard
-                        key={vendor.id}
-                        vendor={vendor}
-                        onFollow={(id) => void handleFollow(id)}
-                        busy={unfollowingKey === vendor.id}
-                      />
-                    ))}
-                  </ul>
-                </div>
-              )}
-
-              {!vendorsLoading &&
-                normalizedQuery &&
-                filteredRecommendations.length === 0 && (
-                  <p className="text-sm text-muted-foreground">
-                    Tidak ada toko yang cocok dengan pencarian.
-                  </p>
-                )}
-            </div>
+            <p className="text-sm text-muted-foreground">
+              Belum ada toko yang diikuti.
+            </p>
           )}
 
           {status === 'ready' && stores.length > 0 && (
@@ -445,7 +409,7 @@ function TokoDiikutiView() {
               <div className="flex flex-wrap items-end justify-between gap-2">
                 <div>
                   <h2 className="font-display text-lg font-semibold text-foreground">
-                    Daftar toko
+                    Toko Diikuti
                   </h2>
                   <p className="mt-1 text-sm text-muted-foreground">
                     Toko yang kamu ikuti, terbaru di urutan pertama.
@@ -470,6 +434,37 @@ function TokoDiikutiView() {
                 </p>
               )}
             </div>
+          )}
+
+          {status === 'ready' && !vendorsLoading && filteredRecommendations.length > 0 && (
+            <div className="mt-8 border-t border-border pt-6">
+              <div className="flex flex-wrap items-end justify-between gap-2">
+                <div>
+                  <h2 className="font-display text-lg font-semibold text-foreground">
+                    Rekomendasi untukmu
+                  </h2>
+                  <p className="mt-1 text-sm text-muted-foreground">
+                    UMKM lain yang bisa kamu ikuti sekarang.
+                  </p>
+                </div>
+              </div>
+              <ul className="mt-4 grid list-none grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 xl:grid-cols-3">
+                {filteredRecommendations.map((vendor) => (
+                  <RecommendationCard
+                    key={vendor.id}
+                    vendor={vendor}
+                    onFollow={(id) => void handleFollow(id)}
+                    busy={unfollowingKey === vendor.id}
+                  />
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {status === 'ready' && !vendorsLoading && normalizedQuery && stores.length === 0 && filteredRecommendations.length === 0 && (
+            <p className="mt-4 text-sm text-muted-foreground">
+              Tidak ada toko yang cocok dengan pencarian.
+            </p>
           )}
         </section>
       </main>
