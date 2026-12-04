@@ -77,6 +77,28 @@ test('UI chat admin ada di halaman Bantuan', () => {
     assert.match(CHAT_CARD, /Butuh bantuan\? Chat Admin/);
     assert.match(CHAT_CARD, /\/api\/support\/thread/);
 });
+test('kartu chat Bantuan rata kiri dan tidak terpusat', () => {
+    assert.doesNotMatch(BANTUAN, /mx-auto w-full max-w-3xl/);
+    assert.match(BANTUAN, /w-full max-w-3xl/);
+    assert.doesNotMatch(CHAT_CARD, /items-center justify-center gap-3 text-center/);
+});
+test('ikon tanda seru bulat memunculkan penjelasan saat hover dan fokus', () => {
+    assert.match(CHAT_CARD, /rounded-full bg-muted text-muted-foreground/);
+    assert.match(CHAT_CARD, /<AlertCircle/);
+    assert.match(CHAT_CARD, /onMouseEnter=\{\(\) => setInfoOpen\(true\)\}/);
+    assert.match(CHAT_CARD, /onMouseLeave=\{\(\) => setInfoOpen\(false\)\}/);
+    assert.match(CHAT_CARD, /onFocus=\{\(\) => setInfoOpen\(true\)\}/);
+    assert.match(CHAT_CARD, /onBlur=\{\(\) => setInfoOpen\(false\)\}/);
+    assert.match(CHAT_CARD, /role="tooltip" id="bantuan-chat-info"/);
+    assert.match(CHAT_CARD, /Cara kerja chat admin/);
+    assert.match(CHAT_CARD, /Jangan kirim kata sandi, OTP/);
+});
+test('state kosong, muat, dan error punya tampilan sendiri', () => {
+    assert.match(CHAT_CARD, /Skeleton className="h-16/);
+    assert.match(CHAT_CARD, /Belum ada percakapan/);
+    assert.match(CHAT_CARD, /Percakapan belum termuat/);
+    assert.match(CHAT_CARD, /Tulis pesanmu/);
+});
 test('penjaga bisa gagal: query tanpa filter profile_id tidak dianggap aman', () => {
     const bocor = "service.from('support_threads').select('id').maybeSingle();";
     const statement = bocor.slice(0, bocor.indexOf(';'));

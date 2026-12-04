@@ -18,7 +18,7 @@ function BantuanView() {
                         </p>
                     </div>
                 </section>
-                <section className="mx-auto w-full max-w-3xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+                <section className="w-full max-w-3xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
                     <ChatAdminCard />
                 </section>
             </main>
