@@ -4,12 +4,13 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Eye, LayoutGrid, LogOut, PanelLeftClose, PanelLeftOpen, ShieldCheck, ShoppingBag, Star, Store, TrendingUp, Utensils, X, } from 'lucide-react';
+import { Eye, LayoutGrid, LogOut, MessageCircle, PanelLeftClose, PanelLeftOpen, ShieldCheck, ShoppingBag, Star, Store, TrendingUp, Utensils, X, } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useIsAdminAccount } from '@/hooks/use-is-admin-account';
 import { supabase } from '@/lib/supabase';
 import { sellerStorePath, type SellerSubPage, } from '@/lib/seller-store-path';
+import { useStoreChatBadge } from '@/lib/store-chat-badge';
 import { IconTooltip } from '@/app/components/shared/icon-tooltip';
 export const SELLER_SIDEBAR_WIDTH_CLASS = {
     collapsed: 'w-[76px]',
@@ -32,6 +33,7 @@ interface NavItem {
     icon: LucideIcon;
     href: string;
     exact?: boolean;
+    chatBadge?: boolean;
 }
 function sellerNavItems(storeId: string): NavItem[] {
     const page = (sub?: SellerSubPage) => sellerStorePath(storeId, sub);
@@ -48,6 +50,13 @@ function sellerNavItems(storeId: string): NavItem[] {
             label: 'Pesanan Masuk',
             icon: ShoppingBag,
             href: page('pesanan'),
+        },
+        {
+            id: 'chat',
+            label: 'Chat Toko',
+            icon: MessageCircle,
+            href: page('chat'),
+            chatBadge: true,
         },
         {
             id: 'ulasan',
@@ -87,6 +96,8 @@ function NavItemLink({ item, collapsed, onClose }: {
     onClose?: () => void;
 }) {
     const isActive = useActiveHref(item.href, item.exact);
+    const chatCount = useStoreChatBadge().seller;
+    const unread = item.chatBadge ? chatCount : 0;
     const Icon = item.icon;
     return (<IconTooltip label={item.label} side="right" enabled={collapsed} className="flex w-full">
 
@@ -94,11 +105,15 @@ function NavItemLink({ item, collapsed, onClose }: {
             ? 'bg-emerald-50 font-semibold text-emerald-900 shadow-[inset_3px_0_0_0_#1b4d32]'
             : 'text-charcoal-900 hover:bg-emerald-50/60 hover:text-emerald-900')}>
 
-        <span className={cn('flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white shadow-[0_1px_2px_0_rgba(27,77,50,0.06)] transition-colors', isActive
+        <span className={cn('relative flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white shadow-[0_1px_2px_0_rgba(27,77,50,0.06)] transition-colors', isActive
             ? 'text-emerald-900'
-            : 'text-muted-foreground group-hover:text-emerald-800')}>
+            : unread > 0 ? 'text-warning-strong' : 'text-muted-foreground group-hover:text-emerald-800')}>
 
           <Icon className="h-[18px] w-[18px]" aria-hidden/>
+
+          {unread > 0 && (<span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-warning px-0.5 text-[9px] font-bold leading-none text-warning-foreground ring-2 ring-white" aria-label={`${unread} pesan belum dibaca`}>
+            {unread > 9 ? '9+' : unread}
+          </span>)}
 
         </span>
 

@@ -2,12 +2,13 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Crown, Flame, Home, LayoutDashboard, LogOut, LogIn, MapPin, Megaphone, PanelLeftClose, PanelLeftOpen, ReceiptText, Settings, Store, Truck, type LucideIcon, } from "lucide-react";
+import { Crown, Flame, Home, LayoutDashboard, LogOut, LogIn, MapPin, Megaphone, MessageCircle, PanelLeftClose, PanelLeftOpen, ReceiptText, Settings, Store, Truck, type LucideIcon, } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { supabase } from "@/lib/supabase";
 import { useCurrentUser } from "@/lib/current-user";
 import { useSellerStatus } from "@/hooks/seller/use-seller-status";
 import { useOrderBadge } from "@/hooks/buyer/use-order-badge";
+import { useStoreChatBadge } from "@/lib/store-chat-badge";
 // Lebar sidebar pembeli = satu-satunya sumber kebenaran; topbar dan konten
 // memakai offset ini agar tidak ada margin ganda.
 import { useIsCourier } from "@/hooks/use-is-courier";
@@ -68,7 +69,7 @@ function GroupLabel({ collapsed, children, }: {
 
     </p>);
 }
-function NavRow({ collapsed, active, href, title, onClick, children, icon: Icon, badge, }: {
+function NavRow({ collapsed, active, href, title, onClick, children, icon: Icon, badge, isChat, }: {
     collapsed: boolean;
     active: boolean;
     href: string;
@@ -77,6 +78,7 @@ function NavRow({ collapsed, active, href, title, onClick, children, icon: Icon,
     children: React.ReactNode;
     icon: LucideIcon;
     badge?: number;
+    isChat?: boolean;
 }) {
     const label = title ?? (typeof children === "string" ? children : "");
     return (<IconTooltip label={label} side="right" enabled={collapsed} className="flex w-full">
@@ -91,7 +93,7 @@ function NavRow({ collapsed, active, href, title, onClick, children, icon: Icon,
 
           <Icon className="h-[18px] w-[18px]" aria-hidden/>
 
-          {collapsed && typeof badge === "number" && badge > 0 && (<span aria-hidden className="absolute -right-1 -top-1 flex h-3.5 min-w-3.5 items-center justify-center rounded-full bg-red-600 px-0.5 text-[8px] font-bold leading-none text-white ring-2 ring-white">
+          {collapsed && typeof badge === "number" && badge > 0 && (<span aria-hidden className={cn("absolute -right-1 -top-1 flex h-3.5 min-w-3.5 items-center justify-center rounded-full px-0.5 text-[8px] font-bold leading-none ring-2 ring-white", isChat ? "bg-warning text-warning-foreground" : "bg-red-600 text-white")}>
               {badge > 9 ? "9+" : badge}
             </span>)}
 
@@ -103,7 +105,7 @@ function NavRow({ collapsed, active, href, title, onClick, children, icon: Icon,
 
         </span>
 
-        {typeof badge === "number" && badge > 0 && (<span className={cn("flex h-5 min-w-5 items-center justify-center rounded-full bg-red-600 px-1.5 text-[10px] font-bold leading-none text-white", collapsed && "sr-only")} aria-label={`${badge} pesanan baru belum dilihat`}>
+        {typeof badge === "number" && badge > 0 && (<span className={cn("flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[10px] font-bold leading-none", isChat ? "bg-warning text-warning-foreground" : "bg-red-600 text-white", collapsed && "sr-only")} aria-label={isChat ? `${badge} pesan belum dibaca` : `${badge} pesanan baru belum dilihat`}>
 
             {badge > 99 ? "99+" : badge}
 
@@ -120,6 +122,7 @@ export function BuyerSidebarNav({ collapsed, onToggleCollapsed, }: BuyerSidebarN
     const { isSeller, loading: sellerStatusLoading } = useSellerStatus();
     const { isCourier } = useIsCourier();
     const orderBadge = useOrderBadge(user?.id);
+    const chatBadge = useStoreChatBadge().buyer;
     const handleLogout = async () => {
         await supabase.auth.signOut();
         window.location.assign("/auth/login");
@@ -210,6 +213,10 @@ export function BuyerSidebarNav({ collapsed, onToggleCollapsed, }: BuyerSidebarN
 
           <NavRow href="/toko-diikuti" title="Toko Diikuti" active={isTokoDiikutiRoute} collapsed={collapsed} icon={Store}>
             Toko Diikuti
+          </NavRow>
+
+          <NavRow href="/chat" title="Chat Toko" active={pathname === "/chat" || pathname?.startsWith("/chat/")} collapsed={collapsed} icon={MessageCircle} badge={chatBadge} isChat>
+            Chat Toko
           </NavRow>
 
           <NavRow href="/alamat" title="Alamat Pengiriman" active={isAlamatRoute} collapsed={collapsed} icon={MapPin}>
