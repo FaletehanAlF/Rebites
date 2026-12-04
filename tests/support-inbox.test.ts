@@ -160,16 +160,19 @@ test('navigasi pembeli tidak mengarah ke chat admin', () => {
         assert.equal(source.includes('Chat Admin'), false, `${path} tidak boleh menyebut Chat Admin`);
     }
 });
-test('penjual bisa membuka chat admin dari sidebar tanpa masuk panel admin', () => {
+test('penjual membuka chat admin lewat popup di bawah Profil Toko tanpa masuk panel admin', () => {
     const sidebar = readProjectFile('app/components/seller/dashboard-penjual/Sidebar.tsx');
+    const dialog = readProjectFile('app/components/seller/dashboard-penjual/chat-admin-dialog.tsx');
     const mobile = readProjectFile('app/components/seller/dashboard-penjual/MobileSellerNav.tsx');
-    assert.match(sidebar, /sellerStorePath\(storeId, 'bantuan'\)/);
-    assert.match(sidebar, /Chat Admin/);
+    assert.match(sidebar, /ChatAdminDialog/);
+    assert.match(sidebar, /label: 'Profil Toko'/);
+    assert.doesNotMatch(sidebar, /sellerStorePath\(storeId, 'bantuan'\)/);
+    assert.match(dialog, /DialogTrigger/);
+    assert.match(dialog, /ChatAdminCard/);
+    assert.match(dialog, /DialogTitle/);
     assert.equal(sidebar.includes('/dashboard/admin/chat'), false);
     assert.equal(mobile.includes('/dashboard/admin/chat'), false);
-    const page = readProjectFile('app/(app)/dashboard/penjual/[storeId]/bantuan/page.tsx');
-    assert.match(page, /SellerShell/);
-    assert.match(page, /ChatAdminCard/);
+    assert.equal(projectPathExists('app/(app)/dashboard/penjual/[storeId]/bantuan/page.tsx'), false);
 });
 test('menu Chat admin punya badge hijau dan judul topbar', () => {
     const sidebar = readProjectFile('app/components/admin/admin-sidebar.tsx');
