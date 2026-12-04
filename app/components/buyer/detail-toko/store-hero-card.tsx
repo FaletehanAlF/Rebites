@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { Vendor } from "@/lib/types";
+import { ChatTokoButton } from "@/app/components/buyer/detail-product/chat-toko-button";
 import { SmartImage } from "@/app/components/shared/SmartImage";
 import { DotPattern, LeafSprig } from "@/app/components/shared/ornaments";
 import {
@@ -184,6 +185,7 @@ export function StoreHeroCard({ vendor, openNow }: StoreHeroCardProps) {
               </div>
 
               <div className="flex flex-col items-stretch gap-2.5 sm:flex-row sm:items-center">
+                <ChatTokoButton storeKey={vendor.id} storeName={storeName} />
                 <button
                   type="button"
                   onClick={handleToggleFollow}

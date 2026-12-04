@@ -4,6 +4,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { Search, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useCatalog } from "@/lib/catalog";
+import { fetchWithAuth } from "@/lib/auth-token";
 import { formatRupiah } from "@/lib/data";
 import { suggestFoods } from "@/lib/food-search";
 import { SmartImage } from "./SmartImage";
@@ -30,6 +31,7 @@ export function BuyerSearchBar({ className }: {
     const pathname = usePathname();
     const { foodItems, vendors, loading } = useCatalog();
     const modeToko = pathname === "/toko-diikuti";
+    const modeChat = pathname === "/chat" || pathname?.startsWith("/chat/");
     const [query, setQuery] = useState("");
     const [open, setOpen] = useState(false);
     const [activeIndex, setActiveIndex] = useState(-1);
@@ -52,7 +54,21 @@ export function BuyerSearchBar({ className }: {
                 matchIndex: Math.max(0, vendor.name.toLowerCase().indexOf(needle)),
             }));
     }, [modeToko, trimmed, vendors]);
-    const daftar = modeToko ? tokoSuggestions : suggestions;
+    const tokoDariChat = useMemo(() => {
+        if (!modeChat || !trimmed) return [];
+        const needle = trimmed.toLowerCase();
+        return vendors
+            .filter((vendor) => `${vendor.name} ${vendor.category}`.toLowerCase().includes(needle))
+            .slice(0, MAX_SUGGESTIONS)
+            .map((vendor) => ({
+                id: vendor.id,
+                name: vendor.name,
+                secondary: vendor.category,
+                image: vendor.image,
+                matchIndex: Math.max(0, vendor.name.toLowerCase().indexOf(needle)),
+            }));
+    }, [modeChat, trimmed, vendors]);
+    const daftar = modeToko || modeChat ? (modeChat ? tokoDariChat : tokoSuggestions) : suggestions;
     const expanded = open && trimmed.length > 0;
     useEffect(() => {
         setActiveIndex(-1);
@@ -78,6 +94,25 @@ export function BuyerSearchBar({ className }: {
         setActiveIndex(-1);
         router.push(`/detail/product?id=${encodeURIComponent(id)}`);
     };
+    const openChat = async (id: string) => {
+        setOpen(false);
+        setQuery("");
+        setActiveIndex(-1);
+        try {
+            const res = await fetchWithAuth("/api/store-chat/threads", {
+                method: "POST",
+                headers: { "content-type": "application/json" },
+                body: JSON.stringify({ store: id }),
+            });
+            if (!res.ok)
+                return;
+            const json = (await res.json()) as { threadId?: string };
+            if (json.threadId)
+                router.push(`/chat/${encodeURIComponent(json.threadId)}`);
+        }
+        catch {
+        }
+    };
     const openStore = (id: string) => {
         setOpen(false);
         setQuery("");
@@ -87,7 +122,8 @@ export function BuyerSearchBar({ className }: {
     const pilih = (index: number) => {
         const target = daftar[index];
         if (!target) return;
-        if (modeToko) openStore(target.id);
+        if (modeChat) void openChat(target.id);
+        else if (modeToko) openStore(target.id);
         else openDetail(target.id);
     };
     const handleKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
@@ -115,7 +151,7 @@ export function BuyerSearchBar({ className }: {
             pilih(activeIndex >= 0 ? activeIndex : 0);
         }
     };
-    const label = modeToko ? "Cari nama toko" : "Cari nama makanan";
+    const label = modeChat ? "Cari toko" : modeToko ? "Cari nama toko" : "Cari nama makanan";
     return (<div ref={rootRef} className={cn("relative w-full", className)}>
       <form role="search" onSubmit={(event) => event.preventDefault()} className="relative">
         <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-primary" strokeWidth={2} aria-hidden/>
@@ -132,7 +168,7 @@ export function BuyerSearchBar({ className }: {
           </button>)}
       </form>
       {expanded && (<div className="absolute inset-x-0 top-[calc(100%+0.5rem)] z-[75] overflow-hidden rounded-2xl border border-border bg-white shadow-[0_24px_60px_-30px_rgba(27,77,50,0.55)]">
-          {daftar.length > 0 ? (<ul id={listId} role="listbox" aria-label={modeToko ? "Saran toko" : "Saran makanan"} className="max-h-[min(60vh,26rem)] overflow-y-auto overscroll-contain p-1.5">
+          {daftar.length > 0 ? (<ul id={listId} role="listbox" aria-label={modeToko || modeChat ? "Saran toko" : "Saran makanan"} className="max-h-[min(60vh,26rem)] overflow-y-auto overscroll-contain p-1.5">
               {daftar.map((item, index) => (<li key={item.id} role="none">
                   <button id={`${listId}-${index}`} type="button" role="option" aria-selected={index === activeIndex} onMouseEnter={() => setActiveIndex(index)} onClick={() => pilih(index)} className={cn("flex w-full items-center gap-3 rounded-xl px-2 py-2 text-left transition-colors duration-150", index === activeIndex ? "bg-accent" : "bg-transparent", FOCUS_RING)}>
                     <span className="relative h-11 w-11 shrink-0 overflow-hidden rounded-xl bg-muted">
@@ -153,8 +189,8 @@ export function BuyerSearchBar({ className }: {
                 </li>))}
             </ul>) : (<p className="px-4 py-6 text-center font-sans text-xs leading-relaxed text-muted-foreground">
               {loading
-                ? (modeToko ? "Memuat toko…" : "Memuat makanan…")
-                : modeToko
+                ? (modeToko || modeChat ? "Memuat toko…" : "Memuat makanan…")
+                : modeToko || modeChat
                   ? `Belum ada toko yang cocok dengan "${trimmed}".`
                   : `Belum ada makanan yang cocok dengan "${trimmed}".`}
             </p>)}

@@ -20,6 +20,8 @@ const NAV_PENJUAL = baca('app/components/seller/dashboard-penjual/MobileSellerNa
 const DASHBOARD = baca('app/components/seller/dashboard-penjual/SellerDashboardView.tsx');
 const LAPORAN = baca('app/components/seller/dashboard-penjual/DetailedReportCard.tsx');
 const TOPBAR = baca('app/components/seller/dashboard-penjual/Topbar.tsx');
+const CARI = baca('app/components/shared/BuyerSearchBar.tsx');
+const TOKO = baca('app/components/buyer/detail-toko/store-hero-card.tsx');
 test('tabel chat toko memakai RLS dan penghitung belum dibaca dua sisi', () => {
     assert.match(MIGRASI, /create table if not exists public\.store_chat_threads/);
     assert.match(MIGRASI, /create table if not exists public\.store_chat_messages/);
@@ -51,6 +53,21 @@ test('tombol Chat Toko di detail makanan membuka percakapan toko', () => {
     assert.match(TOMBOL, /api\/store-chat\/threads/);
     assert.match(TOMBOL, /router\.push/);
     assert.match(KOMPONEN, /Chat Toko/);
+});
+test('halaman chat memakai dua panel dan pencarian toko', () => {
+    assert.match(KOMPONEN, /StoreChatLayout/);
+    assert.match(KOMPONEN, /md:w-\[340px\]/);
+    assert.match(KOMPONEN, /Cari toko/);
+    assert.match(KOMPONEN, /placeholder="Cari toko"/);
+    assert.match(CARI, /modeChat/);
+    assert.match(CARI, /const label = modeChat \? "Cari toko"/);
+    assert.match(CARI, /fetchWithAuth\("\/api\/store-chat\/threads"/);
+    assert.doesNotMatch(KOMPONEN, /mx-auto w-full max-w-3xl/);
+});
+test('tombol Chat Toko hijau dengan teks dan ikon putih', () => {
+    assert.match(TOMBOL, /bg-primary px-4 py-2 text-sm font-semibold text-white/);
+    assert.match(TOMBOL, /MessageCircle className="h-4 w-4 text-white"/);
+    assert.match(TOKO, /<ChatTokoButton storeKey=\{vendor\.id\}/);
 });
 test('menu chat tersedia di kedua peran dengan badge', () => {
     assert.match(SIDEBAR, /Chat Toko/);

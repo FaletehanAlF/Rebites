@@ -39,8 +39,8 @@ export function ChatTokoButton({ storeKey, storeName }: { storeKey: string; stor
   };
   return (
     <div className="flex flex-col items-stretch">
-      <button type="button" onClick={() => void open()} disabled={loading} aria-label={`Chat ${storeName}`} className="group inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 rounded-full border border-primary/30 px-4 py-2 text-sm font-semibold text-primary transition-colors duration-200 hover:bg-primary-dark hover:text-white disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
-        <MessageCircle className="h-4 w-4 text-warning-strong" aria-hidden />
+      <button type="button" onClick={() => void open()} disabled={loading} aria-label={`Chat ${storeName}`} className="group inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 rounded-full bg-primary px-4 py-2 text-sm font-semibold text-white transition-colors duration-200 hover:bg-primary-dark disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+        <MessageCircle className="h-4 w-4 text-white" aria-hidden />
         Chat Toko
       </button>
       {error && <p className="mt-1 text-center text-[11px] text-destructive">{error}</p>}
