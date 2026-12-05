@@ -42,6 +42,9 @@ export function getDesiredNextPath(search: string, fallback: string): string {
             const billing = billingParam === 'yearly' ? 'yearly' : 'monthly';
             return `/auth/register/penjual?plan=${planParam}&billing=${billing}`;
         }
+        const stepParam = Number(params.get('step'));
+        if (stepParam === 2 || stepParam === 3)
+            return `/auth/register/penjual?step=${stepParam}`;
     }
     catch {
     }

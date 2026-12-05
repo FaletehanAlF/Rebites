@@ -671,6 +671,18 @@ export default function AuthForm({ mode, title, subtitle, submitLabel, redirectT
 
       </motion.p>
 
+      <motion.p variants={itemVariants} className="mt-2.5 text-center font-sans text-[12px] text-muted-foreground flex-shrink-0">
+
+        Punya usaha kuliner?{" "}
+
+        <Link href="/auth/register/penjual" className="font-semibold text-primary underline underline-offset-4 transition-colors hover:text-primary">
+
+          Daftar sebagai penjual
+
+        </Link>
+
+      </motion.p>
+
 
 
       <Dialog open={confirmEmailOpen} onOpenChange={setConfirmEmailOpen}>
