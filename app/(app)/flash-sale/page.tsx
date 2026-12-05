@@ -4,7 +4,6 @@ import { useRouter } from "next/navigation";
 import { BuyerShell } from "@/app/components/shared/buyer-shell";
 import { FlashSaleSection } from "@/app/components/buyer/home/FlashSaleSection";
 import { RequireAuth } from "@/app/components/auth/require-auth";
-
 function FlashSalePageContent() {
     const router = useRouter();
     const handleViewDetail = useCallback((id: string) => {
@@ -16,7 +15,6 @@ function FlashSalePageContent() {
       </main>
     </BuyerShell>);
 }
-
 export default function FlashSalePage() {
     return (<RequireAuth>
       <FlashSalePageContent />
