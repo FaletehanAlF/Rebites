@@ -3,6 +3,17 @@ import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { getSellerUmkmResult, type SellerUmkm } from "@/lib/product-storage";
 export type SellerGuardStatus = "loading" | "seller" | "error";
+function onboardingPathForCurrentUrl(): string {
+    if (typeof window === "undefined")
+        return "/auth/register/penjual?step=3";
+    const params = new URLSearchParams(window.location.search);
+    const plan = params.get("plan");
+    if (plan === "basic" || plan === "standar" || plan === "premium") {
+        const billing = params.get("billing") === "yearly" ? "yearly" : "monthly";
+        return `/auth/register/penjual?step=3&plan=${plan}&billing=${billing}`;
+    }
+    return "/auth/register/penjual?step=3";
+}
 export function useRequireSeller(): {
     loading: boolean;
     umkm: SellerUmkm | null;
@@ -53,7 +64,7 @@ export function useRequireSeller(): {
                     return;
                 if (!activeSub) {
                     setStatus("seller");
-                    router.replace("/auth/register/penjual?step=3");
+                    router.replace(onboardingPathForCurrentUrl());
                     return;
                 }
                 setUmkm(profile);
