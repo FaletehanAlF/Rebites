@@ -713,7 +713,7 @@ npm run lint
 node --test tests/*.test.ts
 ```
 
-Suite saat ini berisi **1.422 kasus** dari seluruh berkas di direktori `tests/`. Jalankan `node --test tests/*.test.ts` untuk angka terkini setelah penambahan pengujian.
+Suite saat ini berisi **1.435 kasus** dari seluruh berkas di direktori `tests/`. Jalankan `node --test tests/*.test.ts` untuk angka terkini setelah penambahan pengujian.
 
 Tidak ada pengujian E2E browser (Playwright/Cypress) atau pipeline CI/CD yang dinyatakan telah terkonfigurasi pada dokumentasi.
 
