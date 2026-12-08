@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createAuthedServerClient, getAdminActor, getUserFromBearer, isSupabaseUnavailable, upstreamUnavailableResponse, } from '@/lib/server/supabase';
 import { checkUmkmVerificationEligibility } from '@/lib/server/umkm-verification';
 export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
 type UmkmRow = Record<string, unknown>;
 export async function POST(req: NextRequest, { params }: {
     params: {
