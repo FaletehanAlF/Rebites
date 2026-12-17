@@ -53,7 +53,7 @@ export function MembershipSection() {
     <section
       id="langganan"
       aria-label="Paket langganan ReBites"
-      className="relative overflow-hidden border-t border-border bg-muted/60"
+      className="relative overflow-hidden border-t border-border bg-white"
     >
       <div className="relative">
         <Pricing

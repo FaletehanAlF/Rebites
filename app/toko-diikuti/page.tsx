@@ -83,17 +83,17 @@ function FollowedStoreCard({
 
   return (
     <li className="h-full">
-      <article className="flex h-full flex-col rounded-3xl border border-border bg-white p-5 transition-all duration-200 hover:border-primary/30 hover:shadow-[0_12px_32px_-20px_rgba(30,42,34,0.35)]">
+      <article className="group relative flex h-full flex-col rounded-3xl border border-border bg-white p-5 transition-all duration-200 hover:border-primary/30 hover:shadow-[0_12px_32px_-20px_rgba(30,42,34,0.35)]">
+        <Link
+          href={`/detail/toko?id=${key}`}
+          aria-label={`Buka toko ${store.name}`}
+          className={cn('absolute inset-0 z-0 rounded-3xl', FOCUS_RING)}
+        />
         <div className="flex items-start gap-4">
           <StoreAvatar name={store.name} logoUrl={store.logoUrl} />
           <div className="min-w-0 flex-1">
             <h2 className="break-words font-display text-base font-semibold leading-snug text-foreground">
-              <Link
-                href={`/detail/toko?id=${key}`}
-                className={cn('transition-colors hover:text-primary', FOCUS_RING)}
-              >
-                {store.name}
-              </Link>
+              {store.name}
             </h2>
             <p className="mt-1 break-words text-xs leading-relaxed text-muted-foreground">
               {store.category?.trim() || 'UMKM ReBites'}
@@ -103,19 +103,16 @@ function FollowedStoreCard({
         </div>
 
         <div className="mt-5 flex items-center gap-2">
-          <Link
-            href={`/detail/toko?id=${key}`}
-            className="inline-flex min-h-[42px] flex-1 items-center justify-center gap-1.5 rounded-full bg-primary px-4 text-xs font-semibold text-white transition-colors hover:bg-primary-dark"
-          >
+          <span className="inline-flex min-h-[42px] flex-1 items-center justify-center gap-1.5 rounded-full bg-primary px-4 text-xs font-semibold text-white transition-colors group-hover:bg-primary-dark">
             Lihat Toko
             <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
-          </Link>
+          </span>
           <button
             type="button"
             onClick={() => onUnfollow(store)}
             disabled={busy}
             aria-label={`Berhenti mengikuti ${store.name}`}
-            className="inline-flex min-h-[42px] shrink-0 items-center justify-center gap-1.5 rounded-full border border-border px-4 text-xs font-semibold text-muted-foreground transition-colors hover:border-destructive/40 hover:bg-destructive/10 hover:text-destructive disabled:cursor-not-allowed disabled:opacity-60"
+            className="relative z-10 inline-flex min-h-[42px] shrink-0 items-center justify-center gap-1.5 rounded-full border border-border px-4 text-xs font-semibold text-muted-foreground transition-colors hover:border-destructive/40 hover:bg-destructive/10 hover:text-destructive disabled:cursor-not-allowed disabled:opacity-60"
           >
             {busy ? (
               <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden />

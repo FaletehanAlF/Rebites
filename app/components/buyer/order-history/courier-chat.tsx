@@ -238,7 +238,7 @@ export function CourierChat({ orderDbId, canSend = true, className, }: {
 
       
 
-      <div ref={listRef} role="log" aria-live="polite" aria-busy={loading} className="min-h-[140px] max-h-[340px] flex-1 overflow-y-auto px-3 py-3 sm:px-4">
+      <div ref={listRef} role="log" aria-live="polite" aria-busy={loading} className="min-h-[140px] max-h-[340px] flex-1 overflow-y-auto overscroll-contain scroll-smooth px-3 py-3 sm:px-4">
 
         {loading && messages.length === 0 ? (<div className="space-y-3" role="status" aria-label="Memuat pesan">
 
@@ -379,11 +379,11 @@ export function CourierChat({ orderDbId, canSend = true, className, }: {
 
           <p className="flex-1 text-[11px] leading-relaxed text-charcoal-600">{error}</p>
 
-          <button type="button" onClick={() => {
-                void refresh();
-            }} aria-label="Coba muat ulang" className="rounded-md p-0.5 text-charcoal-500 transition-colors hover:bg-cream-200 hover:text-charcoal-900">
+          <button type="button" onClick={() => { void refresh(); }} aria-label="Coba muat ulang" className="inline-flex min-h-[32px] shrink-0 items-center gap-1 rounded-full border border-border bg-white px-2.5 text-[11px] font-semibold text-charcoal-700 transition-colors hover:border-primary hover:text-primary">
 
-            <RotateCcw className="h-4 w-4" aria-hidden/>
+            <RotateCcw className="h-3.5 w-3.5" aria-hidden/>
+
+            Coba lagi
 
           </button>
 

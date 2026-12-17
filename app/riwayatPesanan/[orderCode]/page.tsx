@@ -271,12 +271,26 @@ function OrderDetailContent() {
         <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(380px,440px)] lg:items-start">
           <div className="space-y-5">
             
-            <section aria-labelledby="timeline-heading" className="rounded-2xl border border-hairline bg-white p-5">
-              <h2 id="timeline-heading" className="font-display text-base font-semibold text-charcoal-900">
-                Perjalanan Pesanan
-              </h2>
-              <OrderStatusTimeline order={order}/>
-            </section>
+            {!isDone ? (<section aria-labelledby="timeline-heading" className="rounded-2xl border border-hairline bg-white p-5">
+                <h2 id="timeline-heading" className="font-display text-base font-semibold text-charcoal-900">
+                  Perjalanan Pesanan
+                </h2>
+                <OrderStatusTimeline order={order}/>
+              </section>) : (<section className="rounded-2xl border border-primary/20 bg-primary/5 p-5">
+                <div className="flex items-start gap-3">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+                    <Check className="h-4 w-4" aria-hidden/>
+                  </span>
+                  <div className="min-w-0">
+                    <h2 className="font-display text-base font-semibold text-charcoal-900">
+                      Pesanan selesai
+                    </h2>
+                    <p className="mt-1 text-xs leading-relaxed text-charcoal-600">
+                      Terima kasih sudah menyelamatkan makanan surplus. Perjalanan pesanan tidak ditampilkan lagi karena pesanan sudah selesai.
+                    </p>
+                  </div>
+                </div>
+              </section>)}
 
             
             <section aria-labelledby="produk-heading" className="rounded-2xl border border-hairline bg-white p-5">
