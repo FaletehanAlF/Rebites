@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import { ArrowUpRight, Mail, MapPin } from 'lucide-react';
 import { PublicShell } from '@/app/components/landing/public-shell';
 import { PageIntro } from '@/app/components/landing/PageIntro';
+import { ContactUsAnimation } from '@/app/components/landing/contact-us-animation';
 import { Reveal } from '@/app/components/shared/reveal';
 import { ContactForm } from './contact-form';
 
@@ -102,6 +103,8 @@ export default function HubungiKamiPage() {
                   </Link>
                   .
                 </p>
+
+                <ContactUsAnimation />
               </div>
             </Reveal>
 

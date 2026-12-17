@@ -32,6 +32,8 @@ interface PricingProps {
   description?: string;
   eyebrow?: string;
   onYearlyChange?: (yearly: boolean) => void;
+  // Landing memakai h2 agar tidak ada dua h1 di satu halaman.
+  headingTag?: "h1" | "h2";
 }
 
 const CONFETTI_FALLBACKS: Record<string, string> = {
@@ -97,7 +99,9 @@ export function Pricing({
   description = "Paket penjual ReBites. Pilih paket yang sesuai kebutuhan Anda, dibayar bulanan atau tahunan.",
   eyebrow = "Paket Penjual UMKM",
   onYearlyChange,
+  headingTag = "h1",
 }: PricingProps) {
+  const Heading = headingTag;
   const [isYearly, setIsYearly] = useState(false);
   const prefersReducedMotion = useReducedMotion();
   const switchRef = useRef<HTMLButtonElement>(null);
@@ -128,9 +132,9 @@ export function Pricing({
           <Sparkles className="h-3.5 w-3.5" aria-hidden />
           {eyebrow}
         </span>
-        <h1 className="mt-4 font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl lg:text-[2.75rem]">
+        <Heading className="mt-4 font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl lg:text-[2.75rem]">
           {title}
-        </h1>
+        </Heading>
         <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-base">
           {description}
         </p>

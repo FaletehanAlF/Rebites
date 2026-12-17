@@ -11,6 +11,7 @@ function projectFileExists(relativePath: string): boolean {
 }
 
 const PAGE = readProjectFile('app/(app)/langganan/page.tsx');
+const MEMBERSHIP = readProjectFile('app/components/landing/MembershipSection.tsx');
 const PRICING = readProjectFile('app/components/ui/pricing.tsx');
 const SWITCH = readProjectFile('app/components/ui/switch.tsx');
 const MEDIA_QUERY = readProjectFile('hooks/use-media-query.ts');
@@ -26,6 +27,15 @@ test('halaman langganan memakai desain pricing beranimasi dengan data paket yang
     assert.match(PAGE, /onYearlyChange/);
     assert.match(SWITCH, /@radix-ui\/react-switch/);
     assert.match(MEDIA_QUERY, /matchMedia/);
+});
+
+test('paket langganan di landing memakai desain dan filter bulanan/tahunan yang sama', () => {
+    assert.match(MEMBERSHIP, /from '@\/app\/components\/ui\/pricing'/);
+    assert.match(MEMBERSHIP, /<Pricing/);
+    assert.match(MEMBERSHIP, /headingTag="h2"/);
+    assert.match(MEMBERSHIP, /onYearlyChange=\{\(yearly\) => setBilling/);
+    assert.match(MEMBERSHIP, /billing=\$\{billing\}/);
+    assert.match(MEMBERSHIP, /Paket Langganan untuk Kebutuhan Usahamu\./);
 });
 
 test('tautan pembayaran mengikuti paket dan siklus tagihan yang dipilih', () => {

@@ -548,8 +548,12 @@ export function StoreSettingsView() {
           <Section icon={Store} title="Identitas toko" description="Nama dan foto yang pertama kali dilihat pembeli.">
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border/70 bg-secondary/40 px-3.5 py-3">
               <div className="flex min-w-0 items-start gap-2.5">
-                <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white text-primary shadow-sm">
-                  <ImageIcon aria-hidden className="h-4 w-4"/>
+                <span className="relative mt-0.5 flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white text-primary shadow-sm ring-1 ring-border/60">
+                  {logoPreview || values.imageUrl ? (
+                    <img src={logoPreview || values.imageUrl} alt="Foto toko" className="h-full w-full object-cover" />
+                  ) : (
+                    <ImageIcon aria-hidden className="h-4 w-4" />
+                  )}
                 </span>
                 <div className="min-w-0">
                   <p className="text-xs font-semibold text-charcoal-900">Foto toko</p>

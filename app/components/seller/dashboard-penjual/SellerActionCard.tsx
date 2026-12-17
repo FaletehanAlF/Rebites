@@ -151,6 +151,7 @@ export function VerificationProgressCard() {
         { label: 'Rating ulasan', hint: `Minimal ${VERIFICATION_MIN_RATING} dari ulasan pembeli`, value: state.rating ?? 0, target: VERIFICATION_MIN_RATING, done: state.rating !== null && state.rating >= VERIFICATION_MIN_RATING },
     ];
     const ready = items.every((item) => item.done);
+    const remaining = items.filter((item) => !item.done).length;
 
     return (
         <Card>
@@ -160,10 +161,10 @@ export function VerificationProgressCard() {
                         Syarat Toko Terverifikasi
                     </p>
                     <h2 className="mt-1 font-display text-lg font-medium tracking-tight text-primary">
-                        {ready ? 'Toko memenuhi syarat' : 'Lengkapi syarat verifikasi'}
+                        {ready ? 'Semua syarat terpenuhi' : `Lengkapi ${remaining} syarat lagi`}
                     </h2>
                     <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                        Penuhi ketiganya untuk mendapat badge Terverifikasi.
+                        Toko yang memenuhi syarat mendapat badge Terverifikasi di katalog ReBites.
                     </p>
                 </div>
                 <span className={`inline-flex min-h-[32px] items-center gap-1.5 rounded-full px-3 text-[11px] font-semibold ${ready ? 'bg-primary text-primary-foreground' : 'bg-secondary text-foreground'}`}>
