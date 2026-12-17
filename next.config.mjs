@@ -1,3 +1,13 @@
+import withSerwistInit from "@serwist/next";
+
+// PWA: service worker hanya dibuat saat build produksi. Di mode dev
+// Serwist dimatikan supaya cache tidak menyembunyikan perubahan hot reload.
+const withSerwist = withSerwistInit({
+    swSrc: "app/sw.ts",
+    swDest: "public/sw.js",
+    disable: process.env.NODE_ENV === "development",
+});
+
 const nextConfig = {
     distDir: process.env.NEXT_DIST_DIR || ".next",
     eslint: {
@@ -40,4 +50,5 @@ const nextConfig = {
         ],
     },
 };
-module.exports = nextConfig;
+
+export default withSerwist(nextConfig);

@@ -1,5 +1,5 @@
 import './globals.css';
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { Plus_Jakarta_Sans, Be_Vietnam_Pro } from 'next/font/google';
 import { ChatbotMount } from '@/app/components/chatbot/chatbot-mount';
 import { VisitorTracker } from '@/app/components/analytics/visitor-tracker';
@@ -32,12 +32,30 @@ export const metadata: Metadata = {
   title: 'ReBites',
   description:
     'Marketplace yang mempertemukan pelaku UMKM kuliner dengan pembeli untuk menyelamatkan makanan surplus yang masih layak konsumsi. Dari dapur UMKM, ke piring yang butuh.',
+  applicationName: 'ReBites',
+  manifest: '/manifest.webmanifest',
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: 'default',
+    title: 'ReBites',
+  },
+  icons: {
+    apple: [{ url: '/icons/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
+  },
   openGraph: {
     title: 'ReBites - Selamatkan Makanan Surplus',
     description:
       'Marketplace makanan surplus untuk UMKM kuliner. Kurangi food waste, hemat pengeluaran.',
     type: 'website',
   },
+};
+
+// Warna bilah status saat dipasang sebagai aplikasi (PWA).
+export const viewport: Viewport = {
+  themeColor: '#247A4E',
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
 };
 
 const noJsCss = `

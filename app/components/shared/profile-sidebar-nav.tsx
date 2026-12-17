@@ -14,6 +14,7 @@ import { useStoreChatBadge } from "@/lib/store-chat-badge";
 import { useIsCourier } from "@/hooks/use-is-courier";
 import { IconTooltip } from "./icon-tooltip";
 import { BuyerChatAdminTrigger } from "./buyer-chat-admin-dialog";
+import { InstallAppButton } from "./install-app-button";
 export const BUYER_SIDEBAR_WIDTH_CLASS = {
     collapsed: "w-[76px]",
     expanded: "w-[260px]",
@@ -228,6 +229,8 @@ export function BuyerSidebarNav({ collapsed, onToggleCollapsed, }: BuyerSidebarN
             Pengaturan
 
           </NavRow>
+
+          <InstallAppButton collapsed={collapsed} />
 
           <BuyerChatAdminTrigger collapsed={collapsed}/>
 

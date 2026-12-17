@@ -1,0 +1,64 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync, readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+
+function readProjectFile(relativePath: string): string {
+    return readFileSync(fileURLToPath(new URL(`../${relativePath}`, import.meta.url)), 'utf8').replace(/\r\n/g, '\n');
+}
+function pngSize(relativePath: string): { width: number; height: number } {
+    const buffer = readFileSync(fileURLToPath(new URL(`../${relativePath}`, import.meta.url)));
+    assert.equal(buffer.subarray(0, 8).toString('hex'), '89504e470d0a1a0a', `${relativePath} harus berkas PNG`);
+    return { width: buffer.readUInt32BE(16), height: buffer.readUInt32BE(20) };
+}
+
+const MANIFEST = readProjectFile('app/manifest.ts');
+const SERVICE_WORKER = readProjectFile('app/sw.ts');
+const NEXT_CONFIG = readProjectFile('next.config.mjs');
+const LAYOUT = readProjectFile('app/layout.tsx');
+const GITIGNORE = readProjectFile('.gitignore');
+const INSTALL_HOOK = readProjectFile('hooks/use-install-prompt.ts');
+const PACKAGE = JSON.parse(readProjectFile('package.json')) as {
+    dependencies: Record<string, string>;
+};
+
+test('manifest PWA lengkap dan ikon berukuran benar', () => {
+    assert.match(MANIFEST, /display: "standalone"/);
+    assert.match(MANIFEST, /start_url: "\/home"/);
+    assert.match(MANIFEST, /theme_color: "#247A4E"/);
+    assert.match(MANIFEST, /purpose: "maskable"/);
+    assert.deepEqual(pngSize('public/icons/icon-192.png'), { width: 192, height: 192 });
+    assert.deepEqual(pngSize('public/icons/icon-512.png'), { width: 512, height: 512 });
+    assert.deepEqual(pngSize('public/icons/icon-maskable-512.png'), { width: 512, height: 512 });
+    assert.deepEqual(pngSize('public/icons/apple-touch-icon.png'), { width: 180, height: 180 });
+});
+
+test('service worker Serwist tidak menyimpan respons API akun', () => {
+    assert.match(SERVICE_WORKER, /precacheEntries: self\.__SW_MANIFEST/);
+    assert.match(SERVICE_WORKER, /pathname\.startsWith\("\/api\/"\)/);
+    assert.match(SERVICE_WORKER, /new NetworkOnly\(\)/);
+    assert.match(SERVICE_WORKER, /serwist\.addEventListeners\(\)/);
+});
+
+test('Next memakai plugin Serwist dan layout mendaftarkan manifest', () => {
+    assert.match(NEXT_CONFIG, /withSerwistInit/);
+    assert.match(NEXT_CONFIG, /swSrc: "app\/sw\.ts"/);
+    assert.match(NEXT_CONFIG, /swDest: "public\/sw\.js"/);
+    assert.match(LAYOUT, /manifest: '\/manifest\.webmanifest'/);
+    assert.match(LAYOUT, /appleWebApp/);
+    assert.match(LAYOUT, /themeColor: '#247A4E'/);
+});
+
+test('tombol Instal memakai event pemasangan bawaan browser', () => {
+    assert.match(INSTALL_HOOK, /beforeinstallprompt/);
+    assert.match(INSTALL_HOOK, /promptEvent\.prompt\(\)/);
+    assert.match(INSTALL_HOOK, /appinstalled/);
+    assert.match(INSTALL_HOOK, /canInstall/);
+});
+
+test('dependensi PWA terpasang dan service worker hasil build tidak di-commit', () => {
+    assert.ok(PACKAGE.dependencies['@serwist/next']);
+    assert.ok(PACKAGE.dependencies.serwist);
+    assert.match(GITIGNORE, /\/public\/sw\.js/);
+    assert.ok(existsSync(fileURLToPath(new URL('../public/icons/icon-192.png', import.meta.url))));
+});

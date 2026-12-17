@@ -13,6 +13,7 @@ import { useSellerStatus } from "@/hooks/seller/use-seller-status";
 import { CATEGORIES } from "@/lib/categories";
 import { BuyerSearchBar } from "./BuyerSearchBar";
 import { BuyerChatAdminTrigger } from "./buyer-chat-admin-dialog";
+import { InstallAppButton } from "./install-app-button";
 
 const FOCUS_RING =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-white";
@@ -231,6 +232,8 @@ export function MobileNavbar() {
                         {label}
 
                       </Link>))}
+
+                    <InstallAppButton />
 
                     <BuyerChatAdminTrigger collapsed={false}/>
 
