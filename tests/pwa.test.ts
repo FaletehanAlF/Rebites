@@ -11,6 +11,11 @@ function pngSize(relativePath: string): { width: number; height: number } {
     assert.equal(buffer.subarray(0, 8).toString('hex'), '89504e470d0a1a0a', `${relativePath} harus berkas PNG`);
     return { width: buffer.readUInt32BE(16), height: buffer.readUInt32BE(20) };
 }
+function assertWebp(relativePath: string): void {
+    const buffer = readFileSync(fileURLToPath(new URL(`../${relativePath}`, import.meta.url)));
+    assert.equal(buffer.subarray(0, 4).toString('ascii'), 'RIFF', `${relativePath} harus WebP (RIFF)`);
+    assert.equal(buffer.subarray(8, 12).toString('ascii'), 'WEBP', `${relativePath} harus WebP`);
+}
 
 const MANIFEST = readProjectFile('app/manifest.ts');
 const SERVICE_WORKER = readProjectFile('app/sw.ts');
@@ -27,9 +32,11 @@ test('manifest PWA lengkap dan ikon berukuran benar', () => {
     assert.match(MANIFEST, /start_url: "\/home"/);
     assert.match(MANIFEST, /theme_color: "#247A4E"/);
     assert.match(MANIFEST, /purpose: "maskable"/);
-    assert.deepEqual(pngSize('public/icons/icon-192.png'), { width: 192, height: 192 });
-    assert.deepEqual(pngSize('public/icons/icon-512.png'), { width: 512, height: 512 });
-    assert.deepEqual(pngSize('public/icons/icon-maskable-512.png'), { width: 512, height: 512 });
+    assert.match(MANIFEST, /type: "image\/webp"/);
+    assertWebp('public/icons/icon-192.webp');
+    assertWebp('public/icons/icon-512.webp');
+    assertWebp('public/icons/icon-maskable-512.webp');
+    assert.deepEqual(pngSize('public/icon.png'), { width: 192, height: 192 });
     assert.deepEqual(pngSize('public/icons/apple-touch-icon.png'), { width: 180, height: 180 });
 });
 
@@ -60,7 +67,7 @@ test('dependensi PWA terpasang dan service worker hasil build tidak di-commit', 
     assert.ok(PACKAGE.dependencies['@serwist/next']);
     assert.ok(PACKAGE.dependencies.serwist);
     assert.match(GITIGNORE, /\/public\/sw\.js/);
-    assert.ok(existsSync(fileURLToPath(new URL('../public/icons/icon-192.png', import.meta.url))));
+    assert.ok(existsSync(fileURLToPath(new URL('../public/icons/icon-192.webp', import.meta.url))));
 });
 
 test('tombol hero landing berubah menjadi Instal Aplikasi saat browser mendukung', () => {

@@ -22,6 +22,15 @@ test('panel Flash Sale dipisah ke komponennya dan dipakai di halaman edit', () =
     assert.match(PANEL, /<FlashStatusBadge status=\{status\}\/>/);
     assert.doesNotMatch(PANEL, /'Akan Datang'/);
 });
+test('harga normal dan harga surplus tampil berdampingan di form edit', () => {
+    assert.match(EDIT_FORM, /label="Harga Normal"/);
+    assert.match(EDIT_FORM, /label="Harga Surplus"/);
+    const hargaGrid = EDIT_FORM.indexOf('grid grid-cols-2 gap-3');
+    const normal = EDIT_FORM.indexOf('label="Harga Normal"');
+    const surplus = EDIT_FORM.indexOf('label="Harga Surplus"');
+    assert.ok(hargaGrid > -1 && normal > hargaGrid && surplus > normal, 'harga normal dan surplus harus satu baris');
+    assert.equal(EDIT_FORM.split('id="edit-product-normalprice"').length - 1, 1, 'harga normal tidak boleh dobel');
+});
 test('semua pengaturan produk dikumpulkan di satu halaman edit', () => {
     assert.match(EDIT_PAGE, /<EditProductForm/);
     assert.match(EDIT_PAGE, /extra=\{/);

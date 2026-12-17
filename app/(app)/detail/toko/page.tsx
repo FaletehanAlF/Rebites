@@ -442,7 +442,7 @@ function StoreDetailContent() {
 
               <AnimatePresence>
 
-                {isCategoryOpen && (<motion.div initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.18, ease: "easeOut" }} className="absolute right-0 top-full z-50 mt-2 w-48 rounded-xl border border-border bg-white p-2 shadow-lg shadow-primary/10">
+                {isCategoryOpen && (<motion.div initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.18, ease: "easeOut" }} className="absolute left-0 top-full z-50 mt-2 max-h-64 w-48 overflow-y-auto rounded-xl border border-border bg-white p-2 shadow-lg shadow-primary/10 lg:left-auto lg:right-0">
 
                     {displayCategories.map((cat) => {
                 const isActive = activeCategory === cat;

@@ -229,7 +229,7 @@ export function LandingFooter() {
         className="relative z-0 -mt-15 w-full overflow-hidden"
       >
         <Image
-          src="/footer_img_updt.png"
+          src="/footer_img_updt.webp"
           alt=""
           width={2400}
           height={800}

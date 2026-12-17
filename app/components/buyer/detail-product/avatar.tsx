@@ -14,7 +14,7 @@ export function Avatar({ name, src, className, }: {
         .map((word) => word.charAt(0))
         .join('')
         .toUpperCase();
-    if (failed) {
+    if (failed || !src) {
         return (<span aria-label={name} className={cn('flex shrink-0 items-center justify-center rounded-full bg-muted font-sans text-sm font-semibold text-primary', className)}>
 
         {initials}

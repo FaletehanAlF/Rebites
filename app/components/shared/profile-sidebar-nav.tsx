@@ -13,7 +13,6 @@ import { useStoreChatBadge } from "@/lib/store-chat-badge";
 // memakai offset ini agar tidak ada margin ganda.
 import { useIsCourier } from "@/hooks/use-is-courier";
 import { IconTooltip } from "./icon-tooltip";
-import { BuyerChatAdminTrigger } from "./buyer-chat-admin-dialog";
 export const BUYER_SIDEBAR_WIDTH_CLASS = {
     collapsed: "w-[76px]",
     expanded: "w-[260px]",
@@ -228,8 +227,6 @@ export function BuyerSidebarNav({ collapsed, onToggleCollapsed, }: BuyerSidebarN
             Pengaturan
 
           </NavRow>
-
-          <BuyerChatAdminTrigger collapsed={collapsed}/>
 
         </div>
 

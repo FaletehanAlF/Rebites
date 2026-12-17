@@ -38,10 +38,13 @@ test('knowledge tidak menunjuk seksi profil yang tidak ada', () => {
         assert.ok(profile.includes(`id="${id}"`), `seksi #${id} hilang dari halaman profil`);
     }
 });
-test('ikon aplikasi disajikan dari app/icon.png', () => {
-    const icon = path.join(APP, 'icon.png');
-    assert.ok(existsSync(icon), 'app/icon.png harus ada agar /favicon.ico tidak 404');
+test('ikon aplikasi disajikan dari public/icon.png dengan favicon.ico cadangan', () => {
+    const icon = path.resolve(HERE, '..', 'public', 'icon.png');
+    assert.ok(existsSync(icon), 'public/icon.png harus ada sebagai ikon tab');
     const png = readFileSync(icon);
-    assert.equal(png.subarray(0, 8).toString('hex'), '89504e470d0a1a0a', 'app/icon.png harus berkas PNG yang sah');
-    assert.ok(png.length > 1000, 'app/icon.png terlalu kecil untuk sebuah ikon aplikasi');
+    assert.equal(png.subarray(0, 8).toString('hex'), '89504e470d0a1a0a', 'public/icon.png harus berkas PNG yang sah');
+    assert.ok(png.length > 1000, 'public/icon.png terlalu kecil untuk sebuah ikon aplikasi');
+    const ico = path.resolve(HERE, '..', 'public', 'favicon.ico');
+    assert.ok(existsSync(ico), 'public/favicon.ico harus ada sebagai cadangan browser lama');
+    assert.equal(readFileSync(ico).subarray(0, 4).toString('hex'), '00000100', 'favicon.ico harus berkas ICO');
 });

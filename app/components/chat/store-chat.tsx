@@ -325,7 +325,7 @@ export function StoreChatLayout({ mode, storeId, activeThreadId }: {
               </div>
               {confirmClear && (<div className="border-b border-border bg-amber-50 px-4 py-3">
                 <p className="text-xs font-semibold text-foreground">Hapus percakapan ini dari daftar?</p>
-                <p className="mt-0.5 text-[11px] leading-relaxed text-muted-foreground">Percakapan akan hilang dari daftar semua peserta. Arsip pesan tetap tersimpan dan hanya bisa dihapus admin.</p>
+                <p className="mt-0.5 text-[11px] leading-relaxed text-muted-foreground">Semua pesan di percakapan ini akan dihapus untuk kedua pihak. Kontak toko tetap ada di daftar chat.</p>
                 <div className="mt-2 flex gap-2">
                   <button type="button" onClick={() => setConfirmClear(false)} className="min-h-[36px] rounded-full border border-border bg-white px-4 text-xs font-semibold text-foreground">Batal</button>
                   <button type="button" onClick={() => void clearThread()} disabled={clearing} className="min-h-[36px] rounded-full bg-destructive px-4 text-xs font-semibold text-white disabled:opacity-60">{clearing ? 'Memproses…' : 'Ya, bersihkan'}</button>

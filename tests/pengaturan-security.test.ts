@@ -35,7 +35,7 @@ test('halaman lupa sandi tersedia dan menerima kode pemulihan', () => {
 test('chat admin pembeli dibuka sebagai popup dari menu, bukan halaman Bantuan', () => {
     assert.match(DIALOG, /<ChatAdminCard/);
     assert.match(DIALOG, /<DialogTrigger asChild>/);
-    assert.match(SIDEBAR, /<BuyerChatAdminTrigger/);
+    assert.doesNotMatch(SIDEBAR, /<BuyerChatAdminTrigger/);
     assert.match(MOBILE_NAV, /<BuyerChatAdminTrigger/);
     assert.doesNotMatch(PAGE, /ChatAdminCard/);
     assert.equal(projectPathExists('app/(app)/bantuan/page.tsx'), false);
@@ -89,8 +89,8 @@ test('UI chat admin ada di halaman Bantuan', () => {
     assert.match(CHAT_CARD, /Butuh bantuan\? Chat Admin/);
     assert.match(CHAT_CARD, /\/api\/support\/thread/);
 });
-test('kartu chat di popup tidak di-center', () => {
-    assert.doesNotMatch(CHAT_CARD, /items-center justify-center gap-3 text-center/);
+test('state kosong chat admin berada di tengah, dialog tetap lebar', () => {
+    assert.match(CHAT_CARD, /items-center justify-center gap-3 text-center/);
     assert.match(DIALOG, /max-w-\[min\(42rem,calc\(100vw-2rem\)\)\]/);
 });
 test('ikon tanda seru bulat memunculkan penjelasan saat hover dan fokus', () => {
@@ -108,7 +108,14 @@ test('state kosong, muat, dan error punya tampilan sendiri', () => {
     assert.match(CHAT_CARD, /Skeleton className="h-16/);
     assert.match(CHAT_CARD, /Belum ada percakapan/);
     assert.match(CHAT_CARD, /Percakapan belum termuat/);
-    assert.match(CHAT_CARD, /Tulis pesanmu/);
+    assert.match(CHAT_CARD, /placeholder="Contoh: Pesanan saya belum sampai/);
+    assert.match(CHAT_CARD, /aria-label="Kirim pesan"/);
+    assert.match(CHAT_CARD, /MoreHorizontal/);
+    assert.match(CHAT_CARD, /Bersihkan obrolan/);
+    assert.match(CHAT_CARD, /min-h-\[320px\]|flex min-h-0 flex-1/);
+    assert.match(CHAT_CARD, /items-center justify-center gap-3 text-center/);
+    assert.doesNotMatch(CHAT_CARD, /Ceritakan kendalamu/);
+    assert.doesNotMatch(CHAT_CARD, /Tulis pesanmu/);
 });
 test('penjaga bisa gagal: query tanpa filter profile_id tidak dianggap aman', () => {
     const bocor = "service.from('support_threads').select('id').maybeSingle();";

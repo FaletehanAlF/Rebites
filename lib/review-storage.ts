@@ -4,6 +4,43 @@ import { supabase } from './supabase';
 
 
 type ReviewRow = Record<string, any>;
+async function avatarsByUserId(userIds: string[]): Promise<Map<string, string>> {
+    const unique = Array.from(new Set(userIds.filter(Boolean)));
+    if (unique.length === 0)
+        return new Map();
+    try {
+        const { data, error } = await supabase
+            .from('profiles')
+            .select('id, avatar_url')
+            .in('id', unique);
+        if (error || !data)
+            return new Map();
+        return new Map((data as ReviewRow[])
+            .map((row) => [String(row.id), String(row.avatar_url ?? '')] as const)
+            .filter(([, url]) => url.length > 0));
+    }
+    catch {
+        return new Map();
+    }
+}
+// Ulasan lama bisa tersimpan tanpa author_avatar. Ambil foto terbaru
+// langsung dari profil pengulas; inisial hanya dipakai bila memang kosong.
+async function withProfileAvatars<T>(rows: ReviewRow[], mapped: T[], getAvatar: (item: T) => string, setAvatar: (item: T, url: string) => T): Promise<T[]> {
+    const missing = rows
+        .map((row, index) => ({ row, index }))
+        .filter(({ row, index }) => !getAvatar(mapped[index]) && row.user_id);
+    if (missing.length === 0)
+        return mapped;
+    const urls = await avatarsByUserId(missing.map(({ row }) => String(row.user_id)));
+    if (urls.size === 0)
+        return mapped;
+    return mapped.map((item, index) => {
+        if (getAvatar(item))
+            return item;
+        const url = urls.get(String(rows[index]?.user_id ?? ''));
+        return url ? setAvatar(item, url) : item;
+    });
+}
 function rowToDisplayReview(row: ReviewRow) {
     const created = row.created_at ? new Date(row.created_at) : null;
     return {
@@ -54,7 +91,9 @@ export async function getProductReviews(productSlug: string): Promise<Array<{ id
         .limit(12);
     if (error || !data)
         return [];
-    return data.map(rowToDisplayReview);
+    const rows = data as ReviewRow[];
+    const mapped = rows.map(rowToDisplayReview);
+    return withProfileAvatars(rows, mapped, (item) => item.avatar, (item, avatar) => ({ ...item, avatar }));
 }
 export async function getServiceReviews(storeSlug: string): Promise<Array<{ id: string; reviewerName: string; avatar: string; rating: number; comment: string; date: string; }>> {
     const umkmId = await resolveUmkmId(storeSlug);
@@ -69,7 +108,9 @@ export async function getServiceReviews(storeSlug: string): Promise<Array<{ id: 
         .limit(9);
     if (error || !data)
         return [];
-    return data.map(rowToDisplayReview);
+    const rows = data as ReviewRow[];
+    const mapped = rows.map(rowToDisplayReview);
+    return withProfileAvatars(rows, mapped, (item) => item.avatar, (item, avatar) => ({ ...item, avatar }));
 }
 export async function getSellerProductReviewCount(): Promise<number> {
     const { data: { session }, } = await supabase.auth.getSession();
@@ -169,7 +210,9 @@ export async function getSellerReviews(): Promise<SellerReview[]> {
         .limit(100);
     if (error || !data)
         return [];
-    return data.map(rowToSellerReview);
+    const rows = data as ReviewRow[];
+    const mapped = rows.map(rowToSellerReview);
+    return withProfileAvatars(rows, mapped, (item) => item.authorAvatar, (item, authorAvatar) => ({ ...item, authorAvatar }));
 }
 export async function saveReview(review: OrderReview): Promise<void> {
     if (review.rating < 1 || review.rating > 5) {

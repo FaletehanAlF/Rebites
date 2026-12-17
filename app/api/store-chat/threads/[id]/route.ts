@@ -134,9 +134,24 @@ export async function DELETE(req: NextRequest, { params }: { params: { id: strin
         const side = await resolveSide(service, threadId, user.id);
         if (!side)
             return NextResponse.json({ error: 'Anda bukan peserta percakapan ini.' }, { status: 403 });
+        const { error: messagesError } = await service
+            .from('store_chat_messages')
+            .delete()
+            .eq('thread_id', threadId);
+        if (messagesError) {
+            console.error('[store-chat/thread] gagal menghapus pesan:', messagesError.message);
+            return NextResponse.json({ error: 'Gagal membersihkan obrolan.' }, { status: 500 });
+        }
+        // Kontak tetap ada: hanya isi obrolan yang dibersihkan.
         const { error } = await service
             .from('store_chat_threads')
-            .update({ hidden_at: new Date().toISOString() })
+            .update({
+                last_message_preview: null,
+                last_sender_kind: null,
+                buyer_unread_count: 0,
+                seller_unread_count: 0,
+                updated_at: new Date().toISOString(),
+            })
             .eq('id', threadId);
         if (error) {
             console.error('[store-chat/thread] gagal menyembunyikan:', error.message);

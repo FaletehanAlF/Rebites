@@ -1,7 +1,7 @@
 'use client';
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import Image from 'next/image';
-import { AlertCircle, Check, Headset, Loader2, Pencil, Send, Trash2, X } from 'lucide-react';
+import { AlertCircle, Check, Headset, Loader2, MoreHorizontal, Pencil, Send, Trash2, X } from 'lucide-react';
 import { Skeleton } from '@/app/components/ui/skeleton';
 import { SUPPORT_MESSAGE_MAX, supportSenderLabel } from '@/lib/support';
 interface SupportMessage {
@@ -42,6 +42,52 @@ export function ChatAdminCard({ embedded = false }: {
     const [editDraft, setEditDraft] = useState('');
     const [busyId, setBusyId] = useState<string | null>(null);
     const [infoOpen, setInfoOpen] = useState(false);
+    const [menuOpen, setMenuOpen] = useState(false);
+    const [confirmClear, setConfirmClear] = useState(false);
+    const [clearing, setClearing] = useState(false);
+    const clearConversation = async () => {
+        if (clearing)
+            return;
+        setClearing(true);
+        setError('');
+        try {
+            const token = await getToken();
+            if (!token) {
+                setError('Sesi tidak ditemukan. Silakan login ulang.');
+                return;
+            }
+            const editable = messages.filter((item, index) => item.senderKind === 'user' && !messages.slice(index + 1).some((next) => next.senderKind !== 'user'));
+            if (editable.length === 0) {
+                setError('Tidak ada pesan yang bisa dibersihkan. Balasan admin tetap tersimpan.');
+                return;
+            }
+            for (const item of editable) {
+                const res = await fetch('/api/support/thread', {
+                    method: 'DELETE',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        Authorization: `Bearer ${token}`,
+                    },
+                    body: JSON.stringify({ messageId: item.id }),
+                });
+                if (!res.ok) {
+                    const json = (await res.json().catch(() => null)) as {
+                        error?: string;
+                    } | null;
+                    setError(json?.error ?? 'Sebagian pesan gagal dihapus.');
+                    break;
+                }
+            }
+            setConfirmClear(false);
+            await load();
+        }
+        catch {
+            setError('Tidak dapat menghubungi server. Coba lagi.');
+        }
+        finally {
+            setClearing(false);
+        }
+    };
     const requestIdRef = useRef(0);
     const tokenRef = useRef<string | null>(null);
     const getToken = useCallback(async () => {
@@ -213,8 +259,8 @@ export function ChatAdminCard({ embedded = false }: {
             : 'overflow-hidden rounded-2xl border border-border bg-white'}>
       <header className="flex items-center gap-3 border-b border-border bg-white px-4 py-4 sm:px-5">
         <Image src="/logo.avif" alt="ReBites" width={44} height={44} className="h-11 w-11 shrink-0 rounded-full object-cover ring-1 ring-primary/20"/>
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-2">
+        <div className="flex min-w-0 flex-1 items-center gap-2">
+          <div className="flex min-w-0 items-center gap-2">
             <h2 id="bantuan-chat-judul" className="truncate text-sm font-bold text-foreground">
               Butuh bantuan? Chat Admin
             </h2>
@@ -229,11 +275,34 @@ export function ChatAdminCard({ embedded = false }: {
               </span>)}
             </span>
           </div>
-          <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
-            Ceritakan kendalamu. Tim kami membalas di utas ini.
-          </p>
+          <div className="relative ml-auto shrink-0">
+            <button type="button" onClick={() => setMenuOpen((value) => !value)} aria-label="Opsi percakapan" aria-expanded={menuOpen} className="flex h-9 w-9 items-center justify-center rounded-full text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              <MoreHorizontal className="h-4 w-4" aria-hidden/>
+            </button>
+            {menuOpen && (<div className="absolute right-0 top-10 z-30 w-52 rounded-xl border border-border bg-white p-1.5 shadow-lg">
+                <button type="button" onClick={() => { setMenuOpen(false); setConfirmClear(true); }} className="flex min-h-[44px] w-full items-center gap-2 rounded-lg px-3 text-left text-xs font-semibold text-destructive transition-colors hover:bg-destructive/10">
+                  <Trash2 className="h-4 w-4" aria-hidden/>
+                  Bersihkan obrolan
+                </button>
+              </div>)}
+          </div>
         </div>
       </header>
+
+      {confirmClear && (<div className="border-b border-border bg-amber-50 px-4 py-3 sm:px-5">
+          <p className="text-xs font-semibold text-foreground">Bersihkan obrolan ini?</p>
+          <p className="mt-0.5 text-[11px] leading-relaxed text-muted-foreground">
+            Pesanmu yang belum dibalas admin akan dihapus. Balasan admin tetap tersimpan.
+          </p>
+          <div className="mt-2 flex gap-2">
+            <button type="button" onClick={() => setConfirmClear(false)} className="min-h-[36px] rounded-full border border-border bg-white px-4 text-xs font-semibold text-foreground">
+              Batal
+            </button>
+            <button type="button" onClick={() => void clearConversation()} disabled={clearing} className="min-h-[36px] rounded-full bg-destructive px-4 text-xs font-semibold text-white disabled:opacity-60">
+              {clearing ? 'Membersihkan…' : 'Ya, bersihkan'}
+            </button>
+          </div>
+        </div>)}
 
       <div className={embedded
             ? 'flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto bg-secondary/40 px-4 py-5 sm:px-5'
@@ -251,7 +320,7 @@ export function ChatAdminCard({ embedded = false }: {
           <button type="button" onClick={() => void load()} className="inline-flex min-h-[44px] items-center rounded-full bg-primary px-5 text-xs font-semibold text-white transition-colors duration-150 hover:bg-primary-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
             Coba lagi
           </button>
-        </div>) : messages.length === 0 ? (<div className="flex flex-1 flex-col items-start justify-center gap-3 text-left">
+        </div>) : messages.length === 0 ? (<div className="flex flex-1 flex-col items-center justify-center gap-3 text-center">
           <span className="flex h-14 w-14 items-center justify-center rounded-full bg-primary/10 text-primary">
             <Headset className="h-6 w-6" aria-hidden/>
           </span>
@@ -299,13 +368,10 @@ export function ChatAdminCard({ embedded = false }: {
         </ul>)}
       </div>
 
-      <form onSubmit={handleSubmit} className="border-t border-border bg-white px-4 py-4 sm:px-5">
-        <label htmlFor="support-message" className="mb-2 block text-xs font-semibold text-foreground">
-          Tulis pesanmu
-        </label>
-        <div className="flex items-end gap-2">
-          <textarea id="support-message" value={draft} onChange={(event) => setDraft(event.target.value.slice(0, SUPPORT_MESSAGE_MAX))} rows={2} maxLength={SUPPORT_MESSAGE_MAX} placeholder="Contoh: Pesanan saya belum sampai, bisa dibantu cek?" className="min-h-[44px] w-full flex-1 resize-none rounded-xl border border-border bg-white px-3.5 py-2.5 text-[14px] leading-relaxed text-foreground outline-none transition-colors duration-150 focus:border-primary focus-visible:ring-2 focus-visible:ring-primary/20"/>
-          <button type="submit" disabled={sending || !draft.trim()} aria-label="Kirim pesan" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary text-white transition-colors duration-150 hover:bg-primary-dark disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+      <form onSubmit={handleSubmit} className="border-t border-border bg-white px-3 py-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom))] sm:px-5">
+        <div className="flex items-center gap-2">
+          <input id="support-message" type="text" aria-label="Tulis pesan" value={draft} onChange={(event) => setDraft(event.target.value.slice(0, SUPPORT_MESSAGE_MAX))} maxLength={SUPPORT_MESSAGE_MAX} placeholder="Contoh: Pesanan saya belum sampai, bisa dibantu cek?" className="h-11 min-w-0 flex-1 rounded-full border border-border bg-secondary px-4 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground focus:border-primary"/>
+          <button type="submit" disabled={sending || !draft.trim()} aria-label="Kirim pesan" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary text-white transition-colors duration-150 hover:bg-primary-dark disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
             {sending ? <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" aria-hidden/> : <Send className="h-4 w-4" aria-hidden/>}
           </button>
         </div>

@@ -135,7 +135,7 @@ export function FoodCard({
           )}
           <span className="inline-flex items-center gap-1">
             <Clock className="h-3 w-3 text-muted-foreground sm:h-3.5 sm:w-3.5" />
-            {item.availableFrom} {item.availableTo}
+            {item.availableFrom}{item.availableTo ? ` - ${item.availableTo}` : ''}
           </span>
         </div>
 

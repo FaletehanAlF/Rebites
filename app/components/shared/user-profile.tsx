@@ -13,6 +13,7 @@ import {
   Coins,
   Leaf,
   Loader2,
+  LogOut,
   Mail,
   MapPin,
   Package,
@@ -806,6 +807,11 @@ export function UserProfile() {
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
   const avatarInputRef = useRef<HTMLInputElement>(null);
 
+  const handleLogout = async () => {
+    await supabase.auth.signOut();
+    window.location.assign("/auth/login");
+  };
+
   useEffect(() => {
     let cancelled = false;
     supabase.auth.getSession().then(({ data }) => {
@@ -1022,6 +1028,15 @@ export function UserProfile() {
               </Link>
             </div>
             </motion.section>
+
+            <button
+              type="button"
+              onClick={() => void handleLogout()}
+              className="mt-4 flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-destructive/30 bg-destructive/5 px-4 text-sm font-semibold text-destructive transition-colors hover:border-destructive hover:bg-destructive hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-destructive/40 lg:hidden"
+            >
+              <LogOut className="h-4 w-4" aria-hidden />
+              Keluar Akun
+            </button>
 
             {}
             <Dialog

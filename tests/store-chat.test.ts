@@ -88,10 +88,11 @@ test('centang baca dan bersihkan obrolan tidak menghapus data', () => {
     assert.match(API_LIST, /is\('hidden_at', null\)/);
     assert.match(API_DETAIL, /read_by_other_at/);
     assert.match(API_DETAIL, /method: 'DELETE'|export async function DELETE/);
-    assert.match(API_DETAIL, /hidden_at: new Date\(\)\.toISOString\(\)/);
+    assert.match(API_DETAIL, /from\('store_chat_messages'\)/);
+    assert.match(API_DETAIL, /last_message_preview: null/);
     assert.match(KOMPONEN, /CheckCheck/);
     assert.match(KOMPONEN, /Bersihkan obrolan/);
-    assert.match(KOMPONEN, /Arsip pesan tetap tersimpan/);
+    assert.match(KOMPONEN, /Kontak toko tetap ada di daftar chat/);
 });
 test('menu Dashboard aktif setelah membuka toko', () => {
     assert.equal(isSellerNavActive('/dashboard/penjual', '/dashboard/penjual', true), true);

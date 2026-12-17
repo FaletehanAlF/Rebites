@@ -25,6 +25,13 @@ test('foto profil tampil di ringkasan pengaturan, bukan hanya inisial', () => {
     assert.match(PAGE, /<Image src=\{avatarUrl\}/);
     assert.match(PAGE, /overflow-hidden rounded-full/);
 });
+test('tombol keluar akun tersedia di halaman profil pada layar kecil saja', () => {
+    const PROFILE = readProjectFile('app/components/shared/user-profile.tsx');
+    assert.match(PROFILE, /Keluar Akun/);
+    assert.match(PROFILE, /lg:hidden/);
+    assert.match(PROFILE, /supabase\.auth\.signOut\(\)/);
+    assert.match(PROFILE, /window\.location\.assign\("\/auth\/login"\)/);
+});
 test('setiap pintasan akun punya target nyata dan tinggi sentuh memadai', () => {
     assert.match(PAGE, /href: "\/profile"/);
     assert.match(PAGE, /href: "\/alamat"/);

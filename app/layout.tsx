@@ -40,6 +40,7 @@ export const metadata: Metadata = {
     title: 'ReBites',
   },
   icons: {
+    icon: [{ url: '/icon.png', sizes: '192x192', type: 'image/png' }],
     apple: [{ url: '/icons/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
   },
   openGraph: {

@@ -305,20 +305,28 @@ export function EditProductForm({
 
         <div className="grid grid-cols-2 gap-3">
           <NumberField
+            id="edit-product-normalprice"
+            label="Harga Normal"
+            value={normalPrice}
+            onChange={setNormalPrice}
+            step={1000}
+          />
+          <NumberField
             id="edit-product-price"
-            label="Harga Jual"
+            label="Harga Surplus"
             value={surplusPrice}
             onChange={setSurplusPrice}
             step={1000}
           />
-          <NumberField
-            id="edit-product-stock"
-            label="Stok"
-            value={stock}
-            onChange={setStock}
-            unitLabel="porsi"
-          />
         </div>
+
+        <NumberField
+          id="edit-product-stock"
+          label="Stok"
+          value={stock}
+          onChange={setStock}
+          unitLabel="porsi"
+        />
 
         <div className="space-y-3 rounded-xl bg-secondary p-3">
           <p className="text-[10px] font-semibold uppercase tracking-wider text-charcoal-900">
@@ -356,14 +364,6 @@ export function EditProductForm({
 
           {showAdvanced && (
             <div className="mt-3 space-y-4 rounded-xl border border-border bg-white p-3">
-              <NumberField
-                id="edit-product-normalprice"
-                label="Harga Normal"
-                value={normalPrice}
-                onChange={setNormalPrice}
-                step={1000}
-              />
-
               <div>
                 <label htmlFor="edit-product-description" className={labelClass}>
                   Deskripsi
