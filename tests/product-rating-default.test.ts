@@ -69,6 +69,7 @@ test('teks bantuan lama dihapus dan syarat verifikasi dijelaskan per baris', () 
     assert.doesNotMatch(KARTU, /Status terverifikasi ditetapkan admin/);
     assert.doesNotMatch(LAPORAN, /Rentang &ldquo;Semua&rdquo;/);
     assert.match(KARTU, /Toko yang memenuhi syarat mendapat badge Terverifikasi/);
-    assert.match(KARTU, /menu lolos verifikasi admin/);
-    assert.match(KARTU, /aria-label=\{`\$\{item\.label\}: \$\{shownValue\} dari \$\{item\.target\}`\}/);
+    assert.match(KARTU, /menu disetujui admin/);
+    assert.match(KARTU, /<HowItWorks/);
+    assert.doesNotMatch(KARTU, /role="img" aria-label=\{`\$\{item\.label\}/);
 });

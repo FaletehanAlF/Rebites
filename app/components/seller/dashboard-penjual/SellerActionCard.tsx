@@ -2,8 +2,9 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { BadgeCheck, CheckCircle2, Clock3, MessageCircle, Package, ShoppingBag, Utensils } from 'lucide-react';
+import { BadgeCheck, CheckCircle2, Clock3, MessageCircle, Package, ShieldCheck, ShoppingBag, Utensils } from 'lucide-react';
 import { Card } from './Card';
+import { HowItWorks } from '@/app/components/ui/how-it-works';
 import { Skeleton } from '@/app/components/ui/skeleton';
 import { SalesEmptyState } from './SalesEmptyState';
 import { useSellerOrders } from '@/hooks/seller/use-seller-orders';
@@ -180,33 +181,41 @@ export function VerificationProgressCard() {
                     ))}
                 </div>
             ) : (
-                <ul className="mt-4 space-y-2.5">
-                    {items.map((item, index) => {
-                        const percent = Math.min(100, Math.max(0, (item.value / item.target) * 100));
-                        const shownValue = typeof item.value === 'number' && !Number.isInteger(item.value) ? item.value.toFixed(1) : item.value;
-                        return (
-                            <li key={item.label} className="rounded-xl border border-border bg-white p-3">
-                                <div className="flex items-start gap-2.5">
-                                    <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[10px] font-bold ${item.done ? 'bg-primary text-white' : 'bg-secondary text-muted-foreground'}`} aria-hidden>
-                                        {item.done ? <CheckCircle2 className="h-3.5 w-3.5" /> : index + 1}
-                                    </span>
-                                    <div className="min-w-0 flex-1">
-                                        <div className="flex items-baseline justify-between gap-2">
-                                            <p className="text-xs font-semibold text-foreground">{item.label}</p>
-                                            <p className="shrink-0 text-xs font-bold tabular-nums text-primary">
-                                                {shownValue} / {item.target}
-                                            </p>
-                                        </div>
-                                        <p className="mt-0.5 text-[11px] leading-relaxed text-muted-foreground">{item.hint}</p>
-                                        <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-muted" role="img" aria-label={`${item.label}: ${shownValue} dari ${item.target}`}>
-                                            <div className={`h-full rounded-full transition-[width] duration-300 ${item.done ? 'bg-primary' : 'bg-primary/40'}`} style={{ width: `${percent}%` }} />
-                                        </div>
-                                    </div>
-                                </div>
-                            </li>
-                        );
-                    })}
-                </ul>
+                <HowItWorks
+                    className="mt-5 bg-transparent py-0 sm:py-0"
+                    steps={[
+                        {
+                            icon: <Utensils className="h-5 w-5" aria-hidden />,
+                            title: 'Siapkan data toko',
+                            description: 'Penuhi tiga syarat berikut agar datamu siap ditinjau.',
+                            benefits: [
+                                `${state.products}/${VERIFICATION_MIN_PRODUCTS} menu disetujui admin`,
+                                `Lebih dari ${VERIFICATION_MIN_ORDERS} pesanan selesai (${state.orders})`,
+                                `Rating ${state.rating ?? 0} dari minimal ${VERIFICATION_MIN_RATING}`,
+                            ],
+                        },
+                        {
+                            icon: <ShieldCheck className="h-5 w-5" aria-hidden />,
+                            title: 'Tim ReBites meninjau',
+                            description: 'Admin memeriksa menu, pesanan, dan ulasan tokomu.',
+                            benefits: [
+                                'Tanpa biaya pengajuan',
+                                'Hasil tampil di halaman ini',
+                                'Ulasan jadi acuan penilaian',
+                            ],
+                        },
+                        {
+                            icon: <BadgeCheck className="h-5 w-5" aria-hidden />,
+                            title: 'Pakai badge Terverifikasi',
+                            description: 'Badge tampil di katalog dan halaman tokomu.',
+                            benefits: [
+                                'Lebih dipercaya pembeli',
+                                'Tampil di daftar toko',
+                                'Bisa dicabut jika melanggar aturan',
+                            ],
+                        },
+                    ]}
+                />
             )}
             <Link href={sellerStorePath(storeId, 'ulasan')} className="mt-3 inline-flex min-h-[44px] items-center gap-1.5 text-xs font-semibold text-primary underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
                 Lihat ulasan toko
