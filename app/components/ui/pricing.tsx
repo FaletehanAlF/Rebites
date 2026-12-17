@@ -2,7 +2,6 @@
 
 import { buttonVariants } from "@/app/components/ui/button";
 import { Switch } from "@/app/components/ui/switch";
-import { useMediaQuery } from "@/hooks/use-media-query";
 import { cn } from "@/lib/utils";
 import { motion, useReducedMotion } from "framer-motion";
 import { Check, Sparkles, Star } from "lucide-react";
@@ -100,7 +99,6 @@ export function Pricing({
   onYearlyChange,
 }: PricingProps) {
   const [isYearly, setIsYearly] = useState(false);
-  const isDesktop = useMediaQuery("(min-width: 768px)");
   const prefersReducedMotion = useReducedMotion();
   const switchRef = useRef<HTMLButtonElement>(null);
   const savingsMonths = (() => {
@@ -182,24 +180,17 @@ export function Pricing({
         )}
       </div>
 
-      <div className="mt-10 grid grid-cols-1 gap-5 pb-4 pt-3 md:grid-cols-3 md:gap-4 lg:gap-6">
+      <div className="mt-10 flex flex-wrap justify-center gap-5 pb-4 pt-3">
         {plans.map((plan, index) => {
           const priceValue = isYearly ? plan.yearlyPrice : plan.price;
           const period = isYearly ? plan.yearlyPeriod ?? "tahun" : plan.period;
           const note = isYearly ? plan.yearlyNote : plan.monthlyNote;
-          const desktopLayout = {
-            y: plan.isPopular ? -20 : 0,
-            opacity: 1,
-            x: index === 0 ? 26 : index === plans.length - 1 ? -26 : 0,
-            scale: plan.isPopular ? 1 : 0.95,
-          };
-          const mobileLayout = { y: 0, opacity: 1, x: 0, scale: 1 };
 
           return (
             <motion.div
               key={plan.id ?? plan.name}
               initial={prefersReducedMotion ? false : { y: 50, opacity: 0 }}
-              whileInView={isDesktop ? desktopLayout : mobileLayout}
+              whileInView={{ y: 0, opacity: 1, x: 0, scale: 1 }}
               viewport={{ once: true, amount: 0.2 }}
               transition={
                 prefersReducedMotion
@@ -214,12 +205,10 @@ export function Pricing({
                     }
               }
               className={cn(
-                "relative flex h-full flex-col rounded-[1.75rem] border bg-white p-6 text-center transition-shadow duration-300 hover:shadow-[0_30px_60px_-38px_rgba(24,86,56,0.55)] sm:p-7",
+                "relative flex w-full min-w-0 flex-col rounded-[1.75rem] border bg-white p-5 text-center transition-shadow duration-300 hover:shadow-[0_30px_60px_-38px_rgba(24,86,56,0.55)] sm:w-[calc(50%-0.625rem)] sm:p-6 lg:w-[calc(33.333%-0.834rem)] lg:p-7",
                 plan.isPopular
-                  ? "z-10 border-primary border-2 shadow-[0_30px_64px_-38px_rgba(24,86,56,0.6)]"
-                  : "z-0 border-border shadow-[0_18px_40px_-34px_rgba(24,86,56,0.4)]",
-                index === 0 && "origin-right",
-                index === plans.length - 1 && "origin-left"
+                  ? "z-10 border-primary shadow-[0_18px_40px_-34px_rgba(24,86,56,0.4)]"
+                  : "z-0 border-border shadow-[0_18px_40px_-34px_rgba(24,86,56,0.4)]"
               )}
             >
               {plan.isPopular && (
@@ -236,11 +225,11 @@ export function Pricing({
 
                 <div className="mt-5 flex items-end justify-center gap-1.5 text-foreground">
                   {priceValue === 0 ? (
-                    <span className="text-4xl font-bold leading-none tracking-tight sm:text-[2.75rem]">
+                    <span className="text-3xl font-bold leading-none tracking-tight sm:text-4xl lg:text-[2.75rem]">
                       Gratis
                     </span>
                   ) : (
-                    <span className="text-4xl font-bold leading-none tracking-tight tabular-nums sm:text-[2.75rem]">
+                    <span className="text-3xl font-bold leading-none tracking-tight tabular-nums sm:text-4xl lg:text-[2.75rem]">
                       <NumberFlow
                         value={priceValue}
                         locales="id-ID"

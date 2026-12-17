@@ -5,7 +5,7 @@ import { LayoutGrid, MessageCircle, ShoppingBag, Store, Utensils, } from "lucide
 import { cn } from "@/lib/utils";
 import { useStoreChatBadge } from "@/lib/store-chat-badge";
 import { isSellerNavActive, sellerStorePath, type SellerSubPage } from "@/lib/seller-store-path";
-function sellerNavItems(storeId: string) {
+export function sellerBottomNavItems(storeId: string) {
     const page = (sub?: SellerSubPage) => sellerStorePath(storeId, sub);
     return [
         { href: page(), label: "Beranda", icon: LayoutGrid, exact: true },
@@ -20,7 +20,7 @@ export function MobileSellerNav({ storeId }: {
 }) {
     const pathname = usePathname();
     const badge = useStoreChatBadge().seller;
-    const navItems = sellerNavItems(storeId);
+    const navItems = sellerBottomNavItems(storeId);
     const isActive = (href: string, exact?: boolean) => isSellerNavActive(pathname, href, exact);
     return (<nav className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-lg lg:hidden" aria-label="Navigasi dashboard penjual">
 

@@ -44,3 +44,17 @@ test('pricing menganimasikan harga dan kartu serta merayakan pilihan tahunan', (
     assert.match(PRICING, /NumberFlow/);
     assert.match(PRICING, /href=\{plan\.href\}/);
 });
+
+test('kartu populer sejajar dan berukuran sama dengan kartu di sampingnya', () => {
+    assert.doesNotMatch(PRICING, /plan\.isPopular \? -20/);
+    assert.doesNotMatch(PRICING, /scale: plan\.isPopular/);
+    assert.doesNotMatch(PRICING, /origin-right|origin-left/);
+    assert.match(PRICING, /whileInView=\{\{ y: 0, opacity: 1, x: 0, scale: 1 \}\}/);
+    assert.match(PRICING, /Populer/);
+});
+
+test('kartu pricing membungkus rapi di layar sempit', () => {
+    assert.match(PRICING, /flex flex-wrap justify-center/);
+    assert.match(PRICING, /sm:w-\[calc\(50%-0\.625rem\)\]/);
+    assert.match(PRICING, /lg:w-\[calc\(33\.333%-0\.834rem\)\]/);
+});

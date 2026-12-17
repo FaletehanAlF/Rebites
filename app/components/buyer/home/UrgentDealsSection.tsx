@@ -4,7 +4,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useCatalog } from "@/lib/catalog";
 import { FoodCard } from "@/app/components/shared/FoodCard";
 import { FoodCardSkeleton } from "@/app/components/shared/FoodCardSkeleton";
-import JellyRadio from "@/app/components/ui/jelly-radio";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/app/components/ui/select";
 import { cn } from "@/lib/utils";
 const FOCUS_RING = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background";
 const ITEMS_PER_PAGE = 4;
@@ -61,37 +61,36 @@ export function UrgentDealsSection({ onViewDetail, }: {
     return (<section id="rekomendasi" data-nav="neutral" className="scroll-mt-20 py-10 sm:py-12 lg:py-14">
       <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-          <div>
+          <div className="min-w-0">
             <h2 className="font-sans text-lg font-bold tracking-tight text-foreground sm:text-[22px] lg:text-[26px]">
               Menu unggulan hari ini
             </h2>
           </div>
 
-          <div className="flex shrink-0 items-center gap-2">
-            {!loading && items.length > ITEMS_PER_PAGE && (<>
-                <button type="button" onClick={() => goToPage(page - 1)} disabled={page <= 1} aria-label="Halaman menu sebelumnya" className={cn("flex h-11 w-11 items-center justify-center rounded-full border border-border bg-white text-primary transition-colors duration-150 hover:border-primary/40 hover:bg-accent disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-border disabled:hover:bg-white", FOCUS_RING)}>
-                  <ChevronLeft className="h-5 w-5" aria-hidden/>
-                </button>
-                <button type="button" onClick={() => goToPage(page + 1)} disabled={page >= pageCount} aria-label="Halaman menu berikutnya" className={cn("flex h-11 w-11 items-center justify-center rounded-full border border-border bg-white text-primary transition-colors duration-150 hover:border-primary/40 hover:bg-accent disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-border disabled:hover:bg-white", FOCUS_RING)}>
-                  <ChevronRight className="h-5 w-5" aria-hidden/>
-                </button>
-              </>)}
-          </div>
-        </div>
+          <div className="flex items-center gap-2">
+            <Select value={ratingFilter} onValueChange={(next) => setRatingFilter(next)}>
+              <SelectTrigger aria-label="Filter rating menu" className={cn("h-11 w-[8.75rem] shrink-0 gap-2 rounded-full border-border bg-white px-3.5 text-xs font-semibold text-foreground", FOCUS_RING)}>
+                <span className="text-muted-foreground">Rating</span>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent align="start">
+                {RATING_FILTERS.map((option) => (<SelectItem key={option.value} value={option.value}>
+                    {option.label}
+                  </SelectItem>))}
+              </SelectContent>
+            </Select>
 
-        <div className="mt-4 flex items-center gap-3">
-          <span className="font-sans text-xs font-semibold text-muted-foreground">Rating</span>
-          <JellyRadio
-            items={RATING_FILTERS}
-            value={ratingFilter}
-            onChange={(next) => setRatingFilter(next)}
-            ariaLabel="Filter rating menu"
-            size="md"
-            chipColor="hsl(var(--muted))"
-            activeColor="hsl(var(--primary))"
-            textColor="hsl(var(--muted-foreground))"
-            activeTextColor="hsl(var(--primary-foreground))"
-          />
+            <div className="ml-auto flex items-center gap-2 sm:ml-0">
+              {!loading && items.length > ITEMS_PER_PAGE && (<>
+                  <button type="button" onClick={() => goToPage(page - 1)} disabled={page <= 1} aria-label="Halaman menu sebelumnya" className={cn("flex h-11 w-11 items-center justify-center rounded-full border border-border bg-white text-primary transition-colors duration-150 hover:border-primary/40 hover:bg-accent disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-border disabled:hover:bg-white", FOCUS_RING)}>
+                    <ChevronLeft className="h-5 w-5" aria-hidden/>
+                  </button>
+                  <button type="button" onClick={() => goToPage(page + 1)} disabled={page >= pageCount} aria-label="Halaman menu berikutnya" className={cn("flex h-11 w-11 items-center justify-center rounded-full border border-border bg-white text-primary transition-colors duration-150 hover:border-primary/40 hover:bg-accent disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-border disabled:hover:bg-white", FOCUS_RING)}>
+                    <ChevronRight className="h-5 w-5" aria-hidden/>
+                  </button>
+                </>)}
+            </div>
+          </div>
         </div>
 
         {loading && (<div role="status" aria-label="Memuat menu" className="mt-6 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4">
@@ -133,7 +132,7 @@ export function UrgentDealsSection({ onViewDetail, }: {
                     const active = pageNumber === page;
                     return (<button key={pageNumber} type="button" onClick={() => goToPage(pageNumber)} aria-current={active ? "page" : undefined} aria-label={`Ke halaman menu ${pageNumber}`} className={cn("flex h-11 w-11 items-center justify-center rounded-full font-sans text-sm font-semibold tabular-nums transition-colors duration-150", active
                             ? "bg-primary text-white"
-                            : "border border-border bg-white text-muted-foreground hover:border-primary/40 hover:text-primary", FOCUS_RING)}>
+                            : "hidden border border-border bg-white text-muted-foreground hover:border-primary/40 hover:text-primary sm:flex", FOCUS_RING)}>
                         {pageNumber}
                       </button>);
                 })}

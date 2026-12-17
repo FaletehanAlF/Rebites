@@ -41,14 +41,15 @@ test('gaya jelly punya pengganti fokus dan menghormati reduced motion', () => {
     assert.ok(fokus > 0 && pengganti > fokus, 'outline:none harus punya pengganti yang terlihat saat fokus');
 });
 
-test('filter rating di beranda benar-benar menyaring menu', () => {
-    assert.match(BERANDA, /import JellyRadio/);
+test('filter rating di beranda memakai dropdown dan menyaring menu', () => {
+    assert.match(BERANDA, /from "@\/app\/components\/ui\/select"/);
     assert.match(BERANDA, /RATING_FILTERS/);
     assert.match(BERANDA, /const \[ratingFilter, setRatingFilter\]/);
     assert.match(BERANDA, /\.filter\(\(item\) => \(item\.rating \?\? 0\) >= minimum\)/);
-    assert.match(BERANDA, /onChange=\{\(next\) => setRatingFilter\(next\)\}/);
+    assert.match(BERANDA, /onValueChange=\{\(next\) => setRatingFilter\(next\)\}/);
     assert.match(BERANDA, /value=\{ratingFilter\}/);
-    assert.match(BERANDA, /ariaLabel="Filter rating menu"/);
+    assert.match(BERANDA, /aria-label="Filter rating menu"/);
+    assert.doesNotMatch(BERANDA, /JellyRadio/);
 });
 
 test('filter rating mengubah halaman ke satu saat dipilih', () => {

@@ -10,7 +10,8 @@ import type { LucideIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useIsAdminAccount } from '@/hooks/use-is-admin-account';
 import { supabase } from '@/lib/supabase';
-import { isSellerNavActive, sellerStorePath, type SellerSubPage, } from '@/lib/seller-store-path';
+import { isSellerNavActive, sellerStorePath, type SellerSubPage } from '@/lib/seller-store-path';
+import { sellerBottomNavItems } from './MobileSellerNav';
 import { useStoreChatBadge } from '@/lib/store-chat-badge';
 import { IconTooltip } from '@/app/components/shared/icon-tooltip';
 export const SELLER_SIDEBAR_WIDTH_CLASS = {
@@ -122,14 +123,22 @@ function NavItemLink({ item, collapsed, onClose }: {
 
     </IconTooltip>);
 }
-function SidebarContent({ onClose, storeId, collapsed, onToggleCollapsed }: {
+function SidebarContent({ onClose, storeId, collapsed, onToggleCollapsed, hideBottomNavItems = false }: {
     onClose: () => void;
     storeId: string;
     collapsed: boolean;
     onToggleCollapsed: () => void;
+    hideBottomNavItems?: boolean;
 }) {
     const isAdmin = useIsAdminAccount();
     const navItems = sellerNavItems(storeId);
+    // Di drawer ponsel, tujuan yang sudah ada di navigasi bawah tidak diulang.
+    const bottomNavHrefs = hideBottomNavItems
+        ? new Set(sellerBottomNavItems(storeId).map((item) => item.href))
+        : null;
+    const visibleNavItems = bottomNavHrefs
+        ? navItems.filter((item) => !bottomNavHrefs.has(item.href))
+        : navItems;
     const router = useRouter();
     const [signingOut, setSigningOut] = useState(false);
     const handleLogout = async () => {
@@ -189,7 +198,7 @@ function SidebarContent({ onClose, storeId, collapsed, onToggleCollapsed }: {
 
         <div className="space-y-1">
 
-        {navItems.map((item) => (<NavItemLink key={item.id} item={item} collapsed={collapsed} onClose={onClose}/>))}
+        {visibleNavItems.map((item) => (<NavItemLink key={item.id} item={item} collapsed={collapsed} onClose={onClose}/>))}
 
         <div className="pt-1">
           <ChatAdminDialog collapsed={collapsed}/>
@@ -320,7 +329,7 @@ export function Sidebar({ open, onClose, storeId, collapsed, onToggleCollapsed }
 
         {open && (<motion.aside key="drawer" initial={{ x: '-100%' }} animate={{ x: 0 }} exit={{ x: '-100%' }} transition={{ type: 'tween', duration: 0.25, ease: 'easeOut' }} className="fixed inset-y-0 left-0 z-50 w-[260px] border-r border-border bg-white lg:hidden">
 
-            <SidebarContent onClose={onClose} storeId={storeId} collapsed={false} onToggleCollapsed={onToggleCollapsed}/>
+            <SidebarContent onClose={onClose} storeId={storeId} collapsed={false} onToggleCollapsed={onToggleCollapsed} hideBottomNavItems/>
 
           </motion.aside>)}
 

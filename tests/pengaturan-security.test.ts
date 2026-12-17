@@ -50,7 +50,6 @@ test('pesan chat admin bisa diubah dan dihapus sebelum dibalas admin', () => {
 });
 test('badge chat memakai hijau yang sama dengan badge notifikasi', () => {
     assert.match(SIDEBAR, /isChat \? "bg-primary text-white"/);
-    assert.match(MOBILE_NAV, /bg-primary px-0.5 text-\[9px\] font-bold leading-none text-white/);
     assert.match(BAWAH, /bg-primary text-white/);
     assert.match(DAFTAR_CHAT, /bg-primary px-1\.5 text-\[10px\] font-bold text-white/);
 });

@@ -69,11 +69,11 @@ export function VendorCard({ vendor, badgeLabel, }: {
 
 
 
-      <div className="flex flex-1 flex-col p-4">
+      <div className="flex flex-1 flex-col p-3 sm:p-4">
 
-        <Link href={`/detail/toko?id=${vendor.id}`} className="group/title">
+        <Link href={`/detail/toko?id=${vendor.id}`} className="group/title block min-w-0">
 
-          <h3 className="line-clamp-1 font-sans text-[15px] font-bold leading-snug text-foreground group-hover/title:text-primary">
+          <h3 className="truncate font-sans text-[13.5px] font-bold leading-snug text-foreground group-hover/title:text-primary sm:text-[15px]">
 
             {vendor.name}
 
@@ -81,23 +81,23 @@ export function VendorCard({ vendor, badgeLabel, }: {
 
         </Link>
 
-        <p className="mt-0.5 line-clamp-1 font-sans text-[13px] text-muted-foreground">{vendor.category}</p>
+        <p className="mt-0.5 truncate font-sans text-[11px] text-muted-foreground sm:text-[12.5px]">{vendor.category}</p>
 
 
 
-        <div className="mt-2 flex items-center gap-2 text-xs text-muted-foreground">
+        <div className="mt-1.5 flex min-h-[1.25rem] flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-muted-foreground sm:mt-2 sm:text-xs">
 
           {vendor.rating > 0 && (<>
-            <span className="flex items-center gap-1 font-medium text-foreground">
-              <Star className="h-3.5 w-3.5 fill-primary text-primary"/>
+            <span className="flex shrink-0 items-center gap-1 font-medium text-foreground">
+              <Star className="h-3 w-3 fill-primary text-primary sm:h-3.5 sm:w-3.5"/>
               {vendor.rating.toFixed(1)}
             </span>
-            <span className="hidden h-3 w-px bg-border sm:block"/>
+            <span className="hidden h-3 w-px shrink-0 bg-border sm:block"/>
           </>)}
 
-          <span className="flex items-center gap-1">
+          <span className="flex min-w-0 items-center gap-1 whitespace-nowrap">
 
-            <Clock className="h-3.5 w-3.5 text-muted-foreground"/>
+            <Clock className="h-3 w-3 shrink-0 text-muted-foreground sm:h-3.5 sm:w-3.5"/>
 
             {vendor.openHours}
 
@@ -105,9 +105,9 @@ export function VendorCard({ vendor, badgeLabel, }: {
 
         </div>
 
-        <p className="mt-1.5 flex items-start gap-1 text-xs leading-relaxed text-muted-foreground">
+        <p className="mt-1.5 flex min-h-[2.25rem] items-start gap-1 text-[11px] leading-relaxed text-muted-foreground sm:min-h-[2.5rem] sm:text-xs">
 
-          <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-muted-foreground"/>
+          <MapPin className="mt-0.5 h-3 w-3 shrink-0 text-muted-foreground sm:h-3.5 sm:w-3.5"/>
 
           <span className="line-clamp-2">{vendor.address}</span>
 
@@ -115,11 +115,15 @@ export function VendorCard({ vendor, badgeLabel, }: {
 
 
 
-        <Link href={`/detail/toko?id=${vendor.id}`} className={cn('mt-4 inline-flex w-full items-center justify-center rounded-full bg-primary px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-primary-dark', FOCUS_RING)}>
+        <div className="mt-auto pt-3">
 
-          Lihat Toko
+          <Link href={`/detail/toko?id=${vendor.id}`} className={cn('inline-flex w-full items-center justify-center rounded-full bg-primary px-4 py-2.5 text-[13px] font-semibold text-white shadow-sm transition-colors hover:bg-primary-dark sm:text-sm', FOCUS_RING)}>
 
-        </Link>
+            Lihat Toko
+
+          </Link>
+
+        </div>
 
       </div>
 
