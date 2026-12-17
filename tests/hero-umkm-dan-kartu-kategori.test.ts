@@ -49,7 +49,8 @@ test('Jelajahi Kategori dan Jelajahi per kategori memakai kartu foto, bukan ikon
     assert.match(CATEGORY_SECTION, /<CategoryPhotoCard/);
     assert.doesNotMatch(CATEGORY_SECTION, /CATEGORY_ICONS|<Apple|<Beef/);
     assert.match(DISCOVERY, /<CategoryPhotoCard/);
-    assert.match(DISCOVERY, /\/makanan\/\$\{category\.id\}/);
+    assert.doesNotMatch(DISCOVERY, /\/makanan\/\$\{category\.id\}/);
+    assert.match(CATEGORY_SECTION, /\/makanan\/\$\{category\.id\}/);
     assert.doesNotMatch(DISCOVERY, /rounded-full border border-border bg-secondary px-4/);
 });
 

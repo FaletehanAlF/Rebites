@@ -1,7 +1,6 @@
 "use client";
 
 import { buttonVariants } from "@/app/components/ui/button";
-import { Switch } from "@/app/components/ui/switch";
 import { cn } from "@/lib/utils";
 import { motion, useReducedMotion } from "framer-motion";
 import { Check, Sparkles, Star } from "lucide-react";
@@ -30,7 +29,7 @@ interface PricingProps {
   plans: PricingPlan[];
   title?: string;
   description?: string;
-  eyebrow?: string;
+  eyebrow?: string | null;
   onYearlyChange?: (yearly: boolean) => void;
   // Landing memakai h2 agar tidak ada dua h1 di satu halaman.
   headingTag?: "h1" | "h2";
@@ -104,7 +103,7 @@ export function Pricing({
   const Heading = headingTag;
   const [isYearly, setIsYearly] = useState(false);
   const prefersReducedMotion = useReducedMotion();
-  const switchRef = useRef<HTMLButtonElement>(null);
+  const yearlyRef = useRef<HTMLButtonElement>(null);
   const savingsMonths = (() => {
     for (const plan of plans) {
       if (plan.price > 0 && plan.yearlyPrice > 0) {
@@ -119,8 +118,8 @@ export function Pricing({
     if (checked === isYearly) return;
     setIsYearly(checked);
     onYearlyChange?.(checked);
-    if (checked && !prefersReducedMotion && switchRef.current) {
-      const rect = switchRef.current.getBoundingClientRect();
+    if (checked && !prefersReducedMotion && yearlyRef.current) {
+      const rect = yearlyRef.current.getBoundingClientRect();
       fireConfetti(rect.left + rect.width / 2, rect.top + rect.height / 2);
     }
   };
@@ -128,10 +127,10 @@ export function Pricing({
   return (
     <section className="relative mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
       <div className="mx-auto max-w-2xl text-center">
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/15 bg-accent px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.12em] text-primary-dark">
+        {eyebrow && (<span className="inline-flex items-center gap-1.5 rounded-full border border-primary/15 bg-accent px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.12em] text-primary-dark">
           <Sparkles className="h-3.5 w-3.5" aria-hidden />
           {eyebrow}
-        </span>
+        </span>)}
         <Heading className="mt-4 font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl lg:text-[2.75rem]">
           {title}
         </Heading>
@@ -141,41 +140,39 @@ export function Pricing({
       </div>
 
       <div className="mt-8 flex flex-col items-center gap-2">
-        <div className="inline-flex items-center gap-2 rounded-full border border-border bg-white p-1.5 pl-2 shadow-[0_18px_40px_-30px_rgba(24,86,56,0.55)] sm:gap-3 sm:pl-3">
-          <button
-            type="button"
-            onClick={() => handleToggle(false)}
-            aria-pressed={!isYearly}
-            className={cn(
-              "cursor-pointer rounded-full px-2 py-1.5 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
-              !isYearly ? "text-primary" : "text-muted-foreground hover:text-primary"
-            )}
-          >
-            Bulanan
-          </button>
-          <Switch
-            id="billing-cycle-switch"
-            ref={switchRef}
-            checked={isYearly}
-            onCheckedChange={handleToggle}
-            aria-label="Aktifkan tagihan tahunan"
-          />
-          <button
-            type="button"
-            onClick={() => handleToggle(true)}
-            aria-pressed={isYearly}
-            className={cn(
-              "flex cursor-pointer items-center gap-1.5 rounded-full py-1.5 pl-2 pr-2 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 sm:pr-3",
-              isYearly ? "text-primary" : "text-muted-foreground hover:text-primary"
-            )}
-          >
-            Tahunan
-            {savingsMonths !== null && (
-              <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.06em] text-primary">
-                Hemat {savingsMonths} bulan
-              </span>
-            )}
-          </button>
+        <div role="group" aria-label="Pilih siklus tagihan" className="relative inline-flex items-center rounded-full border border-border bg-white p-1 shadow-[0_18px_40px_-30px_rgba(24,86,56,0.55)]">
+          {([false, true] as const).map((yearly) => {
+            const active = yearly === isYearly;
+            return (
+              <button
+                key={yearly ? "yearly" : "monthly"}
+                ref={yearly ? yearlyRef : undefined}
+                type="button"
+                onClick={() => handleToggle(yearly)}
+                aria-pressed={active}
+                className={cn(
+                  "relative z-10 inline-flex min-h-[40px] items-center gap-1.5 rounded-full px-4 text-sm font-semibold transition-colors sm:px-5",
+                  active ? "text-white" : "text-muted-foreground hover:text-primary",
+                  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-white"
+                )}
+              >
+                {active && (
+                  <motion.span
+                    aria-hidden
+                    layoutId="billing-cycle-pill"
+                    className="absolute inset-0 -z-10 rounded-full bg-primary"
+                    transition={prefersReducedMotion ? { duration: 0 } : { type: "spring", stiffness: 420, damping: 36 }}
+                  />
+                )}
+                {yearly ? "Tahunan" : "Bulanan"}
+                {yearly && savingsMonths !== null && (
+                  <span className={cn("rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.06em]", active ? "bg-white text-primary" : "bg-primary/10 text-primary")}>
+                    Hemat {savingsMonths} bulan
+                  </span>
+                )}
+              </button>
+            );
+          })}
         </div>
         {savingsMonths !== null && (
           <p className="text-xs text-muted-foreground">

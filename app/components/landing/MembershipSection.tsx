@@ -55,17 +55,13 @@ export function MembershipSection() {
       aria-label="Paket langganan ReBites"
       className="relative overflow-hidden border-t border-border bg-muted/60"
     >
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-x-0 top-0 h-[460px] bg-[radial-gradient(ellipse_at_top,hsl(var(--accent))_0%,transparent_65%)] opacity-80"
-      />
       <div className="relative">
         <Pricing
           plans={plans}
           headingTag="h2"
           title="Paket Langganan untuk Kebutuhan Usahamu."
           description="Setiap paket menentukan seberapa banyak produk yang bisa ditampilkan. Pembeli tidak dikenakan biaya langganan - cukup buat akun dan mulai memesan."
-          eyebrow="Paket Penjual UMKM"
+          eyebrow={null}
           onYearlyChange={(yearly) => setBilling(yearly ? 'yearly' : 'monthly')}
         />
 

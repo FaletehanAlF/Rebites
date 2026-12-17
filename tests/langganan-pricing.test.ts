@@ -36,6 +36,17 @@ test('paket langganan di landing memakai desain dan filter bulanan/tahunan yang 
     assert.match(MEMBERSHIP, /onYearlyChange=\{\(yearly\) => setBilling/);
     assert.match(MEMBERSHIP, /billing=\$\{billing\}/);
     assert.match(MEMBERSHIP, /Paket Langganan untuk Kebutuhan Usahamu\./);
+    assert.doesNotMatch(MEMBERSHIP, /radial-gradient/);
+    assert.match(MEMBERSHIP, /eyebrow=\{null\}/);
+});
+
+test('pemilih siklus tagihan berupa dua tombol segmen yang bisa diklik dan beranimasi', () => {
+    assert.match(PRICING, /role="group" aria-label="Pilih siklus tagihan"/);
+    assert.match(PRICING, /aria-pressed=\{active\}/);
+    assert.match(PRICING, /layoutId="billing-cycle-pill"/);
+    assert.match(PRICING, /bg-primary/);
+    assert.doesNotMatch(PRICING, /<Switch/);
+    assert.doesNotMatch(PRICING, /billing-cycle-switch/);
 });
 
 test('tautan pembayaran mengikuti paket dan siklus tagihan yang dipilih', () => {

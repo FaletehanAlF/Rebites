@@ -315,7 +315,6 @@ export function FoodDiscoverySection() {
                 <li key={category.id}>
                   <CategoryPhotoCard
                     category={category}
-                    href={`/makanan/${category.id}`}
                     sizes="(min-width: 640px) 25vw, 46vw"
                   />
                 </li>

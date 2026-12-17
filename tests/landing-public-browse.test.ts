@@ -51,7 +51,7 @@ test('kartu produk membuka pratinjau publik untuk tamu', () => {
 test('kartu dan kategori di seksi penemuan tidak mengarah ke halaman login', () => {
     assert.doesNotMatch(DISCOVERY, /href="\/auth\/login"/);
     assert.match(DISCOVERY, /\/preview\/product\?id=/);
-    assert.match(DISCOVERY, /\/makanan\/\$\{category\.id\}/);
+    assert.doesNotMatch(DISCOVERY, /\/makanan\/\$\{category\.id\}/);
 });
 
 test('robots mengizinkan katalog publik dan menolak area privat', () => {
