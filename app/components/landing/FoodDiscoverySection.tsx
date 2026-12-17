@@ -11,6 +11,7 @@ import { Reveal } from '@/app/components/shared/reveal';
 import { Skeleton } from '@/app/components/ui/skeleton';
 import { SectionHeading } from '@/app/components/landing/SectionHeading';
 import { SmartImage } from '@/app/components/shared/SmartImage';
+import { CategoryPhotoCard } from '@/app/components/shared/CategoryPhotoCard';
 import { fetchFeaturedProducts } from '@/app/components/landing/featured-products';
 import { CATEGORIES } from '@/lib/categories';
 import { formatRupiah } from '@/lib/data';
@@ -309,15 +310,14 @@ export function FoodDiscoverySection() {
               Jelajahi per kategori
             </p>
 
-            <ul className="mt-4 flex flex-wrap gap-2">
+            <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
               {CATEGORIES.map((category) => (
                 <li key={category.id}>
-                  <Link
+                  <CategoryPhotoCard
+                    category={category}
                     href={`/makanan/${category.id}`}
-                    className={`inline-flex min-h-10 items-center rounded-full border border-border bg-secondary px-4 font-secondary text-sm font-medium text-foreground transition-colors duration-200 hover:border-primary hover:bg-accent hover:text-primary ${FOCUS_RING}`}
-                  >
-                    {category.name}
-                  </Link>
+                    sizes="(min-width: 640px) 25vw, 46vw"
+                  />
                 </li>
               ))}
             </ul>

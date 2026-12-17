@@ -275,8 +275,10 @@ export default function PenjualRegisterForm() {
                 setSessionReady(true);
             }
             catch {
-                if (!cancelled)
-                    router.replace(loginUrlForOnboarding());
+                if (!cancelled) {
+                    setHasSession(false);
+                    setSessionReady(true);
+                }
             }
         })();
         return () => {
@@ -588,7 +590,7 @@ export default function PenjualRegisterForm() {
 
       <motion.div variants={itemVariants} className="mb-4 flex-shrink-0">
 
-        <Link href="/home" className="group inline-flex items-center gap-1.5 rounded-full py-1 pr-2 font-sans text-[13px] font-medium text-muted-foreground transition-colors duration-200 hover:text-[hsl(var(--primary))]">
+        <Link href={hasSession ? "/home" : "/"} className="group inline-flex items-center gap-1.5 rounded-full py-1 pr-2 font-sans text-[13px] font-medium text-muted-foreground transition-colors duration-200 hover:text-[hsl(var(--primary))]">
 
           <ArrowLeft className="h-3.5 w-3.5 transition-transform duration-200 group-hover:-translate-x-0.5"/>
 

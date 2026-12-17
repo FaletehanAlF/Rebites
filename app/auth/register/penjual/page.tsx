@@ -6,7 +6,7 @@ export const metadata: Metadata = {
     description: "Daftar sebagai penjual ReBites untuk bergabung dengan marketplace kuliner surplus.",
 };
 export default function RegisterPenjualPage() {
-    return (<AuthSplitShell imageSrc="/hero-makanan.avif" imageAlt="ReBites — Makanan surplus" variant="buyer" overlayText={{
+    return (<AuthSplitShell imageSrc="/hero-makanan.avif" imageAlt="ReBites — Makanan surplus" variant="seller" overlayText={{
             headline: "Daftar sebagai Penjual",
             description: "Buat akun penjual dan mulai berjualan makanan surplus di ReBites.",
         }}>
