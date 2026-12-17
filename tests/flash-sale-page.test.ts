@@ -12,6 +12,7 @@ const HALAMAN = baca('app/(app)/flash-sale/page.tsx');
 const BERANDA = baca('app/(app)/home/page.tsx');
 const SIDEBAR = baca('app/components/shared/profile-sidebar-nav.tsx');
 const DRAWER = baca('app/components/shared/MobileNavbar.tsx');
+const BAWAH = baca('app/components/shared/MobileBottomNav.tsx');
 const HERO = baca('app/components/buyer/home/Hero.tsx');
 const VENDOR = baca('app/components/buyer/home/VendorSection.tsx');
 const DASHBOARD = baca('app/components/seller/dashboard-penjual/SellerDashboardView.tsx');
@@ -22,7 +23,7 @@ test('Flash Sale punya halaman sendiri dan tidak lagi di beranda', () => {
 });
 test('semua pintasan Flash Sale menuju halaman baru', () => {
     assert.match(SIDEBAR, /href="\/flash-sale"/);
-    assert.match(DRAWER, /href: "\/flash-sale"/);
+    assert.match(BAWAH, /href: "\/flash-sale"/);
     assert.match(HERO, /router\.push\("\/flash-sale"\)/);
     assert.doesNotMatch(SIDEBAR, /\/home#flashSale/);
     assert.doesNotMatch(DRAWER, /\/home#flashSale/);

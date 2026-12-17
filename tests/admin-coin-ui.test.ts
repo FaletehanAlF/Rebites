@@ -49,9 +49,9 @@ test('daftar pengguna menampilkan saldo koin dari satu query agregat', () => {
     assert.match(USERS_ROUTE, /\.in\('user_id', ids\)/);
     assert.match(USERS_ROUTE, /coin_transactions/);
 });
-test('semua tautan ReBites Coin menuju halaman yang ada', () => {
+test('tautan ReBites Coin dari pengaturan menuju halaman yang ada, tidak diulang di drawer', () => {
     assert.match(PENGATURAN, /href: "\/pengaturan\/coin"/);
-    assert.match(MOBILE_NAVBAR, /href: "\/pengaturan\/coin"/);
+    assert.doesNotMatch(MOBILE_NAVBAR, /href: "\/pengaturan\/coin"/);
     assert.doesNotMatch(PENGATURAN, /href: "\/profile#rebites-coin"/);
     assert.doesNotMatch(MOBILE_NAVBAR, /href: "\/profile#rebites-coin"/);
     assert.doesNotMatch(SIDEBAR_PEMBELI, /href: "\/profile#rebites-coin"/);

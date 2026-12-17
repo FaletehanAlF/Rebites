@@ -7,6 +7,7 @@ import { useCurrentUser } from "@/lib/current-user";
 import { useNotifications } from "@/hooks/use-notifications";
 import type { NotificationType } from "@/lib/notification-storage";
 import { ensurePromoNotifications } from "@/lib/promo-notifications";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/app/components/ui/dialog";
 import { NotificationCard } from "./notification-card";
 import { cn } from "@/lib/utils";
 
@@ -63,12 +64,12 @@ export function BuyerNotificationView() {
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex w-full flex-wrap items-center justify-end gap-2 sm:w-auto">
           {unreadCount > 0 && (
             <button
               type="button"
               onClick={markAllRead}
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-primary px-4 py-2 text-xs font-semibold text-primary transition-colors hover:bg-primary-dark hover:text-white"
+              className="inline-flex min-h-[40px] flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-primary px-4 py-2 text-xs font-semibold text-primary transition-colors hover:bg-primary-dark hover:text-white sm:flex-none"
             >
               <CheckCheck className="h-3.5 w-3.5" />
               Tandai semua dibaca
@@ -77,9 +78,9 @@ export function BuyerNotificationView() {
           {notifications.length > 0 && (
             <button
               type="button"
-              onClick={() => setConfirmClear((value) => !value)}
-              aria-expanded={confirmClear}
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-border bg-white px-4 py-2 text-xs font-semibold text-muted-foreground transition-colors hover:border-destructive/40 hover:text-destructive"
+              onClick={() => setConfirmClear(true)}
+              aria-haspopup="dialog"
+              className="inline-flex min-h-[40px] flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-border bg-white px-4 py-2 text-xs font-semibold text-muted-foreground transition-colors hover:border-destructive/40 hover:text-destructive sm:flex-none"
             >
               <Trash2 className="h-3.5 w-3.5" />
               Hapus semua notifikasi
@@ -88,19 +89,27 @@ export function BuyerNotificationView() {
         </div>
       </div>
 
-      {confirmClear && (
-        <div className="rounded-2xl border border-destructive/30 bg-destructive/[0.06] px-4 py-3">
-          <p className="text-xs font-semibold text-foreground">Hapus semua notifikasimu?</p>
-          <p className="mt-0.5 text-[11px] leading-relaxed text-muted-foreground">Hanya notifikasi milik akunmu yang dihapus. Notifikasi pengguna lain tidak tersentuh.</p>
-          <div className="mt-2 flex flex-wrap gap-2">
-            <button type="button" onClick={() => setConfirmClear(false)} className="min-h-[40px] rounded-full border border-border bg-white px-4 text-xs font-semibold text-foreground">Batal</button>
-            <button type="button" onClick={() => { clearAll(); setConfirmClear(false); }} className="min-h-[40px] rounded-full bg-destructive px-4 text-xs font-semibold text-white">Ya, hapus semua</button>
+      <Dialog open={confirmClear} onOpenChange={setConfirmClear}>
+        <DialogContent className="max-w-[min(24rem,calc(100vw-2rem))] rounded-2xl border-border bg-white p-6">
+          <DialogHeader>
+            <DialogTitle className="font-display text-lg text-primary">Hapus semua notifikasi?</DialogTitle>
+            <DialogDescription className="text-xs leading-relaxed text-muted-foreground">
+              Hanya notifikasi milik akunmu yang dihapus. Notifikasi pengguna lain tidak tersentuh.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="mt-4 flex justify-end gap-2">
+            <button type="button" onClick={() => setConfirmClear(false)} className="min-h-[40px] rounded-full border border-border bg-white px-4 text-xs font-semibold text-foreground">
+              Batal
+            </button>
+            <button type="button" onClick={() => { clearAll(); setConfirmClear(false); }} className="min-h-[40px] rounded-full bg-destructive px-4 text-xs font-semibold text-white">
+              Ya, hapus semua
+            </button>
           </div>
-        </div>
-      )}
+        </DialogContent>
+      </Dialog>
 
       {}
-      <div className="flex flex-wrap gap-2" role="tablist">
+      <div className="flex snap-x flex-nowrap gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="tablist">
         {FILTER_TABS.map((tab) => (
           <button
             key={tab.value}
@@ -109,7 +118,7 @@ export function BuyerNotificationView() {
             aria-selected={filter === tab.value}
             onClick={() => setFilter(tab.value)}
             className={cn(
-              "rounded-full px-4 py-2 text-xs font-semibold transition-colors",
+              "shrink-0 snap-start rounded-full px-4 py-2 text-xs font-semibold transition-colors",
               filter === tab.value
                 ? "bg-primary text-white"
                 : "border border-border bg-white text-muted-foreground hover:text-foreground",

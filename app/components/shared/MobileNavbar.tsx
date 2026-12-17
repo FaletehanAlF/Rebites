@@ -2,9 +2,9 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
-import { Bell, Coins, Crown, Flame, LayoutDashboard, LogIn, LogOut, MapPin, Megaphone, Menu, Settings, Store, X, type LucideIcon, } from "lucide-react";
+import { Bell, Crown, LogIn, LogOut, MapPin, Menu, Settings, Store, X, type LucideIcon, } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { supabase } from "@/lib/supabase";
 import { useCurrentUser } from "@/lib/current-user";
@@ -13,7 +13,6 @@ import { useSellerStatus } from "@/hooks/seller/use-seller-status";
 import { CATEGORIES } from "@/lib/categories";
 import { BuyerSearchBar } from "./BuyerSearchBar";
 import { BuyerChatAdminTrigger } from "./buyer-chat-admin-dialog";
-import { InstallAppButton } from "./install-app-button";
 
 const FOCUS_RING =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-white";
@@ -26,23 +25,21 @@ const ACCOUNT_LINKS: {
     label: string;
     icon: LucideIcon;
 }[] = [
-    { href: "/flash-sale", label: "Flash Sale", icon: Flame },
     { href: "/toko-diikuti", label: "Toko Diikuti", icon: Store },
-    { href: "/pengaturan/coin", label: "ReBites Coin", icon: Coins },
     { href: "/langganan", label: "Langganan", icon: Crown },
     { href: "/alamat", label: "Alamat Pengiriman", icon: MapPin },
     { href: "/pengaturan", label: "Pengaturan", icon: Settings },
 ];
 export function MobileNavbar() {
     const router = useRouter();
+    const pathname = usePathname();
     const [drawerOpen, setDrawerOpen] = useState(false);
     const drawerRef = useRef<HTMLElement | null>(null);
     const closeButtonRef = useRef<HTMLButtonElement | null>(null);
     const menuButtonRef = useRef<HTMLButtonElement | null>(null);
     const { user, userId } = useCurrentUser();
     const { unreadCount } = useNotifications(userId, "buyer");
-    const { isSeller, loading: sellerLoading } = useSellerStatus();
-    const handleLogout = async () => {
+    const { loading: sellerLoading } = useSellerStatus();    const handleLogout = async () => {
         await supabase.auth.signOut();
         setDrawerOpen(false);
         window.location.assign("/auth/login");
@@ -121,9 +118,9 @@ export function MobileNavbar() {
 
           <div className="flex shrink-0 items-center gap-1">
 
-            <Link href="/notifikasi/pembeli" aria-label={unreadCount > 0
+            <Link href="/notifikasi/pembeli" aria-current={pathname?.startsWith("/notifikasi") ? "page" : undefined} aria-label={unreadCount > 0
             ? `Notifikasi, ${unreadCount} belum dibaca`
-            : "Notifikasi"} className={cn("relative flex h-10 w-10 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-primary", FOCUS_RING)}>
+            : "Notifikasi"} className={cn("relative flex h-10 w-10 items-center justify-center rounded-full transition-colors hover:bg-muted hover:text-primary", pathname?.startsWith("/notifikasi") ? "bg-accent text-primary" : "text-muted-foreground", FOCUS_RING)}>
 
               <Bell className="h-5 w-5" aria-hidden/>
 
@@ -225,15 +222,16 @@ export function MobileNavbar() {
 
                   <div className="mt-1 space-y-0.5">
 
-                    {ACCOUNT_LINKS.map(({ href, label, icon: Icon }) => (<Link key={href} href={href} onClick={closeDrawer} className={cn("flex min-h-[44px] items-center gap-3 rounded-xl px-3 text-sm font-medium text-foreground transition-colors hover:bg-muted hover:text-primary", FOCUS_RING)}>
+                    {ACCOUNT_LINKS.map(({ href, label, icon: Icon }) => {
+                        const active = pathname === href || pathname?.startsWith(`${href}/`);
+                        return (<Link key={href} href={href} onClick={closeDrawer} aria-current={active ? "page" : undefined} className={cn("flex min-h-[44px] items-center gap-3 rounded-xl px-3 text-sm font-medium transition-colors", active ? "bg-accent text-primary" : "text-foreground hover:bg-muted hover:text-primary", FOCUS_RING)}>
 
-                        <Icon className="h-[18px] w-[18px] shrink-0 text-muted-foreground" aria-hidden/>
+                        <Icon className={cn("h-[18px] w-[18px] shrink-0", active ? "text-primary" : "text-muted-foreground")} aria-hidden/>
 
                         {label}
 
-                      </Link>))}
-
-                    <InstallAppButton />
+                      </Link>);
+                    })}
 
                     <BuyerChatAdminTrigger collapsed={false}/>
 
@@ -242,36 +240,6 @@ export function MobileNavbar() {
                 </div>)}
 
 
-
-                {!sellerLoading && (<div className="mt-5 border-t border-border/70 pt-4">
-
-                    <p className="px-3 pb-1 font-secondary text-[10px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
-
-                      Jualan
-
-                    </p>
-
-
-
-                    <div className="mt-1">
-
-                      {isSeller ? (<Link href="/dashboard/penjual" onClick={closeDrawer} className={cn("flex min-h-[44px] items-center gap-3 rounded-xl px-3 text-sm font-semibold text-primary transition-colors hover:bg-accent", FOCUS_RING)}>
-
-                          <LayoutDashboard className="h-[18px] w-[18px] shrink-0" aria-hidden/>
-
-                          Toko Saya
-
-                        </Link>) : (<Link href="/auth/register/penjual" onClick={closeDrawer} className={cn("flex min-h-[44px] items-center gap-3 rounded-xl px-3 text-sm font-semibold text-primary transition-colors hover:bg-accent", FOCUS_RING)}>
-
-                          <Megaphone className="h-[18px] w-[18px] shrink-0" aria-hidden/>
-
-                          Mulai Jual
-
-                        </Link>)}
-
-                    </div>
-
-                  </div>)}
 
               </nav>
 

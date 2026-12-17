@@ -26,9 +26,9 @@ test('TeamLanyardRail meneruskan id ke elemen section', () => {
 test('fakta navigasi bawah pada prompt cocok dengan MobileBottomNav', () => {
     const nav = readApp('components/shared/MobileBottomNav.tsx');
     const labels = [...nav.matchAll(/label: "([^"]+)"/g)].map((match) => match[1]);
-    assert.deepEqual(labels, ['Beranda', 'Pesanan', 'Chat', 'Profil']);
+    assert.deepEqual(labels, ['Beranda', 'Flash Sale', 'Pesanan', 'Chat', 'Toko Saya', 'Profil']);
     const prompt = buildSystemPrompt('anggota');
-    assert.match(prompt, /Navigasi bawah pada ponsel berisi Beranda, Pesanan, Chat, dan Profil\./);
+    assert.match(prompt, /Navigasi bawah pada ponsel berisi Beranda, Flash Sale, Pesanan, Chat, Toko Saya, dan Profil\./);
 });
 test('knowledge tidak menunjuk seksi profil yang tidak ada', () => {
     const knowledge = readFileSync(path.resolve(HERE, '..', 'lib', 'chatbot', 'knowledge.ts'), 'utf8');

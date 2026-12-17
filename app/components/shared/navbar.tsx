@@ -1,6 +1,7 @@
 "use client";
 import Image from "next/image";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Bell, User } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useCurrentUser } from "@/lib/current-user";
@@ -19,6 +20,8 @@ export function BuyerTopbar({ collapsed = false }: {
     const { userId } = useCurrentUser();
     const { avatarUrl } = useProfile();
     const { unreadCount } = useNotifications(userId, "buyer");
+    const pathname = usePathname();
+    const notifikasiActive = Boolean(pathname?.startsWith("/notifikasi"));
     return (<header className={cn("fixed right-0 top-0 z-[70] hidden h-16 border-b border-border bg-white transition-[left] duration-200 ease-out lg:block", collapsed
             ? BUYER_TOPBAR_OFFSET_CLASS.collapsed
             : BUYER_TOPBAR_OFFSET_CLASS.expanded)}>
@@ -30,9 +33,9 @@ export function BuyerTopbar({ collapsed = false }: {
 
         <div className="flex shrink-0 items-center gap-1">
         <IconTooltip label="Notifikasi" side="bottom">
-          <Link href="/notifikasi/pembeli" aria-label={unreadCount > 0
+          <Link href="/notifikasi/pembeli" aria-current={notifikasiActive ? "page" : undefined} aria-label={unreadCount > 0
             ? `Notifikasi, ${unreadCount} belum dibaca`
-            : "Notifikasi"} className={cn("relative flex h-10 w-10 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-primary", FOCUS_RING)}>
+            : "Notifikasi"} className={cn("relative flex h-10 w-10 items-center justify-center rounded-full transition-colors hover:bg-muted hover:text-primary", notifikasiActive ? "bg-accent text-primary" : "text-muted-foreground", FOCUS_RING)}>
 
             <Bell className="h-5 w-5" aria-hidden/>
 

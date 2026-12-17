@@ -14,7 +14,6 @@ import { useStoreChatBadge } from "@/lib/store-chat-badge";
 import { useIsCourier } from "@/hooks/use-is-courier";
 import { IconTooltip } from "./icon-tooltip";
 import { BuyerChatAdminTrigger } from "./buyer-chat-admin-dialog";
-import { InstallAppButton } from "./install-app-button";
 export const BUYER_SIDEBAR_WIDTH_CLASS = {
     collapsed: "w-[76px]",
     expanded: "w-[260px]",
@@ -86,11 +85,11 @@ function NavRow({ collapsed, active, href, title, onClick, children, icon: Icon,
     return (<IconTooltip label={label} side="right" enabled={collapsed} className="flex w-full">
 
       <Link href={href} aria-current={active ? "page" : undefined} onClick={onClick} className={cn("group flex min-h-[44px] w-full items-center gap-3 rounded-xl text-[13px] font-medium transition-colors duration-150", collapsed ? "justify-center px-0" : "px-3", active
-            ? "bg-emerald-50 font-semibold text-emerald-900"
+            ? "bg-emerald-50 font-semibold text-primary"
             : "text-charcoal-900 hover:bg-emerald-50/60 hover:text-emerald-900", FOCUS_RING)}>
 
         <span className={cn("relative flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white shadow-[0_1px_2px_0_rgba(27,77,50,0.06)] transition-colors", active
-            ? "text-emerald-900"
+            ? "text-primary"
             : "text-muted-foreground group-hover:text-emerald-800")}>
 
           <Icon className="h-[18px] w-[18px]" aria-hidden/>
@@ -229,8 +228,6 @@ export function BuyerSidebarNav({ collapsed, onToggleCollapsed, }: BuyerSidebarN
             Pengaturan
 
           </NavRow>
-
-          <InstallAppButton collapsed={collapsed} />
 
           <BuyerChatAdminTrigger collapsed={collapsed}/>
 

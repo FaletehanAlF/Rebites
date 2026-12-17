@@ -19,6 +19,12 @@ test('kartu ringkasan akun diisi dari sesi login, bukan nilai karangan', () => {
     assert.match(PAGE, /loading \? 'Memuat…'/);
     assert.doesNotMatch(PAGE, /Nama Pengguna/);
 });
+test('foto profil tampil di ringkasan pengaturan, bukan hanya inisial', () => {
+    assert.match(PAGE, /useProfile/);
+    assert.match(PAGE, /avatarUrl/);
+    assert.match(PAGE, /<Image src=\{avatarUrl\}/);
+    assert.match(PAGE, /overflow-hidden rounded-full/);
+});
 test('setiap pintasan akun punya target nyata dan tinggi sentuh memadai', () => {
     assert.match(PAGE, /href: "\/profile"/);
     assert.match(PAGE, /href: "\/alamat"/);

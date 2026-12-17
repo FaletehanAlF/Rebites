@@ -20,7 +20,8 @@ test('menu Makanan dan UMKM sudah tidak ada, Flash Sale jadi pintasan navigasi',
     assert.doesNotMatch(SIDEBAR, /title="Makanan"/);
     assert.doesNotMatch(SIDEBAR, /title="UMKM"/);
     assert.match(SIDEBAR, /title="Flash Sale"/);
-    assert.match(MOBILE_NAV, /Flash Sale/);
+    assert.match(BOTTOM_NAV, /Flash Sale/);
+    assert.doesNotMatch(MOBILE_NAV, /Flash Sale/);
     assert.doesNotMatch(BOTTOM_NAV, /"\/makanan"/);
 });
 test('menu Langganan ada di sidebar dan drawer ponsel, dan halamannya nyata', () => {

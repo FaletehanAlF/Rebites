@@ -12,6 +12,7 @@ function projectFileExists(relativePath: string): boolean {
 }
 
 const PAGE = readProjectFile('app/(app)/dashboard/penjual/[storeId]/menu/page.tsx');
+const PANEL = readProjectFile('app/components/seller/dashboard-penjual/flash-sale-panel.tsx');
 const FORM = readProjectFile('app/components/seller/tambahMenu/EditProductForm.tsx');
 const LEGACY_PAGE = readProjectFile('app/(app)/dashboard/penjual/menu/page.tsx');
 
@@ -40,13 +41,13 @@ test('rute Menu Saya tanpa id toko mengalihkan ke rute kanonik', () => {
 });
 
 test('Flash Sale disetel lewat satu ikon pensil, tanpa teks detail yang membingungkan', () => {
-    assert.match(PAGE, /aria-label=\{`Atur Flash Sale \$\{product\.name\}`\}/);
-    assert.doesNotMatch(PAGE, /Lihat detail/);
-    assert.doesNotMatch(PAGE, /Sembunyikan detail/);
-    assert.doesNotMatch(PAGE, /showDetails/);
+    assert.match(PANEL, /aria-label=\{`Atur Flash Sale \$\{product\.name\}`\}/);
+    assert.doesNotMatch(PANEL, /Lihat detail/);
+    assert.doesNotMatch(PANEL, /Sembunyikan detail/);
+    assert.doesNotMatch(PANEL, /showDetails/);
 });
 
 test('pengatur Flash Sale masih menawarkan keluar, jadi tidak ada jalan buntu', () => {
-    assert.match(PAGE, /Keluar dari Flash Sale/);
-    assert.match(PAGE, /removeFlashSale\(product\.id\)/);
+    assert.match(PANEL, /Keluar dari Flash Sale/);
+    assert.match(PANEL, /removeFlashSale\(product\.id\)/);
 });

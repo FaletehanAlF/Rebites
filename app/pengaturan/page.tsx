@@ -2,9 +2,11 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { ArrowRight, Coins, KeyRound, MapPin, PanelLeftClose, PanelLeftOpen, Store, User } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useCurrentUser } from '@/lib/current-user';
+import { useProfile } from '@/hooks/use-profile';
 import { RequireAuth } from '@/app/components/auth/require-auth';
 import { BuyerShell, getSidebarCollapsedPreference, setSidebarCollapsedPreference, SIDEBAR_COLLAPSED_CHANGED_EVENT } from '@/app/components/shared/buyer-shell';
 
@@ -45,6 +47,7 @@ const ACCOUNT_LINKS = [
 
 function PengaturanView() {
     const { user, loading } = useCurrentUser();
+    const { avatarUrl } = useProfile();
     const [compactSidebar, setCompactSidebar] = useState(false);
 
     useEffect(() => {
@@ -82,8 +85,12 @@ function PengaturanView() {
                         Kelola profil, alamat, dan preferensi tampilan akunmu.
                     </p>
                     <div className="mt-5 flex items-center gap-3.5 rounded-2xl border border-hairline bg-white p-4">
-                        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary text-lg font-bold text-primary-foreground-strong">
-                            {initial}
+                        <span className="relative flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary text-lg font-bold text-primary-foreground-strong">
+                            {avatarUrl ? (
+                                <Image src={avatarUrl} alt={name} fill sizes="48px" unoptimized className="object-cover" />
+                            ) : (
+                                initial
+                            )}
                         </span>
                         <div className="min-w-0">
                             <p className="truncate text-sm font-bold text-charcoal-900">

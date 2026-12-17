@@ -1,5 +1,6 @@
 'use client';
 import { useState, type ReactNode } from 'react';
+import { useRouter } from 'next/navigation';
 import { Headset } from 'lucide-react';
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from '@/app/components/ui/dialog';
 import { ChatAdminCard } from '@/app/components/pengaturan/chat-admin-card';
@@ -10,7 +11,16 @@ export function BuyerChatAdminDialog({ children }: {
     children: ReactNode;
 }) {
     const [open, setOpen] = useState(false);
-    return (<Dialog open={open} onOpenChange={setOpen}>
+    const router = useRouter();
+    // Di ponsel popup diganti halaman sendiri agar mengetik lebih nyaman.
+    const handleOpenChange = (next: boolean) => {
+        if (next && typeof window !== 'undefined' && window.matchMedia('(max-width: 1023px)').matches) {
+            router.push('/chat/admin');
+            return;
+        }
+        setOpen(next);
+    };
+    return (<Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild>{children}</DialogTrigger>
       <DialogContent className="max-w-[min(42rem,calc(100vw-2rem))] overflow-hidden p-0 sm:max-w-[42rem] [&>section]:max-h-[88dvh] [&>section]:overflow-y-auto">
         <DialogTitle className="sr-only">Chat Admin ReBites</DialogTitle>

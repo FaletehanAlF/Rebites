@@ -557,7 +557,7 @@ PAKET LANGGANAN PENJUAL
 ${subscriptionFacts().join('\n')}
 
 CATATAN PENTING
-- Navigasi bawah pada ponsel berisi Beranda, Pesanan, Chat, dan Profil.
+- Navigasi bawah pada ponsel berisi Beranda, Flash Sale, Pesanan, Chat, Toko Saya, dan Profil.
 - Penjual membuka dashboard lewat menu samping "Toko Saya" pada akun yang memiliki toko. Akun tanpa toko melihat "Mulai Jualan" menuju /auth/register/penjual.
 - Kamu tidak dapat melihat data akun, pesanan, atau pesan pribadi penanya. Bila ditanya soal pesanan tertentu, arahkan ke menu Pesanan (/riwayatPesanan) atau ke penjual terkait.
 

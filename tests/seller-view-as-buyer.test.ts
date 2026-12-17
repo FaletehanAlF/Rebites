@@ -8,6 +8,7 @@ function readProjectFile(relativePath: string): string {
 const SELLER_SIDEBAR = readProjectFile('app/components/seller/dashboard-penjual/Sidebar.tsx');
 const BUYER_SIDEBAR = readProjectFile('app/components/shared/profile-sidebar-nav.tsx');
 const BUYER_MOBILE_NAV = readProjectFile('app/components/shared/MobileNavbar.tsx');
+const BUYER_BOTTOM_NAV = readProjectFile('app/components/shared/MobileBottomNav.tsx');
 test('sidebar penjual punya satu jalan masuk ke beranda pembeli', () => {
     assert.match(SELLER_SIDEBAR, /Lihat sebagai Pembeli/);
     assert.match(SELLER_SIDEBAR, /href="\/home"/);
@@ -32,8 +33,9 @@ test('sidebar penjual tetap hanya menautkan Panel Admin untuk admin', () => {
 test('penjual tidak terjebak di sisi pembeli: ada jalan kembali', () => {
     assert.match(BUYER_SIDEBAR, /isSeller \? "\/dashboard\/penjual"/);
     assert.match(BUYER_SIDEBAR, /Toko Saya/);
-    assert.match(BUYER_MOBILE_NAV, /Toko Saya/);
-    assert.match(BUYER_MOBILE_NAV, /href="\/dashboard\/penjual"/);
+    assert.match(BUYER_BOTTOM_NAV, /Toko Saya/);
+    assert.match(BUYER_BOTTOM_NAV, /isSeller \? "\/dashboard\/penjual"/);
+    assert.doesNotMatch(BUYER_MOBILE_NAV, /Toko Saya/);
 });
 test('beranda penjual dan pembeli memang dua halaman berbeda', () => {
     assert.match(SELLER_SIDEBAR, /sellerStorePath\(storeId/);

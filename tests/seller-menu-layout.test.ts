@@ -6,20 +6,29 @@ function readProjectFile(relativePath: string): string {
     return readFileSync(fileURLToPath(new URL(`../${relativePath}`, import.meta.url)), 'utf8');
 }
 const PAGE = readProjectFile('app/(app)/dashboard/penjual/[storeId]/menu/page.tsx');
-test('satu kartu pembuka, bukan tiga kotak bertumpuk', () => {
-    assert.match(PAGE, /function FlashSaleSummaryRow\(/);
-    assert.match(PAGE, /<FlashSaleSummaryRow plan=\{plan\} quota=\{flashQuota\} used=\{flashUsed\}\/>/);
-    assert.doesNotMatch(PAGE, /FlashSaleSectionHeader/);
-    assert.doesNotMatch(PAGE, /rounded-2xl bg-secondary p-4/);
+const PANEL = readProjectFile('app/components/seller/dashboard-penjual/flash-sale-panel.tsx');
+const EDIT_PAGE = readProjectFile('app/components/seller/tambahMenu/EditMenuPage.tsx');
+const EDIT_FORM = readProjectFile('app/components/seller/tambahMenu/EditProductForm.tsx');
+test('kartu menu ringkas: hanya info produk dan satu tombol Edit Produk', () => {
+    assert.doesNotMatch(PAGE, /FlashSaleSummaryRow/);
+    assert.doesNotMatch(PAGE, /siap dipesan/);
+    assert.doesNotMatch(PAGE, /<StockEditor/);
+    assert.doesNotMatch(PAGE, /<TimeEditor/);
+    assert.match(PAGE, /Edit Produk/);
 });
-test('panel Flash Sale di kartu produk dipisah garis, bukan kotak bersarang', () => {
-    assert.match(PAGE, /<div className="mt-3 border-t border-border\/70 pt-3">/);
-    assert.match(PAGE, /mt-3 space-y-2 border-t border-border\/70 pt-3/);
-    assert.doesNotMatch(PAGE, /<div className="mt-3 rounded-2xl bg-secondary p-3">/);
+test('panel Flash Sale dipisah ke komponennya dan dipakai di halaman edit', () => {
+    assert.match(PANEL, /export function FlashSalePanel/);
+    assert.match(EDIT_PAGE, /<FlashSalePanel/);
+    assert.match(PANEL, /<FlashStatusBadge status=\{status\}\/>/);
+    assert.doesNotMatch(PANEL, /'Akan Datang'/);
 });
-test('status Flash Sale diumumkan sekali saja', () => {
-    assert.doesNotMatch(PAGE, /'Akan Datang'/);
-    assert.match(PAGE, /<FlashStatusBadge status=\{status\}\/>/);
+test('semua pengaturan produk dikumpulkan di satu halaman edit', () => {
+    assert.match(EDIT_PAGE, /<EditProductForm/);
+    assert.match(EDIT_PAGE, /extra=\{/);
+    assert.match(EDIT_FORM, /\{extra\}/);
+    assert.match(EDIT_PAGE, /Jadikan Unggulan|Lepas dari Unggulan/);
+    assert.match(EDIT_PAGE, /Hapus Produk/);
+    assert.match(EDIT_PAGE, /countFlashSaleProducts/);
 });
 test('berkas halaman tidak mengekspor apa pun selain default', () => {
     const exported = PAGE.split('\n').filter((line) => line.startsWith('export '));

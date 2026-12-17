@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { Headset } from 'lucide-react';
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from '@/app/components/ui/dialog';
 import { IconTooltip } from '@/app/components/shared/icon-tooltip';
@@ -10,7 +11,15 @@ export function ChatAdminDialog({ collapsed }: {
     collapsed: boolean;
 }) {
     const [open, setOpen] = useState(false);
-    return (<Dialog open={open} onOpenChange={setOpen}>
+    const router = useRouter();
+    const handleOpenChange = (next: boolean) => {
+        if (next && typeof window !== 'undefined' && window.matchMedia('(max-width: 1023px)').matches) {
+            router.push('/chat/admin');
+            return;
+        }
+        setOpen(next);
+    };
+    return (<Dialog open={open} onOpenChange={handleOpenChange}>
       <IconTooltip label="Chat Admin" side="right" enabled={collapsed} className="flex w-full">
         <DialogTrigger asChild>
           <button type="button" className={cn('group flex min-h-[44px] w-full items-center gap-3 rounded-xl text-[13px] font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-white', collapsed ? 'justify-center px-0' : 'px-3', 'text-charcoal-900 hover:bg-emerald-50/60 hover:text-emerald-900')}>

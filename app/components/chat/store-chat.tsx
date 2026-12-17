@@ -237,6 +237,16 @@ export function StoreChatLayout({ mode, storeId, activeThreadId }: {
           </label>
         </div>
         <div className="min-h-0 flex-1 space-y-1 overflow-y-auto px-2 pb-[calc(0.75rem+env(safe-area-inset-bottom))] md:px-3 md:pb-4">
+          <Link href="/chat/admin" className="mb-1 flex min-h-[76px] items-center gap-3 rounded-xl border border-primary/15 bg-accent/40 px-3 py-2.5 transition-colors hover:bg-accent/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <ChatAvatar name="ReBites Admin" src="/logo.avif"/>
+            <span className="min-w-0 flex-1">
+              <span className="flex items-center gap-2">
+                <span className="truncate text-sm font-semibold text-foreground">ReBites Admin</span>
+                <span className="ml-auto shrink-0 rounded-full bg-primary/10 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wide text-primary">Admin</span>
+              </span>
+              <span className="mt-0.5 block truncate text-xs text-muted-foreground">Bantuan pesanan, pembayaran, dan akun.</span>
+            </span>
+          </Link>
           {loading ? (
               Array.from({ length: 4 }).map((_, index) => (<Skeleton key={index} className="h-[76px] rounded-xl"/>))
           ) : error && threads.length === 0 ? (

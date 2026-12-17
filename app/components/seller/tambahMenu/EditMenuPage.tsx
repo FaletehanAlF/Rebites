@@ -3,14 +3,25 @@
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, Crown, Trash2 } from 'lucide-react';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/app/components/ui/dialog';
 import { SellerShell } from '@/app/components/seller/dashboard-penjual/SellerShell';
+import { FlashSalePanel } from '@/app/components/seller/dashboard-penjual/flash-sale-panel';
 import { Skeleton } from '@/app/components/ui/skeleton';
 import { EditProductForm } from './EditProductForm';
-import { getSellerProductById, type SellerProduct } from '@/lib/product-storage';
+import {
+  deleteSellerProduct,
+  getSellerProductById,
+  patchSellerProduct,
+  type SellerProduct,
+} from '@/lib/product-storage';
+import { countFlashSaleProducts, getFlashQuota } from '@/lib/flash-sale';
+import { useSellerPlan } from '@/lib/seller-plan';
 import { sellerStorePath } from '@/lib/seller-store-path';
 import { useStoreRouteId } from '@/hooks/use-store-route-id';
+import { useSellerStatus } from '@/hooks/seller/use-seller-status';
+import { useStoreProducts } from '@/hooks/seller/use-store-products';
+import { cn } from '@/lib/utils';
 
 export function EditMenuPage() {
   const router = useRouter();
@@ -18,12 +29,19 @@ export function EditMenuPage() {
   const productId = typeof params?.id === 'string' ? params.id : '';
   const routeStoreId = useStoreRouteId();
   const backHref = sellerStorePath(routeStoreId, 'menu');
+  const { plan } = useSellerPlan();
+  const { storeId, storeSlug } = useSellerStatus();
+  const { products } = useStoreProducts(storeSlug ?? storeId ?? '');
+  const flashQuota = getFlashQuota(plan);
+  const flashUsed = countFlashSaleProducts(products);
 
   const [product, setProduct] = useState<SellerProduct | null>(null);
   const [loading, setLoading] = useState(true);
   const [fokusBerat, setFokusBerat] = useState(false);
   const [dirty, setDirty] = useState(false);
   const [target, setTarget] = useState<string | null>(null);
+  const [flashBlocked, setFlashBlocked] = useState(false);
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
 
   useEffect(() => {
     setFokusBerat(new URLSearchParams(window.location.search).get('fokus') === 'berat');
@@ -49,6 +67,12 @@ export function EditMenuPage() {
     return () => window.removeEventListener('beforeunload', onBeforeUnload);
   }, [dirty]);
 
+  useEffect(() => {
+    if (!flashBlocked) return;
+    const timeout = window.setTimeout(() => setFlashBlocked(false), 4000);
+    return () => window.clearTimeout(timeout);
+  }, [flashBlocked]);
+
   const pergi = (href: string) => {
     if (dirty) {
       setTarget(href);
@@ -57,6 +81,23 @@ export function EditMenuPage() {
     router.push(href);
   };
   const kembali = useCallback(() => pergi(backHref), [dirty, backHref, router]);
+
+  const handleToggleFeatured = async () => {
+    if (!product) return;
+    const next = !product.featured;
+    setProduct({ ...product, featured: next });
+    await patchSellerProduct(product.id, { featured: next });
+  };
+
+  const handleDelete = async () => {
+    if (!product) return;
+    if (!confirmingDelete) {
+      setConfirmingDelete(true);
+      return;
+    }
+    await deleteSellerProduct(product.id);
+    router.push(backHref);
+  };
 
   return (
     <SellerShell>
@@ -105,6 +146,53 @@ export function EditMenuPage() {
             onDone={kembali}
             onCancel={kembali}
             initialShowAdvanced={fokusBerat}
+            extra={
+              <div className="space-y-4 border-t border-border pt-4">
+                <FlashSalePanel
+                  product={product}
+                  quota={flashQuota}
+                  used={flashUsed}
+                  onUpgradeClick={() => router.push(sellerStorePath(routeStoreId, 'langganan'))}
+                  onQuotaBlocked={() => setFlashBlocked(true)}
+                />
+                {flashBlocked && (
+                  <p className="inline-flex items-center gap-1.5 rounded-lg bg-primary/15 px-3 py-2 text-[11px] font-medium text-foreground">
+                    Kuota Flash Sale paketmu sudah penuh. Lepas produk lain atau upgrade paket.
+                  </p>
+                )}
+                <div className="flex flex-wrap items-center gap-2">
+                  {plan.featuredPromo && (
+                    <button
+                      type="button"
+                      onClick={() => void handleToggleFeatured()}
+                      className={cn(
+                        'inline-flex min-h-[40px] items-center gap-1.5 rounded-full px-4 text-xs font-semibold transition-colors',
+                        product.featured
+                          ? 'bg-primary text-white hover:bg-primary-dark'
+                          : 'border border-primary/50 text-primary hover:bg-primary/5'
+                      )}
+                    >
+                      <Crown aria-hidden className="h-3.5 w-3.5" />
+                      {product.featured ? 'Lepas dari Unggulan' : 'Jadikan Unggulan'}
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => void handleDelete()}
+                    onBlur={() => setConfirmingDelete(false)}
+                    className={cn(
+                      'ml-auto inline-flex min-h-[40px] items-center gap-1.5 rounded-full px-4 text-xs font-semibold transition-colors',
+                      confirmingDelete
+                        ? 'bg-destructive text-white'
+                        : 'border border-destructive/30 text-destructive hover:bg-destructive/10'
+                    )}
+                  >
+                    <Trash2 aria-hidden className="h-3.5 w-3.5" />
+                    {confirmingDelete ? 'Klik lagi untuk hapus' : 'Hapus Produk'}
+                  </button>
+                </div>
+              </div>
+            }
           />
         </div>
       )}

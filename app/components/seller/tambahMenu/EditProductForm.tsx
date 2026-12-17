@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import type { ReactNode } from 'react';
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import {
@@ -67,11 +68,13 @@ export function EditProductForm({
   onDone,
   onCancel,
   initialShowAdvanced = false,
+  extra,
 }: {
   product: SellerProduct | null;
   onDone: () => void;
   onCancel: () => void;
   initialShowAdvanced?: boolean;
+  extra?: ReactNode;
 }) {
   const [name, setName] = useState('');
   const [photos, setPhotos] = useState<string[]>([]);
@@ -473,6 +476,7 @@ export function EditProductForm({
           )}
         </div>
 
+        {extra}
         {error && (
           <p className="rounded-xl bg-destructive/10 px-2.5 py-1.5 text-[11px] font-medium text-destructive">
             {error}
