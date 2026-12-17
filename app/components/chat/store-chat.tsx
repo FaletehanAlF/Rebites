@@ -7,6 +7,7 @@ import { supabase } from '@/lib/supabase';
 import { fetchWithAuth } from '@/lib/auth-token';
 import { cn } from '@/lib/utils';
 import { Skeleton } from '@/app/components/ui/skeleton';
+import { ChatAdminCard } from '@/app/components/pengaturan/chat-admin-card';
 import { sellerStorePath } from '@/lib/seller-store-path';
 
 export type ChatMode = 'buyer' | 'seller';
@@ -87,6 +88,7 @@ export function StoreChatLayout({ mode, storeId, activeThreadId }: {
     const [menuOpen, setMenuOpen] = useState(false);
     const [clearing, setClearing] = useState(false);
     const [confirmClear, setConfirmClear] = useState(false);
+    const [adminActive, setAdminActive] = useState(false);
     const messageListRef = useRef<HTMLDivElement | null>(null);
     const loadThreads = useCallback(async () => {
         try {
@@ -214,7 +216,7 @@ export function StoreChatLayout({ mode, storeId, activeThreadId }: {
     };
     const filtered = threads.filter((thread) => thread.shopName.toLowerCase().includes(query.trim().toLowerCase()));
     return (<main className={cn('flex min-h-[420px] overflow-hidden bg-secondary lg:h-[calc(100dvh-4rem)]', mode === 'seller' ? 'h-[calc(100dvh-8rem)]' : 'h-[calc(100dvh-3.5rem)]')}>
-      <section className={cn('flex min-h-0 w-full flex-col border-r border-border bg-white md:w-[340px] md:shrink-0 lg:w-[380px]', activeThreadId && 'hidden md:flex')}>
+      <section className={cn('flex min-h-0 w-full flex-col border-r border-border bg-white md:w-[340px] md:shrink-0 lg:w-[380px]', (activeThreadId || adminActive) && 'hidden md:flex')}>
         <div className="shrink-0 px-4 pb-3 pt-4 lg:pt-6">
           <div className="flex items-center gap-2">
             <button type="button" onClick={() => router.push('/home')} aria-label="Kembali ke beranda" className="flex h-10 w-10 items-center justify-center rounded-full text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary md:hidden">
@@ -237,7 +239,7 @@ export function StoreChatLayout({ mode, storeId, activeThreadId }: {
           </label>
         </div>
         <div className="min-h-0 flex-1 space-y-1 overflow-y-auto px-2 pb-[calc(0.75rem+env(safe-area-inset-bottom))] md:px-3 md:pb-4">
-          <Link href="/chat/admin" className="mb-1 flex min-h-[76px] items-center gap-3 rounded-xl border border-primary/15 bg-accent/40 px-3 py-2.5 transition-colors hover:bg-accent/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <button type="button" onClick={() => { setAdminActive(true); setMenuOpen(false); }} aria-current={adminActive ? 'page' : undefined} className={cn('mb-1 flex min-h-[76px] w-full items-center gap-3 rounded-xl border border-primary/15 px-3 py-2.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary', adminActive ? 'bg-accent' : 'bg-accent/40 hover:bg-accent/70')}>
             <ChatAvatar name="ReBites Admin" src="/logo.avif"/>
             <span className="min-w-0 flex-1">
               <span className="flex items-center gap-2">
@@ -246,7 +248,7 @@ export function StoreChatLayout({ mode, storeId, activeThreadId }: {
               </span>
               <span className="mt-0.5 block truncate text-xs text-muted-foreground">Bantuan pesanan, pembayaran, dan akun.</span>
             </span>
-          </Link>
+          </button>
           {loading ? (
               Array.from({ length: 4 }).map((_, index) => (<Skeleton key={index} className="h-[76px] rounded-xl"/>))
           ) : error && threads.length === 0 ? (
@@ -261,7 +263,7 @@ export function StoreChatLayout({ mode, storeId, activeThreadId }: {
               </div>
           ) : filtered.map((thread) => {
               const href = chatThreadHref(mode, thread.id, storeId);
-              return (<Link key={thread.id} href={href} aria-current={pathname === href ? 'page' : undefined} className={cn('flex min-h-[76px] items-center gap-3 rounded-xl px-3 py-2.5 transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary', pathname === href ? 'bg-accent/70' : 'bg-white')}>
+              return (<Link key={thread.id} href={href} onClick={() => setAdminActive(false)} aria-current={pathname === href ? 'page' : undefined} className={cn('flex min-h-[76px] items-center gap-3 rounded-xl px-3 py-2.5 transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary', pathname === href ? 'bg-accent/70' : 'bg-white')}>
                 <ChatAvatar name={thread.shopName} src={thread.shopLogo}/>
                 <span className="min-w-0 flex-1">
                   <span className="flex items-center gap-2">
@@ -277,8 +279,20 @@ export function StoreChatLayout({ mode, storeId, activeThreadId }: {
           })}
         </div>
       </section>
-      <section className={cn('flex min-h-0 min-w-0 flex-1 flex-col bg-secondary', !activeThreadId && 'hidden md:flex')}>
-        {!activeThreadId ? (
+      <section className={cn('flex min-h-0 min-w-0 flex-1 flex-col bg-secondary', !activeThreadId && !adminActive && 'hidden md:flex')}>
+        {adminActive ? (
+            <div className="flex h-full min-h-0 flex-col">
+              <div className="flex shrink-0 items-center gap-2 border-b border-border bg-white px-3 py-2 md:hidden">
+                <button type="button" onClick={() => setAdminActive(false)} aria-label="Kembali ke daftar chat" className="flex h-10 w-10 items-center justify-center rounded-full text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                  <ArrowLeft className="h-5 w-5" aria-hidden/>
+                </button>
+                <span className="text-sm font-semibold text-foreground">ReBites Admin</span>
+              </div>
+              <div className="min-h-0 flex-1">
+                <ChatAdminCard embedded />
+              </div>
+            </div>
+        ) : !activeThreadId ? (
             <div className="flex h-full flex-col items-center justify-center gap-3 p-8 text-center">
               <span className="flex h-14 w-14 items-center justify-center rounded-full bg-accent text-primary">
                 <MessageCircle className="h-6 w-6" aria-hidden/>

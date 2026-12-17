@@ -167,7 +167,7 @@ test('penjual membuka chat admin dari halaman chat, bukan menu ganda di sidebar'
     assert.doesNotMatch(sidebar, /ChatAdminDialog/);
     assert.match(sidebar, /label: 'Profil Toko'/);
     assert.doesNotMatch(sidebar, /sellerStorePath\(storeId, 'bantuan'\)/);
-    assert.match(storeChat, /href="\/chat\/admin"/);
+    assert.match(storeChat, /setAdminActive\(true\)/);
     assert.match(storeChat, /ReBites Admin/);
     assert.equal(sidebar.includes('/dashboard/admin/chat'), false);
     assert.equal(mobile.includes('/dashboard/admin/chat'), false);

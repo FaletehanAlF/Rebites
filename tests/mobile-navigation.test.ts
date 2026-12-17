@@ -95,9 +95,11 @@ test('chat admin punya halaman sendiri dan kontak ReBites paling atas di daftar 
     assert.match(ADMIN_PAGE, /ChatAdminPageView/);
     assert.match(ADMIN_VIEW, /ChatAdminCard embedded/);
     assert.match(ADMIN_VIEW, /hidden w-\[320px\]/);
-    assert.match(STORE_CHAT, /href="\/chat\/admin"/);
+    assert.match(STORE_CHAT, /setAdminActive\(true\)/);
+    assert.match(STORE_CHAT, /<ChatAdminCard embedded \/>/);
+    assert.doesNotMatch(STORE_CHAT, /href="\/chat\/admin"/);
     assert.match(STORE_CHAT, /ReBites Admin/);
-    const adminRow = STORE_CHAT.indexOf('href="/chat/admin"');
+    const adminRow = STORE_CHAT.indexOf('setAdminActive(true)');
     const threadMap = STORE_CHAT.indexOf('filtered.map((thread)');
     assert.ok(adminRow > 0 && threadMap > adminRow, 'kontak admin harus dirender sebelum daftar toko');
     assert.match(ADMIN_CARD, /fromUser \? 'flex justify-end'/);
