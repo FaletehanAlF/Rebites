@@ -140,7 +140,7 @@ export function EditMenuPage() {
           </Link>
         </div>
       ) : (
-        <div className="mt-4 max-w-2xl rounded-2xl border border-border bg-white p-4 sm:p-5" onChangeCapture={() => setDirty(true)}>
+        <div className="mx-auto mt-4 w-full max-w-3xl rounded-2xl border border-border bg-white p-5 sm:p-6" onChangeCapture={() => setDirty(true)}>
           <EditProductForm
             product={product}
             onDone={kembali}

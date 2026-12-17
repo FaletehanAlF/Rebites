@@ -77,3 +77,30 @@ test('filter notifikasi sejajar satu baris dan bisa digeser ke samping', () => {
     assert.match(NOTIFICATION_VIEW, /shrink-0 snap-start rounded-full/);
     assert.doesNotMatch(NOTIFICATION_VIEW, /flex flex-wrap gap-2" role="tablist"/);
 });
+
+test('aksi notifikasi sejajar di tengah pada ponsel dan konfirmasi berupa dialog', () => {
+    assert.match(NOTIFICATION_VIEW, /justify-center gap-2 sm:w-auto sm:justify-end/);
+    assert.match(NOTIFICATION_VIEW, /aria-haspopup="dialog"/);
+    assert.match(NOTIFICATION_VIEW, /<Dialog open=\{confirmClear\} onOpenChange=\{setConfirmClear\}>/);
+    assert.match(NOTIFICATION_VIEW, /Hapus semua notifikasi\?/);
+});
+
+test('chat admin punya halaman sendiri dan kontak ReBites paling atas di daftar chat', () => {
+    const ADMIN_PAGE = baca('app/(app)/chat/admin/page.tsx');
+    const ADMIN_VIEW = baca('app/components/chat/chat-admin-page-view.tsx');
+    const STORE_CHAT = baca('app/components/chat/store-chat.tsx');
+    const ADMIN_CARD = baca('app/components/pengaturan/chat-admin-card.tsx');
+    const BUYER_DIALOG = baca('app/components/shared/buyer-chat-admin-dialog.tsx');
+    assert.match(ADMIN_PAGE, /RequireAuth/);
+    assert.match(ADMIN_PAGE, /ChatAdminPageView/);
+    assert.match(ADMIN_VIEW, /ChatAdminCard embedded/);
+    assert.match(ADMIN_VIEW, /hidden w-\[320px\]/);
+    assert.match(STORE_CHAT, /href="\/chat\/admin"/);
+    assert.match(STORE_CHAT, /ReBites Admin/);
+    const adminRow = STORE_CHAT.indexOf('href="/chat/admin"');
+    const threadMap = STORE_CHAT.indexOf('filtered.map((thread)');
+    assert.ok(adminRow > 0 && threadMap > adminRow, 'kontak admin harus dirender sebelum daftar toko');
+    assert.match(ADMIN_CARD, /fromUser \? 'flex justify-end'/);
+    assert.match(BUYER_DIALOG, /matchMedia\('\(max-width: 1023px\)'\)/);
+    assert.match(BUYER_DIALOG, /router.push\('\/chat\/admin'\)/);
+});

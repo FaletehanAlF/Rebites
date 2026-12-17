@@ -5,7 +5,6 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Eye, LayoutGrid, LogOut, MessageCircle, PanelLeftClose, PanelLeftOpen, ShieldCheck, ShoppingBag, Star, Store, TrendingUp, Utensils, X, } from 'lucide-react';
-import { ChatAdminDialog } from '@/app/components/seller/dashboard-penjual/chat-admin-dialog';
 import type { LucideIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useIsAdminAccount } from '@/hooks/use-is-admin-account';
@@ -199,10 +198,6 @@ function SidebarContent({ onClose, storeId, collapsed, onToggleCollapsed, hideBo
         <div className="space-y-1">
 
         {visibleNavItems.map((item) => (<NavItemLink key={item.id} item={item} collapsed={collapsed} onClose={onClose}/>))}
-
-        <div className="pt-1">
-          <ChatAdminDialog collapsed={collapsed}/>
-        </div>
 
         </div>
 

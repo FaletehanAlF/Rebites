@@ -64,7 +64,7 @@ export function BuyerNotificationView() {
           </p>
         </div>
 
-        <div className="flex w-full flex-wrap items-center justify-end gap-2 sm:w-auto">
+        <div className="flex w-full flex-wrap items-center justify-center gap-2 sm:w-auto sm:justify-end">
           {unreadCount > 0 && (
             <button
               type="button"
@@ -97,7 +97,7 @@ export function BuyerNotificationView() {
               Hanya notifikasi milik akunmu yang dihapus. Notifikasi pengguna lain tidak tersentuh.
             </DialogDescription>
           </DialogHeader>
-          <div className="mt-4 flex justify-end gap-2">
+          <div className="mt-4 flex flex-wrap justify-center gap-2 sm:justify-end">
             <button type="button" onClick={() => setConfirmClear(false)} className="min-h-[40px] rounded-full border border-border bg-white px-4 text-xs font-semibold text-foreground">
               Batal
             </button>

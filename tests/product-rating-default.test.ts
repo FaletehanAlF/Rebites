@@ -61,3 +61,14 @@ test('perform a toko menampilkan grafik pengunjung nyata tanpa statistik penjual
     assert.match(PENGUNJUNG, /TooltipPengunjung/);
     assert.match(PENGUNJUNG, /Belum ada kunjungan pada rentang ini/);
 });
+test('teks bantuan lama dihapus dan syarat verifikasi dijelaskan per baris', () => {
+    const PENGUNJUNG = baca('app/components/seller/dashboard-penjual/StoreVisitorCard.tsx');
+    const KARTU = baca('app/components/seller/dashboard-penjual/SellerActionCard.tsx');
+    const LAPORAN = baca('app/components/seller/dashboard-penjual/DetailedReportCard.tsx');
+    assert.doesNotMatch(PENGUNJUNG, /Angka diperbarui otomatis/);
+    assert.doesNotMatch(KARTU, /Status terverifikasi ditetapkan admin/);
+    assert.doesNotMatch(LAPORAN, /Rentang &ldquo;Semua&rdquo;/);
+    assert.match(KARTU, /Penuhi ketiganya untuk mendapat badge Terverifikasi/);
+    assert.match(KARTU, /menu lolos verifikasi admin/);
+    assert.match(KARTU, /aria-label=\{`\$\{item\.label\}: \$\{shownValue\} dari \$\{item\.target\}`\}/);
+});

@@ -225,9 +225,6 @@ export function StoreVisitorCard() {
               </AreaChart>
             </ResponsiveContainer>
           </div>)}
-          <p className="mt-3 text-[11px] leading-relaxed text-muted-foreground">
-            Angka diperbarui otomatis. Kunjungan admin tidak dihitung.
-          </p>
         </div>
       </>) : null}
     </Card>);

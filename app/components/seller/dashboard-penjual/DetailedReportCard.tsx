@@ -197,13 +197,6 @@ export function DetailedReportCard() {
       )}
 
       <SellerReportTable report={report} className="mt-3" />
-
-      <p className="mt-3 text-[11px] leading-relaxed text-muted-foreground">
-        Rentang &ldquo;Semua&rdquo; memuat seluruh riwayat tokomu sejak pesanan
-        pertama. Ekspor Excel memuat rekap per bulan dan rincian harian pada
-        rentang yang sedang dipilih
-        {sellerReportPeriodDays(period) === null ? '.' : ` (${PERIOD_HINT[period]}).`}
-      </p>
     </Card>
   );
 }

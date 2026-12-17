@@ -146,9 +146,9 @@ export function VerificationProgressCard() {
     }, [products, orders, productsHydrated, ordersHydrated]);
 
     const items = [
-        { label: `Menu disetujui (minimal ${VERIFICATION_MIN_PRODUCTS})`, value: state.products, target: VERIFICATION_MIN_PRODUCTS, done: state.products >= VERIFICATION_MIN_PRODUCTS },
-        { label: `Pesanan selesai (lebih dari ${VERIFICATION_MIN_ORDERS})`, value: state.orders, target: VERIFICATION_MIN_ORDERS + 1, done: state.orders > VERIFICATION_MIN_ORDERS },
-        { label: `Rating ulasan (minimal ${VERIFICATION_MIN_RATING})`, value: state.rating ?? 0, target: VERIFICATION_MIN_RATING, done: state.rating !== null && state.rating >= VERIFICATION_MIN_RATING },
+        { label: 'Menu disetujui', hint: `Minimal ${VERIFICATION_MIN_PRODUCTS} menu lolos verifikasi admin`, value: state.products, target: VERIFICATION_MIN_PRODUCTS, done: state.products >= VERIFICATION_MIN_PRODUCTS },
+        { label: 'Pesanan selesai', hint: `Lebih dari ${VERIFICATION_MIN_ORDERS} pesanan berhasil diselesaikan`, value: state.orders, target: VERIFICATION_MIN_ORDERS + 1, done: state.orders > VERIFICATION_MIN_ORDERS },
+        { label: 'Rating ulasan', hint: `Minimal ${VERIFICATION_MIN_RATING} dari ulasan pembeli`, value: state.rating ?? 0, target: VERIFICATION_MIN_RATING, done: state.rating !== null && state.rating >= VERIFICATION_MIN_RATING },
     ];
     const ready = items.every((item) => item.done);
 
@@ -162,6 +162,9 @@ export function VerificationProgressCard() {
                     <h2 className="mt-1 font-display text-lg font-medium tracking-tight text-primary">
                         {ready ? 'Toko memenuhi syarat' : 'Lengkapi syarat verifikasi'}
                     </h2>
+                    <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                        Penuhi ketiganya untuk mendapat badge Terverifikasi.
+                    </p>
                 </div>
                 <span className={`inline-flex min-h-[32px] items-center gap-1.5 rounded-full px-3 text-[11px] font-semibold ${ready ? 'bg-primary text-primary-foreground' : 'bg-secondary text-foreground'}`}>
                     <BadgeCheck className="h-3.5 w-3.5" aria-hidden />
@@ -172,32 +175,38 @@ export function VerificationProgressCard() {
             {!state.loaded ? (
                 <div className="mt-4 space-y-2">
                     {[0, 1, 2].map((i) => (
-                        <Skeleton key={i} className="h-10 rounded-xl bg-muted" />
+                        <Skeleton key={i} className="h-20 rounded-xl bg-muted" />
                     ))}
                 </div>
             ) : (
-                <ul className="mt-4 space-y-3">
-                    {items.map((item) => (
-                        <li key={item.label}>
-                            <div className="flex items-baseline justify-between gap-2 text-xs">
-                                <span className="min-w-0 flex-1 text-foreground">{item.label}</span>
-                                <span className="shrink-0 font-bold tabular-nums text-primary">
-                                    {typeof item.value === 'number' && !Number.isInteger(item.value) ? item.value.toFixed(1) : item.value}
-                                </span>
-                            </div>
-                            <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-muted" role="img" aria-label={item.label}>
-                                <div
-                                    className={`h-full rounded-full ${item.done ? 'bg-primary' : 'bg-primary/40'}`}
-                                    style={{ width: `${Math.min(100, Math.max(0, (item.value / item.target) * 100))}%` }}
-                                />
-                            </div>
-                        </li>
-                    ))}
+                <ul className="mt-4 space-y-2.5">
+                    {items.map((item, index) => {
+                        const percent = Math.min(100, Math.max(0, (item.value / item.target) * 100));
+                        const shownValue = typeof item.value === 'number' && !Number.isInteger(item.value) ? item.value.toFixed(1) : item.value;
+                        return (
+                            <li key={item.label} className="rounded-xl border border-border bg-white p-3">
+                                <div className="flex items-start gap-2.5">
+                                    <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[10px] font-bold ${item.done ? 'bg-primary text-white' : 'bg-secondary text-muted-foreground'}`} aria-hidden>
+                                        {item.done ? <CheckCircle2 className="h-3.5 w-3.5" /> : index + 1}
+                                    </span>
+                                    <div className="min-w-0 flex-1">
+                                        <div className="flex items-baseline justify-between gap-2">
+                                            <p className="text-xs font-semibold text-foreground">{item.label}</p>
+                                            <p className="shrink-0 text-xs font-bold tabular-nums text-primary">
+                                                {shownValue} / {item.target}
+                                            </p>
+                                        </div>
+                                        <p className="mt-0.5 text-[11px] leading-relaxed text-muted-foreground">{item.hint}</p>
+                                        <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-muted" role="img" aria-label={`${item.label}: ${shownValue} dari ${item.target}`}>
+                                            <div className={`h-full rounded-full transition-[width] duration-300 ${item.done ? 'bg-primary' : 'bg-primary/40'}`} style={{ width: `${percent}%` }} />
+                                        </div>
+                                    </div>
+                                </div>
+                            </li>
+                        );
+                    })}
                 </ul>
             )}
-            <p className="mt-4 text-[11px] leading-relaxed text-muted-foreground">
-                Status terverifikasi ditetapkan admin tim dari data ini. Super Admin hanya memantau.
-            </p>
             <Link href={sellerStorePath(storeId, 'ulasan')} className="mt-3 inline-flex min-h-[44px] items-center gap-1.5 text-xs font-semibold text-primary underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
                 Lihat ulasan toko
             </Link>

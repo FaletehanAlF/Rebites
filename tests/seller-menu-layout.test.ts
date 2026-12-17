@@ -29,6 +29,7 @@ test('semua pengaturan produk dikumpulkan di satu halaman edit', () => {
     assert.match(EDIT_PAGE, /Jadikan Unggulan|Lepas dari Unggulan/);
     assert.match(EDIT_PAGE, /Hapus Produk/);
     assert.match(EDIT_PAGE, /countFlashSaleProducts/);
+    assert.match(EDIT_PAGE, /mx-auto mt-4 w-full max-w-3xl/);
 });
 test('berkas halaman tidak mengekspor apa pun selain default', () => {
     const exported = PAGE.split('\n').filter((line) => line.startsWith('export '));

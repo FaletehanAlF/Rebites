@@ -29,7 +29,9 @@ function formatWaktu(iso: string | null): string {
         return '';
     }
 }
-export function ChatAdminCard() {
+export function ChatAdminCard({ embedded = false }: {
+    embedded?: boolean;
+} = {}) {
     const [messages, setMessages] = useState<SupportMessage[]>([]);
     const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
     const [error, setError] = useState('');
@@ -206,7 +208,9 @@ export function ChatAdminCard() {
             setBusyId(null);
         }
     };
-    return (<section aria-labelledby="bantuan-chat-judul" className="overflow-hidden rounded-2xl border border-border bg-white">
+    return (<section aria-labelledby="bantuan-chat-judul" className={embedded
+            ? 'flex h-full min-h-0 flex-col bg-white'
+            : 'overflow-hidden rounded-2xl border border-border bg-white'}>
       <header className="flex items-center gap-3 border-b border-border bg-white px-4 py-4 sm:px-5">
         <Image src="/logo.avif" alt="ReBites" width={44} height={44} className="h-11 w-11 shrink-0 rounded-full object-cover ring-1 ring-primary/20"/>
         <div className="min-w-0 flex-1">
@@ -231,7 +235,9 @@ export function ChatAdminCard() {
         </div>
       </header>
 
-      <div className="flex min-h-[320px] flex-col gap-3 bg-secondary/40 px-4 py-5 sm:px-5">
+      <div className={embedded
+            ? 'flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto bg-secondary/40 px-4 py-5 sm:px-5'
+            : 'flex min-h-[320px] flex-col gap-3 bg-secondary/40 px-4 py-5 sm:px-5'}>
         {status === 'loading' ? (<div role="status" aria-label="Memuat percakapan" className="flex flex-1 flex-col justify-center gap-3">
           <Skeleton className="h-16 w-[72%] rounded-2xl"/>
           <Skeleton className="h-12 w-[58%] self-end rounded-2xl"/>
