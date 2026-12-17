@@ -9,9 +9,13 @@ export default function LoginPage() {
     return (<AuthSplitShell imageSrc="/hero-makanan.avif" imageAlt="Makanan surplus ReBites" variant="buyer" overlayText={{
             headline: "Selamatkan Pangan.",
             description: "Masuk untuk menemukan makanan surplus enak dengan harga miring. Hemat, enak, berkelanjutan.",
+        }} sellerLink={{
+            text: "Punya usaha kuliner?",
+            linkText: "Daftar sebagai penjual",
+            href: "/auth/register/penjual",
         }}>
 
-      <AuthForm mode="signin" title="Selamat Datang Kembali" subtitle="Masukkan kredensial Anda untuk melanjutkan." submitLabel="Masuk" redirectTo="/home" bottomHint={{
+      <AuthForm mode="signin" title="Selamat Datang Kembali" subtitle="Masukkan kredensial Anda untuk melanjutkan." submitLabel="Masuk" redirectTo="/home" sellerHintPlacement="image" bottomHint={{
             text: "Belum punya akun?",
             linkText: "Daftar di sini",
             href: "/auth/register",

@@ -13,11 +13,18 @@
 </p>
 
 <p align="center">
+  <a href="https://rebitess.netlify.app"><strong>Buka aplikasi: rebitess.netlify.app</strong></a>
+  <br />
+  <sub>Bisa dipasang sebagai aplikasi (PWA) di Chrome/Edge, atau lewat “Add to Home Screen” di iOS.</sub>
+</p>
+
+<p align="center">
   <a href="#tentang-rebites">Tentang</a> ·
   <a href="#fitur-utama">Fitur</a> ·
   <a href="#alur-pesanan">Alur Pesanan</a> ·
   <a href="#arsitektur-sistem">Arsitektur</a> ·
   <a href="#menjalankan-proyek">Instalasi</a> ·
+  <a href="#pwa-dan-deployment">PWA &amp; Deploy</a> ·
   <a href="#pengujian">Pengujian</a>
 </p>
 
@@ -35,6 +42,7 @@
 
 ## Daftar Isi
 
+- [Ringkasan Cepat](#ringkasan-cepat)
 - [Tentang ReBites](#tentang-rebites)
 - [Latar Belakang dan Tujuan](#latar-belakang-dan-tujuan)
 - [Fitur Utama](#fitur-utama)
@@ -49,12 +57,22 @@
 - [Keamanan dan Integritas Data](#keamanan-dan-integritas-data)
 - [Integrasi Eksternal](#integrasi-eksternal)
 - [Langganan UMKM](#langganan-umkm)
+- [PWA dan Deployment](#pwa-dan-deployment)
 - [Pengujian](#pengujian)
 - [Status Proyek dan Known Issues](#status-proyek-dan-known-issues)
 - [Tim](#tim)
 - [Lisensi dan Tautan](#lisensi-dan-tautan)
 
 ---
+
+## Ringkasan Cepat
+
+- **Apa ini:** marketplace dua sisi untuk menyelamatkan makanan surplus dari UMKM kuliner. Pembeli menemukan menu surplus dengan harga lebih hemat; penjual mengosongkan stok akhir hari; admin dan kurir menjalankan operasinya.
+- **Siapa penggunanya:** pembeli, UMKM (penjual), kurir, admin, dan Super Admin.
+- **Stack utama:** Next.js 14 (App Router), React 18, TypeScript, Tailwind CSS, Supabase (Postgres, Auth, Storage, Realtime), Xendit, dan Biteship.
+- **Aplikasi live:** [rebitess.netlify.app](https://rebitess.netlify.app) · **PWA:** bisa dipasang sebagai aplikasi.
+- **Area layanan saat ini:** Kota Depok.
+- **Status:** fitur inti berjalan; pengujian memakai `node --test`.
 
 ## Tentang ReBites
 
@@ -361,6 +379,8 @@ Kelompok entitas yang dijelaskan dalam dokumentasi:
 | Font | Plus Jakarta Sans, Be Vietnam Pro | Tipografi aplikasi. |
 | Gambar | next/image | Optimasi gambar. |
 | Testing | `node --test` | Pengujian offline. |
+| PWA | Serwist (`@serwist/next`) | Manifest, service worker, dan pemasangan sebagai aplikasi. |
+| Deployment | Netlify | Hosting produksi dan CDN. |
 | AI | Gemini / Vibe Code | Asisten kontekstual. |
 
 **Penting:** proyek menggunakan Supabase V1. Jangan membuat konfigurasi Supabase V2 untuk repository ini.
@@ -430,12 +450,14 @@ rebites/
 │   │   └── ui/
 │   ├── layout.tsx
 │   ├── globals.css
+│   ├── manifest.ts          # manifest PWA
+│   ├── sw.ts                # service worker (dibangun saat production)
 │   └── error.tsx / global-error.tsx / not-found.tsx
 │
 ├── hooks/
 │   ├── buyer/
 │   ├── seller/
-│   └── use-*.ts
+│   └── use-*.ts             # termasuk use-install-prompt.ts
 │
 ├── lib/
 │   ├── server/
@@ -461,12 +483,13 @@ rebites/
 │   ├── logo.avif
 │   ├── hero-makanan.avif
 │   ├── foods/
+│   ├── icons/               # ikon PWA 192/512/maskable/apple
 │   └── lanyard/
 │
 ├── package.json
 ├── tailwind.config.ts
 ├── tsconfig.json
-├── next.config.js
+├── next.config.mjs          # plugin Serwist untuk PWA
 ├── .env.example
 └── README.md
 ```
@@ -687,6 +710,31 @@ Aktivasi langganan dilakukan setelah pembayaran terverifikasi. Halaman sukses me
 
 > Jika nilai paket pada database atau migrasi berbeda dari tabel ini, gunakan data paket pada implementasi aktif sebagai acuan operasional.
 
+## PWA dan Deployment
+
+ReBites dapat dipasang sebagai aplikasi (Progressive Web App) tanpa mengubah basis kodenya menjadi aplikasi native.
+
+- **Manifest:** `app/manifest.ts` mendefinisikan nama, ikon 192/512/maskable, warna tema, dan mode `standalone`.
+- **Service worker:** `app/sw.ts` dibangun oleh `@serwist/next` (`next.config.mjs`) hanya pada build produksi.
+- **Cache:** aset statis dan halaman memakai strategi bawaan Serwist yang network-first. Respons `/api/` tidak disimpan di cache perangkat agar data akun dan pesanan tidak tertinggal.
+- **Tombol pasang:** tersedia di landing page saat browser mendukung `beforeinstallprompt`. Jika tidak didukung (mis. iOS Safari), pengguna memasang lewat menu browser.
+- **Ikon:** `app/icon.png` (favicon) dan `public/icons/*` memakai logo ReBites.
+
+Deployment produksi berjalan di **Netlify**:
+
+```text
+Build command : npm run build
+Publish       : .next (plugin Next.js Netlify)
+URL           : https://rebitess.netlify.app
+```
+
+Jika build otomatis dari GitHub tidak tersedia, deploy dapat dilakukan dari CLI:
+
+```bash
+npx netlify deploy --site <site-id>            # draft
+npx netlify deploy --site <site-id> --prod     # produksi
+```
+
 ## Pengujian
 
 Proyek menggunakan test runner bawaan Node.js melalui `node --test`. Pengujian berfokus pada logika dan kontrak kode tanpa memerlukan browser, database, atau jaringan.
@@ -713,7 +761,7 @@ npm run lint
 node --test tests/*.test.ts
 ```
 
-Suite saat ini berisi **1.435 kasus** dari seluruh berkas di direktori `tests/`. Jalankan `node --test tests/*.test.ts` untuk angka terkini setelah penambahan pengujian.
+Suite saat ini berisi **1.476 kasus** dari seluruh berkas di direktori `tests/`. Jalankan `node --test tests/*.test.ts` untuk angka terkini setelah penambahan pengujian.
 
 Tidak ada pengujian E2E browser (Playwright/Cypress) atau pipeline CI/CD yang dinyatakan telah terkonfigurasi pada dokumentasi.
 
@@ -748,6 +796,7 @@ Tidak ada pengujian E2E browser (Playwright/Cypress) atau pipeline CI/CD yang di
 | Load testing dan rate limit API | Belum ada load testing atau rate limit menyeluruh di level API. | Masuk backlog penguatan. |
 | Backup otomatis | Backup mengikuti fasilitas backup managed Supabase. | Pastikan kebijakan backup project Supabase sesuai kebutuhan. |
 | Ketergantungan provider | Pembayaran dan pengiriman bergantung pada layanan eksternal. | Tampilkan kegagalan secara jelas dan jangan membuat status transaksi palsu. |
+| Audit dependensi | Masih ada advisory npm pada sebagian dependensi transitive dan Next.js 14. Sebagian perbaikan menuntut upgrade mayor. | Jalankan `npm audit`; jangan `npm audit fix --force` tanpa menguji ulang seluruh suite. |
 
 ### Batasan operasional
 
@@ -780,6 +829,7 @@ Dikembangkan oleh **Team Tony Stark Inc.** untuk GTNIC 2026.
 Proyek ini ditujukan untuk keperluan demonstrasi dan kompetisi GTNIC 2026. Dokumentasi sumber menyatakan bahwa `package.json` menggunakan `private: true` dan tidak mendeklarasikan lisensi komersial maupun lisensi open-source.
 
 - **Repository:** https://github.com/kayy-eci/Rebitesss-GTNIC2026
+- **Aplikasi live:** https://rebitess.netlify.app
 - **Development:** http://localhost:3000
 
 ---
@@ -791,5 +841,5 @@ Proyek ini ditujukan untuk keperluan demonstrasi dan kompetisi GTNIC 2026. Dokum
 </p>
 
 <p align="center">
-  <sub>README gabungan berdasarkan dokumentasi proyek yang diberikan. Periksa migrasi, konfigurasi, dan source code aktif sebelum menggunakan detail teknis sebagai acuan implementasi.</sub>
+  <sub>Dokumentasi ini merangkum arsitektur dan aturan operasional ReBites. Untuk detail terbaru, periksa source code, migrasi Supabase, dan <code>.env.example</code>.</sub>
 </p>
