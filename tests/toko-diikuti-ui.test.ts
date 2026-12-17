@@ -27,6 +27,16 @@ test('foto profil toko diisi ulang dari umkm_profiles saat embed kosong', () => 
     assert.match(FOLLOWS, /stores\.filter\(\(s\) => !s\.logoUrl\)/);
     assert.match(FOLLOWS, /await fillMissingLogos\(remote\)/);
 });
+test('slug toko diselesaikan lewat kolom slug, UUID lewat kolom id', () => {
+    assert.match(FOLLOWS, /const UMKM_ID_PATTERN =/);
+    assert.match(FOLLOWS, /export function isUmkmId/);
+    assert.match(FOLLOWS, /\.eq\(isUmkmId\(aman\) \? 'id' : 'slug', aman\)/);
+    assert.doesNotMatch(
+        FOLLOWS,
+        /\.or\(`slug\.eq\.\$\{aman\},id\.eq\.\$\{aman\}`\)/,
+        'filter or yang mencampur slug dengan kolom uuid gagal di PostgREST'
+    );
+});
 test('hapus semua notifikasi hanya untuk userId dan role sendiri', () => {
     assert.match(HOOK, /clearNotifications as storageClearNotifications/);
     assert.match(HOOK, /storageClearNotifications\(userId, role\)/);

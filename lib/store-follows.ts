@@ -54,18 +54,30 @@ async function getSessionUserId(): Promise<string | null> {
     const { data: { session }, } = await supabase.auth.getSession();
     return session?.user?.id ?? null;
 }
+const UMKM_ID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+export function isUmkmId(key: string): boolean {
+    return UMKM_ID_PATTERN.test(key.trim());
+}
 async function resolveUmkmId(key: string): Promise<string | null> {
     const trimmed = key.trim();
     if (!trimmed)
         return null;
     const aman = sanitizeSearchTerm(trimmed, 120);
-    if (!aman) return null;
-    const { data } = await supabase
-        .from('umkm_profiles')
-        .select('id')
-        .or(`slug.eq.${aman},id.eq.${aman}`)
-        .maybeSingle();
-    return data?.id ?? null;
+    if (!aman)
+        return null;
+    try {
+        const { data, error } = await supabase
+            .from('umkm_profiles')
+            .select('id')
+            .eq(isUmkmId(aman) ? 'id' : 'slug', aman)
+            .maybeSingle();
+        if (error || !data?.id)
+            return null;
+        return String(data.id);
+    }
+    catch {
+        return null;
+    }
 }
 export async function isFollowingStore(key: string): Promise<boolean> {
     try {
