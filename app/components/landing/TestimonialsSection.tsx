@@ -1,5 +1,5 @@
 import { SectionHeading } from '@/app/components/landing/SectionHeading';
-import TestimonialMarqueeDemo from '@/components/ui/marquee-01';
+import TestimonialMarqueeDemo from '@/app/components/ui/marquee-01';
 
 export function TestimonialsSection() {
   return (

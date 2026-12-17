@@ -1,7 +1,7 @@
 'use client';
 
-import { Card, CardContent } from '@/components/ui/card';
-import { Marquee } from '@/components/ui/marquee-01-utils/marquee';
+import { Card, CardContent } from '@/app/components/ui/card';
+import { Marquee } from '@/app/components/ui/marquee-01-utils/marquee';
 import { Star, Quote } from 'lucide-react';
 
 type Review = {
