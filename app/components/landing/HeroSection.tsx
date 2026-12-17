@@ -3,13 +3,15 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowRight, MapPin, Store } from 'lucide-react';
+import { ArrowRight, Download, MapPin, Store } from 'lucide-react';
 import { Reveal } from '@/app/components/shared/reveal';
+import { useInstallPrompt } from '@/hooks/use-install-prompt';
 
 const FOCUS_RING =
   'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background';
 
 export function HeroSection() {
+  const { canInstall, install } = useInstallPrompt();
   return (
     <section id="top" className="bg-white">
       <div className="mx-auto grid w-full max-w-7xl grid-cols-1 items-center gap-10 px-4 pb-16 pt-28 sm:px-6 sm:pb-20 sm:pt-32 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16 lg:px-8 lg:pb-24 lg:pt-36">
@@ -41,16 +43,30 @@ export function HeroSection() {
           {/* Responsive CTA */}
           <Reveal delay={0.24} className="w-full">
             <div className="mt-8 grid w-full grid-cols-1 gap-3 min-[480px]:grid-cols-2 sm:flex sm:w-auto sm:flex-wrap sm:items-center sm:gap-4">
-              <Link
-                href="/home"
-                className={`group inline-flex min-h-[3.25rem] w-full items-center justify-center gap-2 rounded-full bg-primary px-4 py-3.5 font-secondary text-sm font-semibold text-white transition-colors duration-300 hover:bg-primary-dark min-[480px]:px-3 sm:w-auto sm:px-8 ${FOCUS_RING}`}
-              >
-                <span>Temukan Makanan</span>
-                <ArrowRight
-                  className="h-4 w-4 shrink-0 transition-transform duration-300 group-hover:translate-x-1"
-                  aria-hidden="true"
-                />
-              </Link>
+              {canInstall ? (
+                <button
+                  type="button"
+                  onClick={() => void install()}
+                  className={`group inline-flex min-h-[3.25rem] w-full items-center justify-center gap-2 rounded-full bg-primary px-4 py-3.5 font-secondary text-sm font-semibold text-white transition-colors duration-300 hover:bg-primary-dark min-[480px]:px-3 sm:w-auto sm:px-8 ${FOCUS_RING}`}
+                >
+                  <span>Instal Aplikasi</span>
+                  <Download
+                    className="h-4 w-4 shrink-0 transition-transform duration-300 group-hover:translate-y-0.5"
+                    aria-hidden="true"
+                  />
+                </button>
+              ) : (
+                <Link
+                  href="/home"
+                  className={`group inline-flex min-h-[3.25rem] w-full items-center justify-center gap-2 rounded-full bg-primary px-4 py-3.5 font-secondary text-sm font-semibold text-white transition-colors duration-300 hover:bg-primary-dark min-[480px]:px-3 sm:w-auto sm:px-8 ${FOCUS_RING}`}
+                >
+                  <span>Temukan Makanan</span>
+                  <ArrowRight
+                    className="h-4 w-4 shrink-0 transition-transform duration-300 group-hover:translate-x-1"
+                    aria-hidden="true"
+                  />
+                </Link>
+              )}
 
               <Link
                 href="/auth/register/penjual"

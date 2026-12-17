@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import type { ReactNode } from "react";
 import { AuthScrollLock } from "./auth-scroll-lock";
 interface AuthSplitShellProps {
@@ -12,8 +13,13 @@ interface AuthSplitShellProps {
         headline: ReactNode;
         description: string;
     };
+    sellerLink?: {
+        text: string;
+        linkText: string;
+        href: string;
+    };
 }
-export default function AuthSplitShell({ title, subtitle, children, imageSrc, imageAlt = "", variant = "buyer", overlayText, }: AuthSplitShellProps) {
+export default function AuthSplitShell({ title, subtitle, children, imageSrc, imageAlt = "", variant = "buyer", overlayText, sellerLink, }: AuthSplitShellProps) {
     const isSeller = variant === "seller";
     return (<main className="relative flex h-[100dvh] min-h-0 w-full items-stretch overflow-hidden bg-[#FAFAF8]">
 
@@ -100,6 +106,14 @@ export default function AuthSplitShell({ title, subtitle, children, imageSrc, im
                   </p>
 
                 </>)}
+
+              {sellerLink && (<Link href={sellerLink.href} className="mt-7 inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/10 px-4 py-2 font-sans text-[13px] font-semibold text-white backdrop-blur-sm transition-colors hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0A1E18]">
+
+                  {sellerLink.text}{" "}
+
+                  <span className="underline underline-offset-4">{sellerLink.linkText}</span>
+
+                </Link>)}
 
             </div>
 

@@ -56,3 +56,15 @@ test('form auth bisa gagal: tautan penjual dihapus tanpa mengubah sisa form', ()
     assert.notEqual(rusak, source);
     assert.equal(countOccurrences(rusak, 'Daftar sebagai penjual'), 0);
 });
+
+test('halaman daftar menaruh tautan penjual di sisi gambar dan memakai copy marketing baru', () => {
+    const page = readProjectFile('app/auth/register/page.tsx');
+    const shell = readProjectFile('app/components/auth/auth-split-shell.tsx');
+    assert.match(page, /sellerLink=\{\{/);
+    assert.match(page, /href: "\/auth\/register\/penjual"/);
+    assert.match(page, /sellerHintPlacement="image"/);
+    assert.doesNotMatch(page, /Gabung, Temukan/);
+    assert.match(page, /Hemat belanja, selamatkan makanan/);
+    assert.match(shell, /<Link href=\{sellerLink\.href\}/);
+    assert.match(shell, /className="mt-7 inline-flex/);
+});

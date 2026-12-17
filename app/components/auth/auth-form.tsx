@@ -113,8 +113,11 @@ interface AuthFormProps {
         linkText: string;
         href: string;
     };
+    // "image": tautan penjual tampil di sisi gambar pada layar lebar,
+    // jadi versi di form cukup untuk ponsel.
+    sellerHintPlacement?: "form" | "image";
 }
-export default function AuthForm({ mode, title, subtitle, submitLabel, redirectTo, bottomHint, }: AuthFormProps) {
+export default function AuthForm({ mode, title, subtitle, submitLabel, redirectTo, bottomHint, sellerHintPlacement = "form", }: AuthFormProps) {
     const isSignup = mode === "signup";
     const [fullName, setFullName] = useState("");
     const [email, setEmail] = useState("");
@@ -671,7 +674,7 @@ export default function AuthForm({ mode, title, subtitle, submitLabel, redirectT
 
       </motion.p>
 
-      <motion.p variants={itemVariants} className="mt-2.5 text-center font-sans text-[12px] text-muted-foreground flex-shrink-0">
+      <motion.p variants={itemVariants} className={`mt-2.5 text-center font-sans text-[12px] text-muted-foreground flex-shrink-0 ${sellerHintPlacement === "image" ? "lg:hidden" : ""}`}>
 
         Punya usaha kuliner?{" "}
 

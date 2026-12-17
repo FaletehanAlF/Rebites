@@ -7,11 +7,15 @@ export const metadata: Metadata = {
 };
 export default function RegisterPage() {
     return (<AuthSplitShell imageSrc="/hero-makanan.avif" imageAlt="Makanan surplus ReBites" variant="buyer" overlayText={{
-            headline: "Gabung, Temukan.",
-            description: "Buat akun dan mulai berburu kuliner surplus favoritmu. Hemat, enak, berkelanjutan.",
+            headline: "Hemat belanja, selamatkan makanan.",
+            description: "Belanja kuliner surplus dari UMKM lokal dengan harga lebih bersahabat. Setiap pesananmu mengurangi makanan terbuang.",
+        }} sellerLink={{
+            text: "Punya usaha kuliner?",
+            linkText: "Daftar sebagai penjual",
+            href: "/auth/register/penjual",
         }}>
 
-      <AuthForm mode="signup" title="Buat Akun Baru" subtitle="Daftar untuk bergabung dengan marketplace kami." submitLabel="Buat Akun" redirectTo="/home" bottomHint={{
+      <AuthForm mode="signup" title="Buat Akun Baru" subtitle="Daftar untuk bergabung dengan marketplace kami." submitLabel="Buat Akun" redirectTo="/home" sellerHintPlacement="image" bottomHint={{
             text: "Sudah punya akun?",
             linkText: "Masuk",
             href: "/auth/login",

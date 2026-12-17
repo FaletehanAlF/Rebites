@@ -62,3 +62,27 @@ test('dependensi PWA terpasang dan service worker hasil build tidak di-commit', 
     assert.match(GITIGNORE, /\/public\/sw\.js/);
     assert.ok(existsSync(fileURLToPath(new URL('../public/icons/icon-192.png', import.meta.url))));
 });
+
+test('tombol hero landing berubah menjadi Instal Aplikasi saat browser mendukung', () => {
+    const HERO = readProjectFile('app/components/landing/HeroSection.tsx');
+    assert.match(HERO, /useInstallPrompt/);
+    assert.match(HERO, /canInstall \?/);
+    assert.match(HERO, /Instal Aplikasi/);
+    assert.match(HERO, /onClick=\{\(\) => void install\(\)\}/);
+    assert.match(HERO, /Temukan Makanan/);
+});
+
+test('header keamanan terpasang dan versi Next tidak dibocorkan', () => {
+    assert.match(NEXT_CONFIG, /poweredByHeader: false/);
+    for (const header of [
+        'X-Content-Type-Options',
+        'X-Frame-Options',
+        'Referrer-Policy',
+        'Permissions-Policy',
+        'Strict-Transport-Security',
+        'Cross-Origin-Opener-Policy',
+    ]) {
+        assert.match(NEXT_CONFIG, new RegExp(header));
+    }
+    assert.match(NEXT_CONFIG, /source: "\/\(\.\*\)"/);
+});
